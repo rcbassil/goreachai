@@ -19,11 +19,9 @@ The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `
 - Go 1.27.1 or newer (matches `go.mod`)
 - [Trivy](https://trivy.dev/): `brew install trivy`
 - [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck): `go install golang.org/x/vuln/cmd/govulncheck@latest`, and make sure `$(go env GOPATH)/bin` is on your `PATH`
-- Python 3 with the OpenAI SDK: `pip install openai`
+- [uv](https://docs.astral.sh/uv/): `brew install uv`. Python dependencies (`openai`) are declared in [pyproject.toml](pyproject.toml) and locked in `uv.lock`. `uv run` installs them into `.venv` automatically on first use, so there is no manual `pip install`.
 - An OpenAI API key for stage 3: `export OPENAI_API_KEY="your-openai-api-key"`
 - Network access, since the scanners fetch their vulnerability databases and stage 3 calls the OpenAI API
-
-There is no `requirements.txt`, so `openai` has to be installed by hand.
 
 ## Running the trial
 
@@ -45,10 +43,10 @@ To run stages 1 and 2 only, comment out the last two lines of the script.
 go run pkg/static/extract_paths.go -dir ./benchmarks/trial_run_repo -module github.com/gin-gonic/gin
 
 # Extractor plus OpenAI verdicts
-python3 scripts/hybrid.py
+uv run scripts/hybrid.py
 ```
 
-`hybrid.py` runs the extractor itself and parses its JSON, so it does not need the extractor's output piped in. It ignores any command-line arguments, including the Trivy results path that `run_trial.sh` passes. As a result, `run_trial.sh` runs the extractor twice: once to print the JSON and once inside `hybrid.py`.
+`hybrid.py` runs the extractor itself and parses its JSON, so it does not need the extractor's output piped in and takes no command-line arguments. As a result, `run_trial.sh` runs the extractor twice: once to print the JSON and once inside `hybrid.py`.
 
 ### Output
 
