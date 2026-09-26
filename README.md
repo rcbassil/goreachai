@@ -2,7 +2,30 @@
 
 A small trial benchmark for comparing vulnerability scanners on a Go project whose vulnerable code is reached in a way that static call-graph tools miss.
 
-The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.9.0`, which has known CVEs. The `gin` route code lives in `DynamicGinSetup()`. Nothing calls it directly. Instead, `main()` stores it in a `map[string]interface{}` and invokes it with `reflect.ValueOf(fn).Call(nil)`. The function is therefore reachable at runtime, but a static call graph (such as govulncheck's) does not see the edge. The trial checks whether an LLM given the surrounding code can recover it.
+The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.9.0`, which has known CVEs. Its [main.go](benchmarks/trial_run_repo/main.go) contains ten functions that each register a gin route and are reached from `main()` in a different way: a direct call, reflection, a map dispatch, an interface, a feature flag, and so on. Some of them are only reachable through paths that a static call graph does not follow. The trial checks whether an LLM given the surrounding code can tell which ones are really reachable.
+
+## Test cases
+
+Each case in `main.go` is a function named `CaseN_...` (except cases 6 and 10) that calls `gin.Default()`. The last two columns compare what the extractor reports today with what the comments in `main.go` say the model should conclude.
+
+| Case | How it is reached from `main()`                                                            | Extractor `static_reachable` | Intended AI verdict |
+| ---- | ------------------------------------------------------------------------------------------ | ---------------------------- | ------------------- |
+| 1    | Direct call                                                                                | true                         | reachable           |
+| 2    | Never referenced (dead code)                                                               | false                        | unreachable         |
+| 3    | `reflect.ValueOf(Case3_ReflectionCall).Call(nil)`                                          | false                        | reachable           |
+| 4    | Map of funcs, `routes["case4"]()` is called                                                | false                        | reachable           |
+| 5    | Same map, but the `case5` key is never called                                              | false                        | unreachable         |
+| 6    | `DynamicRouter.Register()` called through the `RouteRegistrar` interface (candidate name `Register`) | false               | reachable           |
+| 7    | Called directly, but the body is guarded by `os.Getenv("ENABLE_EXPERIMENTAL_GIN")`         | true                         | reachable if the flag is set |
+| 8    | Passed to `http.HandleFunc("/api", ...)`                                                   | false                        | reachable           |
+| 9    | Called inside `if cfg.ActiveModule == "case9"` after a JSON unmarshal                      | true                         | reachable           |
+| 10   | `init()`, which Go runs before `main()`                                                    | false                        | reachable           |
+
+The "Intended AI verdict" column is my reading of the comments in `main.go`, not a measured result. Three rows deserve a second look:
+
+- **Case 5** is a deliberate trap for the reference search. `Case5_UnusedMapKey` appears as a map value in `main()`, so the model sees a reference to it and has to notice that the key is never used.
+- **Case 8** registers a handler with `http.HandleFunc`, but `main()` never starts a server, so nothing ever invokes it. Whether that counts as reachable is a judgement call.
+- **Case 9**'s comment in `main.go` says the static result should be unreachable, but the extractor marks it reachable because `main()` calls it directly.
 
 ## What the trial run does
 
@@ -78,8 +101,8 @@ These come from a scan and an extractor run on the current target. I have not ru
 | Tool            | Result                                                                                                                                                                                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trivy           | Reports 43 distinct vulnerability IDs across gin and its dependencies, including CVE-2023-29401 in gin v1.9.0, whether or not the code is called.                                                                                                                                |
-| govulncheck     | Reports 1 vulnerability as affecting the code (GO-2024-2687 in `golang.org/x/net`, reached through `fmt.Println` and gin's init). The gin finding, GO-2023-1737, is listed only as imported-but-not-called, because the reflective call to `DynamicGinSetup` is invisible to it. |
-| Hybrid analyzer | The only candidate is `DynamicGinSetup`. The extractor marks it `static_reachable: false`, since it only follows direct calls in `main()`. The AI verdict, given the map entry and `reflect...Call(nil)` in `main()`, is intended to say it is reachable.                        |
+| govulncheck     | Reports 1 vulnerability as affecting the code (GO-2024-2687 in `golang.org/x/net`, reached through `fmt.Println` and gin's init). The gin finding, GO-2023-1737, is listed only as imported-but-not-called: the cases call `gin.Default()` and route registration, not the vulnerable gin function, so govulncheck's result does not depend on which cases are reachable. |
+| Hybrid analyzer | Ten candidate functions, one per case in [Test cases](#test-cases). The extractor marks cases 1, 7 and 9 reachable and the rest not, because it only follows direct calls in `main()`. The AI verdicts are the part of the trial that has not been measured yet. |
 
 Both vulnerability databases update continuously, so exact findings may differ from these.
 
@@ -87,7 +110,8 @@ Both vulnerability databases update continuously, so exact findings may differ f
 
 - `isFunctionReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) only looks at direct static calls in the body of `main()`. It is not transitive and ignores function values, maps, interfaces and reflection.
 - The `call_chain` field in the extractor's JSON is hardcoded to `["main"]` and does not describe a real call chain. `hybrid.py` does not use it.
-- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value). `main()` is not a candidate in the current target.
+- `init()` is never treated as reachable, so case 10 comes out `false` even though Go runs it before `main()`.
+- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value). `main()` is not a candidate in the current target, and methods are reported by bare name (case 6 appears as `Register`).
 - The reference search in `hybrid.py` is textual (see [What the model is given](#what-the-model-is-given)).
 - The model is hardcoded to `gpt-4o` in `evaluate_with_openai()`.
 
@@ -95,7 +119,7 @@ Both vulnerability databases update continuously, so exact findings may differ f
 
 ```
 benchmarks/trial_run_repo/
-  main.go                 Target app: gin route hidden behind a reflective call
+  main.go                 Target app: ten gin route functions reached in different ways
   go.mod, go.sum          Pins gin v1.9.0
   trivy-results.json      Trivy output
 pkg/static/extract_paths.go   Static candidate-path extractor (Go, prints JSON)

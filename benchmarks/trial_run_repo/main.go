@@ -85,7 +85,7 @@ func Case8_HttpHandlerWrapper(w http.ResponseWriter, req *http.Request) {
 }
 
 // ============================================================================
-// CASE 9: JSON/Config Driven Plugin Name Resolution (Static: UNREACHABLE | LLM: REACHABLE)
+// CASE 9: JSON/Config Driven Plugin Name Resolution (Both Static & LLM: REACHABLE)
 // ============================================================================
 func Case9_ConfigDrivenRoute() {
 	r := gin.Default()
