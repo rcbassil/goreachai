@@ -8,24 +8,23 @@ The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `
 
 Each case in `main.go` is a function named `CaseN_...` (except cases 6 and 10) that calls `gin.Default()`. The last two columns compare what the extractor reports today with what the comments in `main.go` say the model should conclude.
 
-| Case | How it is reached from `main()`                                                            | Extractor `static_reachable` | Intended AI verdict |
-| ---- | ------------------------------------------------------------------------------------------ | ---------------------------- | ------------------- |
-| 1    | Direct call                                                                                | true                         | reachable           |
-| 2    | Never referenced (dead code)                                                               | false                        | unreachable         |
-| 3    | `reflect.ValueOf(Case3_ReflectionCall).Call(nil)`                                          | false                        | reachable           |
-| 4    | Map of funcs, `routes["case4"]()` is called                                                | false                        | reachable           |
-| 5    | Same map, but the `case5` key is never called                                              | false                        | unreachable         |
-| 6    | `DynamicRouter.Register()` called through the `RouteRegistrar` interface (candidate name `Register`) | false               | reachable           |
-| 7    | Called directly, but the body is guarded by `os.Getenv("ENABLE_EXPERIMENTAL_GIN")`         | true                         | reachable if the flag is set |
-| 8    | Passed to `http.HandleFunc("/api", ...)`                                                   | false                        | reachable           |
-| 9    | Called inside `if cfg.ActiveModule == "case9"` after a JSON unmarshal                      | true                         | reachable           |
-| 10   | `init()`, which Go runs before `main()`                                                    | false                        | reachable           |
+| Case | How it is reached from `main()`                                                                      | Extractor `static_reachable` | Intended AI verdict          |
+| ---- | ---------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------- |
+| 1    | Direct call                                                                                          | true                         | reachable                    |
+| 2    | Never referenced (dead code)                                                                         | false                        | unreachable                  |
+| 3    | `reflect.ValueOf(Case3_ReflectionCall).Call(nil)`                                                    | false                        | reachable                    |
+| 4    | Map of funcs, `routes["case4"]()` is called                                                          | false                        | reachable                    |
+| 5    | Same map, but the `case5` key is never called                                                        | false                        | unreachable                  |
+| 6    | `DynamicRouter.Register()` called through the `RouteRegistrar` interface (candidate name `Register`) | false                        | reachable                    |
+| 7    | Called directly, but the body is guarded by `os.Getenv("ENABLE_EXPERIMENTAL_GIN")`                   | true                         | reachable if the flag is set |
+| 8    | Passed to `http.HandleFunc("/api", ...)`                                                             | false                        | reachable                    |
+| 9    | Called inside `if cfg.ActiveModule == "case9"` after a JSON unmarshal                                | true                         | reachable                    |
+| 10   | `init()`, which Go runs before `main()`                                                              | false                        | reachable                    |
 
 The "Intended AI verdict" column is my reading of the comments in `main.go`, not a measured result. Three rows deserve a second look:
 
 - **Case 5** is a deliberate trap for the reference search. `Case5_UnusedMapKey` appears as a map value in `main()`, so the model sees a reference to it and has to notice that the key is never used.
 - **Case 8** registers a handler with `http.HandleFunc`, but `main()` never starts a server, so nothing ever invokes it. Whether that counts as reachable is a judgement call.
-- **Case 9**'s comment in `main.go` says the static result should be unreachable, but the extractor marks it reachable because `main()` calls it directly.
 
 ## What the trial run does
 
@@ -98,11 +97,11 @@ The limits are constants at the top of [scripts/hybrid.py](scripts/hybrid.py). T
 
 These come from a scan and an extractor run on the current target. I have not run the OpenAI call end to end, and the model's output is not deterministic.
 
-| Tool            | Result                                                                                                                                                                                                                                                                           |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trivy           | Reports 43 distinct vulnerability IDs across gin and its dependencies, including CVE-2023-29401 in gin v1.9.0, whether or not the code is called.                                                                                                                                |
+| Tool            | Result                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trivy           | Reports 43 distinct vulnerability IDs across gin and its dependencies, including CVE-2023-29401 in gin v1.9.0, whether or not the code is called.                                                                                                                                                                                                                         |
 | govulncheck     | Reports 1 vulnerability as affecting the code (GO-2024-2687 in `golang.org/x/net`, reached through `fmt.Println` and gin's init). The gin finding, GO-2023-1737, is listed only as imported-but-not-called: the cases call `gin.Default()` and route registration, not the vulnerable gin function, so govulncheck's result does not depend on which cases are reachable. |
-| Hybrid analyzer | Ten candidate functions, one per case in [Test cases](#test-cases). The extractor marks cases 1, 7 and 9 reachable and the rest not, because it only follows direct calls in `main()`. The AI verdicts are the part of the trial that has not been measured yet. |
+| Hybrid analyzer | Ten candidate functions, one per case in [Test cases](#test-cases). The extractor marks cases 1, 7 and 9 reachable and the rest not, because it only follows direct calls in `main()`. The AI verdicts are the part of the trial that has not been measured yet.                                                                                                          |
 
 Both vulnerability databases update continuously, so exact findings may differ from these.
 
