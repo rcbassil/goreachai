@@ -1,8 +1,8 @@
 # Reachability Test Repo
 
-A small trial benchmark for comparing vulnerability scanners on a Go project whose vulnerable dependency is present but never actually called.
+A small trial benchmark for comparing vulnerability scanners on a Go project whose vulnerable code is reached in a way that static call-graph tools miss.
 
-The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.6.0`, which has known CVEs. Its `main()` only calls `gin.New()`. The `gin` route code lives in `UnusedVulnerableHandler()`, which nothing calls. A reachability-aware tool should therefore rate these CVEs as not exploitable, while a signature-only scanner will report them.
+The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.9.0`, which has known CVEs. The `gin` route code lives in `DynamicGinSetup()`. Nothing calls it directly. Instead, `main()` stores it in a `map[string]interface{}` and invokes it with `reflect.ValueOf(fn).Call(nil)`. The function is therefore reachable at runtime, but a static call graph (such as govulncheck's) does not see the edge. The trial checks whether an LLM given the surrounding code can recover it.
 
 ## What the trial run does
 
@@ -48,6 +48,16 @@ uv run scripts/hybrid.py
 
 `hybrid.py` runs the extractor itself and parses its JSON, so it does not need the extractor's output piped in and takes no command-line arguments. As a result, `run_trial.sh` runs the extractor twice: once to print the JSON and once inside `hybrid.py`.
 
+### What the model is given
+
+The extractor only supplies the function's own source. So that the model can judge reachability, `hybrid.py` adds context for each candidate before calling OpenAI:
+
+- **Containing file.** The whole file if it is under 12,000 characters. Otherwise the package and imports plus 40 lines either side of the function, with `// ... (lines omitted) ...` markers.
+- **References.** Every `.go` file under the target directory is searched for the function's name. Each hit is listed with its file, line, enclosing function and two lines of code either side, up to 10 hits. This includes direct calls and uses as a value, such as the map entry that reaches `DynamicGinSetup`. If nothing references the function, the prompt says so.
+- **Static verdict and metadata.** The function name, the target library and the extractor's `static_reachable` flag.
+
+The limits are constants at the top of [scripts/hybrid.py](scripts/hybrid.py). The reference search is textual: it can miss references built from strings and can match unrelated identifiers that share the name.
+
 ### Output
 
 - Trivy prints a table to the terminal and writes `benchmarks/trial_run_repo/trivy-results.json`. Because the script overwrites this file, it shows as modified in git after every run.
@@ -63,29 +73,33 @@ uv run scripts/hybrid.py
 
 ### Expected results
 
-| Tool            | Result                                                                                                                                                                                                           |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trivy           | Reports the gin v1.6.0 CVEs (CVE-2020-28483, CVE-2023-26125, CVE-2023-29401) regardless of whether the code is called.                                                                                           |
-| govulncheck     | Reports GO-2021-0052, GO-2022-0493, GO-2023-1737 and GO-2026-5024, but marks each as imported-but-not-called, so none are reachable.                                                                             |
-| Hybrid analyzer | Candidates are `main` and `UnusedVulnerableHandler`. The extractor marks `main` reachable and `UnusedVulnerableHandler` not reachable. The AI verdict should agree, but the model's output is not deterministic. |
+These come from a scan and an extractor run on the current target. I have not run the OpenAI call end to end, and the model's output is not deterministic.
+
+| Tool            | Result                                                                                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trivy           | Reports 43 distinct vulnerability IDs across gin and its dependencies, including CVE-2023-29401 in gin v1.9.0, whether or not the code is called.                                                                                                                                |
+| govulncheck     | Reports 1 vulnerability as affecting the code (GO-2024-2687 in `golang.org/x/net`, reached through `fmt.Println` and gin's init). The gin finding, GO-2023-1737, is listed only as imported-but-not-called, because the reflective call to `DynamicGinSetup` is invisible to it. |
+| Hybrid analyzer | The only candidate is `DynamicGinSetup`. The extractor marks it `static_reachable: false`, since it only follows direct calls in `main()`. The AI verdict, given the map entry and `reflect...Call(nil)` in `main()`, is intended to say it is reachable.                        |
 
 Both vulnerability databases update continuously, so exact findings may differ from these.
 
 ## Known limitations of stage 3
 
-- `isReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) is a stub for the trial. It returns `true` only for functions named `main` or `SafeActiveHandler`, and does no call-graph analysis.
-- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value).
+- `isFunctionReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) only looks at direct static calls in the body of `main()`. It is not transitive and ignores function values, maps, interfaces and reflection.
+- The `call_chain` field in the extractor's JSON is hardcoded to `["main"]` and does not describe a real call chain. `hybrid.py` does not use it.
+- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value). `main()` is not a candidate in the current target.
+- The reference search in `hybrid.py` is textual (see [What the model is given](#what-the-model-is-given)).
 - The model is hardcoded to `gpt-4o` in `evaluate_with_openai()`.
 
 ## Layout
 
 ```
 benchmarks/trial_run_repo/
-  main.go                 Target app: gin imported, vulnerable code path is dead
-  go.mod, go.sum          Pins gin v1.6.0
+  main.go                 Target app: gin route hidden behind a reflective call
+  go.mod, go.sum          Pins gin v1.9.0
   trivy-results.json      Trivy output
-  govulncheck.sarif       govulncheck output
 pkg/static/extract_paths.go   Static candidate-path extractor (Go, prints JSON)
 scripts/run_trial.sh          Runs the trial stages
-scripts/hybrid.py             Calls the extractor and asks OpenAI to judge each candidate
+scripts/hybrid.py             Calls the extractor, gathers context, asks OpenAI to judge each candidate
+pyproject.toml, uv.lock       Python dependencies for hybrid.py (managed with uv)
 ```

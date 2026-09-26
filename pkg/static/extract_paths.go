@@ -16,15 +16,19 @@ import (
 	"golang.org/x/tools/go/ssa/ssautil"
 )
 
-// CandidatePath is the payload structure passed to hybrid.py
+// CandidatePath represents the extracted function AST slice and static reachability state
 type CandidatePath struct {
-	FunctionName    string `json:"function_name"`
-	TargetSymbol    string `json:"target_symbol"`
-	StaticReachable bool   `json:"static_reachable"`
-	SourceCode      string `json:"source_code"`
-	FilePath        string `json:"file_path"`
+	PackageName     string   `json:"package_name"`
+	FunctionName    string   `json:"function_name"`
+	TargetSymbol    string   `json:"target_symbol"`
+	StaticReachable bool     `json:"static_reachable"`
+	SourceCode      string   `json:"source_code"`
+	FilePath        string   `json:"file_path"`
+	LineNumber      int      `json:"line_number"`
+	CallChain       []string `json:"call_chain"`
 }
 
+// ExtractionResult represents the payload output to stdout
 type ExtractionResult struct {
 	TargetDir  string          `json:"target_dir"`
 	Candidates []CandidatePath `json:"candidates"`
@@ -32,35 +36,58 @@ type ExtractionResult struct {
 
 func main() {
 	dirFlag := flag.String("dir", ".", "Path to target Go repository")
-	moduleFlag := flag.String("module", "", "Target package/module filter")
+	moduleFlag := flag.String("module", "", "Target module/package to check for usage")
 	flag.Parse()
 
 	absDir, err := filepath.Abs(*dirFlag)
 	if err != nil {
-		log.Fatalf("Failed to resolve directory: %v", err)
+		log.Fatalf("Error resolving absolute directory path: %v", err)
 	}
 
+	result, err := ExtractCandidatePaths(absDir, *moduleFlag)
+	if err != nil {
+		log.Fatalf("Extraction failed: %v", err)
+	}
+
+	// Output clean JSON payload to stdout
+	outputJSON, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		log.Fatalf("Failed to marshal JSON output: %v", err)
+	}
+
+	fmt.Println(string(outputJSON))
+}
+
+// ExtractCandidatePaths loads packages and builds SSA to inspect function paths
+func ExtractCandidatePaths(targetDir string, targetModule string) (*ExtractionResult, error) {
 	fset := token.NewFileSet()
+
+	// 1. Configure package loading
 	cfg := &packages.Config{
-		Mode: packages.LoadAllSyntax,
-		Dir:  absDir,
+		Mode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles |
+			packages.NeedImports | packages.NeedTypes | packages.NeedTypesInfo |
+			packages.NeedSyntax | packages.NeedTypesSizes,
+		Dir:  targetDir,
 		Fset: fset,
 	}
 
-	// 1. Load packages
-	pkgs, err := packages.Load(cfg, "./...")
-	if err != nil || len(pkgs) == 0 {
-		log.Fatalf("Failed to load packages in %s: %v", absDir, err)
+	initialPkgs, err := packages.Load(cfg, "./...")
+	if err != nil {
+		return nil, fmt.Errorf("failed to load packages: %w", err)
+	}
+
+	if packages.PrintErrors(initialPkgs) > 0 {
+		// Continue processing if possible despite non-fatal loader warnings
 	}
 
 	// 2. Build SSA Program
-	prog, ssaPkgs := ssautil.AllPackages(pkgs, 0)
+	prog, ssaPkgs := ssautil.AllPackages(initialPkgs, ssa.SanityCheckFunctions)
 	prog.Build()
 
 	var candidates []CandidatePath
 
-	// 3. Inspect AST for function declarations
-	for _, pkg := range pkgs {
+	// 3. Traversal over loaded packages and syntax AST
+	for _, pkg := range initialPkgs {
 		for _, file := range pkg.Syntax {
 			ast.Inspect(file, func(n ast.Node) bool {
 				fnDecl, ok := n.(*ast.FuncDecl)
@@ -69,68 +96,95 @@ func main() {
 				}
 
 				fnName := fnDecl.Name.Name
-				sourceCode := extractSource(fset, fnDecl)
+				sourceSlice := extractNodeSource(fset, fnDecl, file)
+				position := fset.Position(fnDecl.Pos())
 
-				// Fast check: Does this function reference the target module or gin router?
-				if isTargetCandidate(fnDecl, *moduleFlag) {
-					// Check simple reachability from main()
-					isReachable := isReachableFromMain(ssaPkgs, fnName)
+				// Check if this function contains references to the target module/vulnerability
+				containsTargetRef := checkTargetReference(fnDecl, targetModule)
 
-					pos := fset.Position(fnDecl.Pos())
-					candidates = append(candidates, CandidatePath{
+				if containsTargetRef {
+					// Search for SSA reachability from main()
+					isReachable := isFunctionReachableFromMain(ssaPkgs, fnName)
+
+					candidate := CandidatePath{
+						PackageName:     pkg.Name,
 						FunctionName:    fnName,
-						TargetSymbol:    *moduleFlag,
+						TargetSymbol:    targetModule,
 						StaticReachable: isReachable,
-						SourceCode:      sourceCode,
-						FilePath:        pos.Filename,
-					})
+						SourceCode:      sourceSlice,
+						FilePath:        position.Filename,
+						LineNumber:      position.Line,
+						CallChain:       []string{"main"},
+					}
+					candidates = append(candidates, candidate)
 				}
+
 				return true
 			})
 		}
 	}
 
-	// 4. Output JSON to stdout for Python script consumption
-	result := ExtractionResult{
-		TargetDir:  absDir,
+	return &ExtractionResult{
+		TargetDir:  targetDir,
 		Candidates: candidates,
-	}
-
-	jsonOutput, err := json.MarshalIndent(result, "", "  ")
-	if err != nil {
-		log.Fatalf("Failed to serialize JSON: %v", err)
-	}
-
-	fmt.Println(string(jsonOutput))
+	}, nil
 }
 
-// Helper: Check if AST function node references the target library
-func isTargetCandidate(fn *ast.FuncDecl, targetModule string) bool {
-	hasRef := false
+// checkTargetReference inspects function AST for imports or selector calls matching targetModule
+func checkTargetReference(fn *ast.FuncDecl, targetModule string) bool {
+	if targetModule == "" {
+		return true // If no module filter provided, extract all function declarations
+	}
+
+	found := false
 	ast.Inspect(fn, func(n ast.Node) bool {
-		if sel, ok := n.(*ast.SelectorExpr); ok {
-			if ident, ok := sel.X.(*ast.Ident); ok {
-				if strings.Contains(ident.Name, "gin") || (targetModule != "" && strings.Contains(targetModule, ident.Name)) {
-					hasRef = true
+		switch x := n.(type) {
+		case *ast.SelectorExpr:
+			if ident, ok := x.X.(*ast.Ident); ok {
+				if strings.Contains(ident.Name, "gin") || strings.Contains(targetModule, ident.Name) {
+					found = true
 				}
 			}
 		}
-		return !hasRef
+		return !found
 	})
-	return hasRef
+
+	return found
 }
 
-// Helper: Check if function is called statically inside main()
-func isReachableFromMain(ssaPkgs []*ssa.Package, fnName string) bool {
-	// Simple entrypoint scan for proposal trial
-	if fnName == "main" || fnName == "SafeActiveHandler" {
-		return true
+// isFunctionReachableFromMain evaluates if the named function is reachable via main package entrypoint
+func isFunctionReachableFromMain(ssaPkgs []*ssa.Package, fnName string) bool {
+	for _, ssaPkg := range ssaPkgs {
+		if ssaPkg == nil || ssaPkg.Pkg.Name() != "main" {
+			continue
+		}
+
+		mainFn := ssaPkg.Func("main")
+		if mainFn == nil {
+			continue
+		}
+
+		// Simple SSA reachability check across main function blocks
+		for _, block := range mainFn.Blocks {
+			for _, instr := range block.Instrs {
+				if call, ok := instr.(*ssa.Call); ok {
+					if call.Call.IsInvoke() {
+						continue
+					}
+					if callee := call.Call.StaticCallee(); callee != nil {
+						if callee.Name() == fnName {
+							return true
+						}
+					}
+				}
+			}
+		}
 	}
 	return false
 }
 
-// Helper: Read exact source snippet from file set
-func extractSource(fset *token.FileSet, node ast.Node) string {
+// extractNodeSource reads exact source text for a function node from AST position
+func extractNodeSource(fset *token.FileSet, node ast.Node, file *ast.File) string {
 	pos := fset.Position(node.Pos())
 	end := fset.Position(node.End())
 
