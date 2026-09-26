@@ -69,7 +69,7 @@ The limits are constants at the top of [scripts/hybrid.py](scripts/hybrid.py). T
   govulncheck -format sarif ./... > govulncheck.sarif
   ```
 
-- Stage 3 prints the extractor JSON, then for each candidate function the static verdict, the AI verdict (`is_reachable`, `confidence`) and its reasoning.
+- Stage 3 prints the extractor JSON, then a results table with one row per candidate function: function, location (`file:line`), the extractor's static verdict, the AI verdict, its confidence and its reasoning. Long cells are word-wrapped to the terminal width, and a failed OpenAI call shows as `failed`.
 
 ### Expected results
 

@@ -9,8 +9,10 @@ and prints comparative results for the project proposal.
 import json
 import os
 import re
+import shutil
 import sys
 import subprocess
+import textwrap
 from pathlib import Path
 from openai import OpenAI
 
@@ -208,6 +210,69 @@ Respond with a JSON object with exactly these keys:
         print(f"\033[91m OpenAI evaluation failed for '{candidate['function_name']}': {e}\033[0m")
         return None
 
+MAX_COLUMN_WIDTH = 30       # cap for every column except the last (reasoning)
+MIN_LAST_COLUMN_WIDTH = 20
+
+def format_table(headers, rows):
+    """
+    Renders rows of strings as an ASCII table. Long cells are word-wrapped; the last
+    column takes whatever width is left in the terminal.
+    """
+    terminal_width = shutil.get_terminal_size((120, 24)).columns
+    widths = [
+        min(max(len(header), *(len(row[i]) for row in rows)), MAX_COLUMN_WIDTH)
+        for i, header in enumerate(headers)
+    ]
+    # Total line width is the sum of column widths plus "| " and " |" around each cell.
+    other_columns = sum(widths[:-1]) + 3 * len(headers) + 1
+    widths[-1] = max(MIN_LAST_COLUMN_WIDTH, terminal_width - other_columns)
+
+    separator = "+" + "+".join("-" * (w + 2) for w in widths) + "+"
+
+    def render_row(cells):
+        wrapped = [
+            textwrap.wrap(cell, width, break_long_words=True) or [""]
+            for cell, width in zip(cells, widths)
+        ]
+        height = max(len(lines) for lines in wrapped)
+        out = []
+        for line_index in range(height):
+            parts = [
+                (lines[line_index] if line_index < len(lines) else "").ljust(width)
+                for lines, width in zip(wrapped, widths)
+            ]
+            out.append("| " + " | ".join(parts) + " |")
+        return "\n".join(out)
+
+    lines = [separator, render_row(headers), separator]
+    for row in rows:
+        lines.append(render_row(row))
+        lines.append(separator)
+    return "\n".join(lines)
+
+def format_results_table(results, target_dir):
+    """Builds the comparison table of static verdict vs AI verdict for each candidate."""
+    headers = ["Function", "Location", "Static", "AI", "Confidence", "Reasoning"]
+    rows = []
+    for candidate, verdict in results:
+        try:
+            file_path = os.path.relpath(candidate["file_path"], target_dir)
+        except ValueError:
+            file_path = candidate["file_path"]
+        line = candidate.get("line_number")
+        location = f"{file_path}:{line}" if line else file_path
+        static = "reachable" if candidate["static_reachable"] else "unreachable"
+
+        if verdict is None:
+            ai, confidence, reasoning = "failed", "-", "OpenAI call failed, see the error above."
+        else:
+            ai = "reachable" if verdict.get("is_reachable") else "unreachable"
+            confidence = str(verdict.get("confidence", "-"))
+            reasoning = str(verdict.get("reasoning", ""))
+
+        rows.append([candidate["function_name"], location, static, ai, confidence, reasoning])
+    return format_table(headers, rows)
+
 def main():
     data = run_static_extractor()
     candidates = data.get("candidates", [])
@@ -224,14 +289,7 @@ def main():
         results.append((candidate, verdict))
 
     print("\n=== Trial Run Results ===")
-    for candidate, verdict in results:
-        print(f"\nFunction:         {candidate['function_name']} ({candidate['file_path']})")
-        print(f"Static reachable: {candidate['static_reachable']}")
-        if verdict is None:
-            print("AI verdict:       <failed>")
-            continue
-        print(f"AI reachable:     {verdict.get('is_reachable')} (confidence {verdict.get('confidence')})")
-        print(f"Reasoning:        {verdict.get('reasoning')}")
+    print(format_results_table(results, data["target_dir"]))
 
 if __name__ == "__main__":
     main()
