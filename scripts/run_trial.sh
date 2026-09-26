@@ -12,3 +12,4 @@ govulncheck ./... || true
 echo -e "\n=== 3. Running Hybrid AI Analyzer Trial Run ==="
 cd ../..
 go run pkg/static/extract_paths.go -dir ./benchmarks/trial_run_repo -module github.com/gin-gonic/gin
+uv run scripts/hybrid.py

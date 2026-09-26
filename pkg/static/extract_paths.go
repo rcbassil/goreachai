@@ -16,7 +16,7 @@ import (
 	"golang.org/x/tools/go/ssa/ssautil"
 )
 
-// CandidatePath is the payload structure passed to trial_run.py
+// CandidatePath is the payload structure passed to hybrid.py
 type CandidatePath struct {
 	FunctionName    string `json:"function_name"`
 	TargetSymbol    string `json:"target_symbol"`
