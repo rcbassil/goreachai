@@ -30,7 +30,7 @@ type ExtractionResult struct {
 	Candidates []CandidatePath `json:"candidates"`
 }
 
-func extractPaths() {
+func main() {
 	dirFlag := flag.String("dir", ".", "Path to target Go repository")
 	moduleFlag := flag.String("module", "", "Target package/module filter")
 	flag.Parse()
