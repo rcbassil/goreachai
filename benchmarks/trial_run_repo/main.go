@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -102,6 +103,72 @@ func init() {
 	r.GET("/case10", func(c *gin.Context) { c.String(200, "Case 10 init()") })
 }
 
+// FP1: Compile-time constant guard
+const EnableExperimentalGin = false
+
+func CaseFP1_DisabledByConstant() {
+	if EnableExperimentalGin {
+		r := gin.Default()
+		r.GET("/fp1", func(c *gin.Context) { c.String(200, "FP1") })
+	}
+}
+
+// FP2: Impossible error condition
+func CaseFP2_ImpossibleError() {
+	var buf bytes.Buffer
+	_, err := buf.WriteString("hello") // Guaranteed err == nil
+
+	if err != nil {
+		r := gin.Default()
+		r.GET("/fp2", func(c *gin.Context) { c.String(200, "FP2") })
+	}
+}
+
+// FP3: Unused interface method
+type Service interface {
+	ActiveMethod()
+	UnusedMethod()
+}
+
+type MyService struct{}
+
+func (m MyService) ActiveMethod() {
+	fmt.Println("Running active method...")
+}
+
+func (m MyService) UnusedMethod() {
+	r := gin.Default()
+	r.GET("/fp3", func(c *gin.Context) { c.String(200, "FP3") })
+}
+
+// FP4: Defensive default branch
+type Environment string
+
+const (
+	EnvProd Environment = "PROD"
+	EnvDev  Environment = "DEV"
+)
+
+func CaseFP4_DefensiveDefault(env Environment) {
+	switch env {
+	case EnvProd:
+		fmt.Println("Prod mode")
+	case EnvDev:
+		fmt.Println("Dev mode")
+	default:
+		r := gin.Default()
+		r.GET("/fp4", func(c *gin.Context) { c.String(200, "FP4") })
+	}
+}
+
+// FP5: Non-production environment guard
+func CaseFP5_TestEnvGuard() {
+	if os.Getenv("APP_ENV") == "local_integration_test_only" {
+		r := gin.Default()
+		r.GET("/fp5", func(c *gin.Context) { c.String(200, "FP5") })
+	}
+}
+
 // ============================================================================
 // MAIN EXECUTION PATHS
 // ============================================================================
@@ -145,4 +212,15 @@ func main() {
 	if cfg.ActiveModule == "case9" {
 		Case9_ConfigDrivenRoute()
 	}
+
+	CaseFP1_DisabledByConstant()
+
+	CaseFP2_ImpossibleError()
+
+	var s Service = MyService{}
+	s.ActiveMethod() // Only ActiveMethod called, UnusedMethod remains uncalled
+
+	CaseFP4_DefensiveDefault(EnvProd) // Explicitly handled enum value passed
+
+	CaseFP5_TestEnvGuard()
 }
