@@ -206,6 +206,99 @@ func CaseFP8_UnregisteredDefer() {
 }
 
 // ============================================================================
+// FALSE NEGATIVE CASES (govulncheck: UNREACHABLE | Ground Truth: REACHABLE)
+// ============================================================================
+
+type SecurityHandler struct{}
+
+func (h *SecurityHandler) ExecuteVulnerablePath() {
+	// Vulnerable call invoked via reflection
+	r := gin.Default()
+	r.GET("/fn1", func(c *gin.Context) { c.String(200, "FN1 Executed") })
+}
+
+// FN1: Dynamic Dispatch via Reflection
+func CaseFN1_ReflectionDispatch() {
+	handler := &SecurityHandler{}
+	// govulncheck breaks the static call graph edge here
+	method := reflect.ValueOf(handler).MethodByName("ExecuteVulnerablePath")
+	if method.IsValid() {
+		method.Call(nil)
+	}
+}
+
+type VulnerableRunner interface {
+	Run()
+}
+
+type GinService struct{}
+
+func (g GinService) Run() {
+	r := gin.Default()
+	r.GET("/fn2", func(c *gin.Context) { c.String(200, "FN2 Executed") })
+}
+
+func CaseFN2_GenericCollectionInterface() {
+	// Item stored as untyped `any`
+	var services []any
+	services = append(services, GinService{})
+
+	for _, s := range services {
+		// govulncheck loses the link between `any` -> `VulnerableRunner` interface dispatch
+		if runner, ok := s.(VulnerableRunner); ok {
+			runner.Run()
+		}
+	}
+}
+
+var globalRegistry = make(map[string]func())
+
+// Go automatically executes init() before main()
+func init() {
+	globalRegistry["/init-route"] = func() {
+		r := gin.Default()
+		r.GET("/fn3", func(c *gin.Context) { c.String(200, "FN3 Executed") })
+	}
+}
+
+func CaseFN3_GlobalInitSideEffect() {
+	// main() calls globalRegistry, which was populated by init()
+	if handler, ok := globalRegistry["/init-route"]; ok {
+		handler()
+	}
+}
+
+type FactoryFunc func()
+
+func getFactory(mode string) FactoryFunc {
+	switch mode {
+	case "web":
+		return func() {
+			r := gin.Default()
+			r.GET("/fn4", func(c *gin.Context) { c.String(200, "FN4 Executed") })
+		}
+	default:
+		return func() {}
+	}
+}
+
+func CaseFN4_FactoryStringDispatch() {
+	mode := "web"
+	// Static tools struggle to connect string value "web" -> specific closure returned
+	factory := getFactory(mode)
+	factory()
+}
+
+type Middleware func(next func()) func()
+
+func AuditMiddleware(next func()) func() {
+	return func() {
+		// Wrapper logic
+		next()
+	}
+}
+
+// ============================================================================
 // MAIN EXECUTION PATHS
 // ============================================================================
 func main() {
@@ -249,12 +342,21 @@ func main() {
 		Case9_ConfigDrivenRoute()
 	}
 
+	var s Service = MyService{}
+	s.ActiveMethod() // Only ActiveMethod called, UnusedMethod remains uncalled
+
+	fmt.Println("=== Running False Negative Test Cases ===")
+
+	CaseFN1_ReflectionDispatch()
+	CaseFN2_GenericCollectionInterface()
+	CaseFN3_GlobalInitSideEffect()
+	CaseFN4_FactoryStringDispatch()
+
+	fmt.Println("=== Running False Positive Test Cases ===")
+
 	CaseFP1_DisabledByConstant()
 
 	CaseFP2_ImpossibleError()
-
-	var s Service = MyService{}
-	s.ActiveMethod() // Only ActiveMethod called, UnusedMethod remains uncalled
 
 	CaseFP4_DefensiveDefault(EnvProd) // Explicitly handled enum value passed
 

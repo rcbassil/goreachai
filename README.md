@@ -2,10 +2,11 @@
 
 A small trial benchmark for comparing vulnerability scanners on a Go project whose vulnerable code is reached in a way that static call-graph tools miss.
 
-The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.9.0`, which has known CVEs. Its [main.go](benchmarks/trial_run_repo/main.go) contains eighteen functions that each register or call a gin route:
+The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), depends on `github.com/gin-gonic/gin v1.9.0`, which has known CVEs. Its [main.go](benchmarks/trial_run_repo/main.go) contains twenty-two functions that each register or call a gin route:
 
 - **Cases 1-10** are reached from `main()` in a different way each time: a direct call, reflection, a map dispatch, an interface, a feature flag, and so on. Some are only reachable through paths that a static call graph does not follow.
 - **Cases FP1-FP8** are all called directly from `main()`, so a tool that only checks whether a function is invoked marks all eight reachable. In each one, the `gin.Default()` call inside can never actually execute: a boolean guard that is always false, a short-circuited condition, an empty-slice loop, or a `defer` that is never registered because of an early return. These are false positives for that kind of tool, and are meant to test whether the model instead reasons about why the call can't run.
+- **Cases FN1-FN4** are the mirror image: `main()` really does reach each `gin.Default()` call, but through an edge that breaks a static call graph (reflection, a type assertion on an `any` value, an `init()`-populated global map, a factory function chosen by a string). Comments in `main.go` label these as cases where govulncheck would say unreachable against a "ground truth" of reachable. They are false negatives for that kind of tool.
 
 The trial checks whether an LLM given the surrounding code can tell which functions, and which code paths inside them, are really reachable.
 
@@ -52,6 +53,19 @@ All except FP3 are called unconditionally from `main()`, so the extractor's SSA 
 | FP8  | `if shouldExitEarly { return }` returns before the `defer` that would call `gin.Default()` is ever registered | true                        | unreachable                              |
 
 FP3 is named differently from the rest: `main()` calls `s.ActiveMethod()` through the `Service` interface, never `UnusedMethod()` by name, so the extractor's direct-call check does not mark it reachable in the first place. It is the one FP case the naive extractor already gets right; the other seven need deeper analysis to get right. FP6 is the sharpest of those: the extractor's SSA check would see `gin.Default()` called directly inside the `if` condition itself, not behind a separate guard statement, so spotting that it is unreachable requires reasoning about `&&` short-circuit evaluation, not just "is there an `if` around it".
+
+### Cases FN1-FN4: broken call-graph edges (false negatives)
+
+`main()` calls all four of `CaseFN1_ReflectionDispatch()` ... `CaseFN4_FactoryStringDispatch()` directly, and each of those in turn reaches a `gin.Default()` call, so all four are genuinely reachable. The extractor still marks every one `false`, because none of them is a direct, statically-named call to the function that contains the `gin.Default()` line: the call is made through reflection, a type-asserted interface, a value put there by `init()`, or a closure chosen by a string. The candidate name in the table is the function that actually contains the `gin.Default()` call, not the `CaseFNn_...` wrapper `main()` calls.
+
+| Case | Candidate (contains the `gin.Default()` call) | How `main()` really reaches it                                                                                          | Extractor `static_reachable` | Intended AI verdict |
+| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------- |
+| FN1  | `ExecuteVulnerablePath` (method on `SecurityHandler`) | `CaseFN1_ReflectionDispatch` looks it up with `reflect.ValueOf(handler).MethodByName(...)` and calls it via `method.Call(nil)` | false                         | reachable            |
+| FN2  | `Run` (method on `GinService`)                   | `CaseFN2_GenericCollectionInterface` stores a `GinService{}` in a `[]any`, then type-asserts each element to `VulnerableRunner` and calls `Run()` | false                         | reachable            |
+| FN3  | `init` (the second one, populating `globalRegistry`) | This `init()` runs automatically before `main()` and stores a closure in `globalRegistry["/init-route"]`; `CaseFN3_GlobalInitSideEffect` looks that key up and calls it | false                         | reachable            |
+| FN4  | `getFactory`                                     | `CaseFN4_FactoryStringDispatch` calls `getFactory("web")`, whose `switch` returns a closure containing the `gin.Default()` call, and calls the result | false                         | reachable            |
+
+FN3 collides by name with case 10: `main.go` now has two functions both called `init`, at different lines, and the extractor's JSON tells them apart only by `file_path`/`line_number`, never by an unambiguous name. `hybrid.py`'s output and this table both have to use the line number to say which `init` is meant.
 
 ## What the trial run does
 
@@ -107,7 +121,7 @@ The extractor only supplies the function's own source. So that the model can jud
 
 The limits are constants at the top of [scripts/hybrid.py](scripts/hybrid.py). The reference search is textual: it can miss references built from strings and can match unrelated identifiers that share the name.
 
-The prompt also instructs the model to trace guard conditions rather than treat "called from main()" as sufficient: booleans, prior return values, type assertions and switch branches, and to name the exact condition when it blocks execution. That instruction targets cases FP1-FP8 above. It does not mention loops or `defer` scheduling by name, so whether it catches FP7 and FP8 is untested.
+The prompt also instructs the model to trace guard conditions rather than treat "called from main()" as sufficient: booleans, prior return values, type assertions and switch branches, and to name the exact condition when it blocks execution. That instruction targets cases FP1-FP8 above. It does not mention loops or `defer` scheduling by name, so whether it catches FP7 and FP8 is untested. It also says nothing about the opposite failure mode in cases FN1-FN4, where the model has to conclude "reachable" despite no direct call and no `static_reachable: true` hint from the extractor.
 
 ### Output
 
@@ -130,17 +144,17 @@ These come from a scan and an extractor run on the current target. I have not ru
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trivy           | Reports 43 distinct vulnerability IDs across gin and its dependencies, including CVE-2023-29401 in gin v1.9.0, whether or not the code is called.                                                                                                                                                                                                                         |
 | govulncheck     | Reports 1 vulnerability as affecting the code (GO-2024-2687 in `golang.org/x/net`, reached through `fmt.Println` and gin's init). The gin finding, GO-2023-1737, is listed only as imported-but-not-called: the cases call `gin.Default()` and route registration, not the vulnerable gin function, so govulncheck's result does not depend on which cases are reachable. |
-| Hybrid analyzer | Eighteen candidate functions, one per case in [Test cases](#test-cases). The extractor marks cases 1, 7, 9, FP1, FP2, FP4, FP5, FP6, FP7 and FP8 reachable and the rest not, since it only checks for a direct call in `main()`. That over-reports every FP case except FP3, whose gin call can never actually execute. The AI verdicts are the part of the trial that has not been measured yet. |
+| Hybrid analyzer | Twenty-two candidate functions, one per case in [Test cases](#test-cases). The extractor marks cases 1, 7, 9, FP1, FP2, FP4, FP5, FP6, FP7 and FP8 reachable and the rest, including all of FN1-FN4, not. That over-reports every FP case except FP3, and under-reports all four FN cases. The AI verdicts are the part of the trial that has not been measured yet. |
 
 Both vulnerability databases update continuously, so exact findings may differ from these.
 
 ## Known limitations of stage 3
 
-- `isFunctionReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) only looks at direct static calls in the body of `main()`. It is not transitive and ignores function values, maps, interfaces and reflection.
+- `isFunctionReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) only looks at direct, statically-named calls in the body of `main()`. It is not transitive and ignores function values, maps, interfaces and reflection, which is exactly what makes cases FN1-FN4 come out `false` despite being reachable.
 - The `call_chain` field in the extractor's JSON is hardcoded to `["main"]` and does not describe a real call chain. `hybrid.py` does not use it.
-- `init()` is never treated as reachable, so case 10 comes out `false` even though Go runs it before `main()`.
+- `init()` is never treated as reachable, so case 10 comes out `false` even though Go runs it before `main()`. `main.go` now has two functions named `init` (case 10 and FN3's registry populator); the extractor emits both as separate candidates but the JSON's `function_name` field can't tell them apart, only `file_path`/`line_number` can.
 - The extractor does no control-flow or data-flow analysis inside a function, so it cannot see the guards in cases 7 and FP1-FP8. It reports whether `main()` calls the function, not whether the vulnerable line inside can actually run. Closing that gap is what the AI verdict is for.
-- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value). `main()` is not a candidate in the current target, and methods are reported by bare name (case 6 appears as `Register`, case FP3 as `UnusedMethod`).
+- Candidate selection is a name match. A function is a candidate if it uses a selector whose receiver identifier contains `gin` (or matches the `-module` value). `main()` is not a candidate in the current target, and methods are reported by bare name (case 6 appears as `Register`, case FP3 as `UnusedMethod`, case FN1 as `ExecuteVulnerablePath`, case FN2 as `Run`).
 - The reference search in `hybrid.py` is textual (see [What the model is given](#what-the-model-is-given)).
 - The model is hardcoded to `gpt-4o` in `evaluate_with_openai()`.
 
@@ -148,7 +162,7 @@ Both vulnerability databases update continuously, so exact findings may differ f
 
 ```
 benchmarks/trial_run_repo/
-  main.go                 Target app: 18 gin route functions (10 reachability cases, 8 guarded false-positive cases)
+  main.go                 Target app: 22 gin route functions (10 reachability cases, 8 false-positive cases, 4 false-negative cases)
   go.mod, go.sum          Pins gin v1.9.0
   trivy-results.json      Trivy output
 pkg/static/extract_paths.go   Static candidate-path extractor (Go, prints JSON)
