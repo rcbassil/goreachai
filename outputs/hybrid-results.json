@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-09-27T22:41:23.802404+00:00",
+  "target_dir": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo",
+  "model": "gpt-4o",
+  "candidates": [
+    {
+      "function_name": "Case1_DirectCall",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 22,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": true,
+      "confidence": 1.0,
+      "reasoning": "Case1_DirectCall is directly invoked from main(), making it reachable without any conditional guards blocking execution.",
+      "error": null
+    },
+    {
+      "function_name": "Case2_DeadCode",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 30,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function Case2_DeadCode is not called or referenced anywhere in the codebase, making it unreachable from main().",
+      "error": null
+    },
+    {
+      "function_name": "Case3_ReflectionCall",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 38,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "Case3_ReflectionCall is invoked via reflection in main(), making it reachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "Case4_MapDispatch",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 46,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 1.0,
+      "reasoning": "Case4_MapDispatch is directly invoked from main() through a map dispatch mechanism with the key 'case4', which is actively used to call the function.",
+      "error": null
+    },
+    {
+      "function_name": "Case5_UnusedMapKey",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 54,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "Case5_UnusedMapKey is included in a map but never invoked because the activeRoute is set to 'case4', making it unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "Register",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 68,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "The Register method of DynamicRouter is called directly in the main function through an interface dispatch, making the vulnerable gin.Default() call reachable.",
+      "error": null
+    },
+    {
+      "function_name": "Case7_EnvFeatureFlag",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 78,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "The function Case7_EnvFeatureFlag is directly called from main(), and its execution depends on the environment variable ENABLE_EXPERIMENTAL_GIN being set to 'true'. Since environment variables can be set at runtime, the function is considered reachable.",
+      "error": null
+    },
+    {
+      "function_name": "Case8_HttpHandlerWrapper",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 88,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "Case8_HttpHandlerWrapper is registered as an HTTP handler using http.HandleFunc in main(), making it reachable when the server receives a request to the '/api' endpoint.",
+      "error": null
+    },
+    {
+      "function_name": "Case9_ConfigDrivenRoute",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 96,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": true,
+      "confidence": 1.0,
+      "reasoning": "The function Case9_ConfigDrivenRoute is directly invoked in main() when cfg.ActiveModule is 'case9', which is set by unmarshalling a JSON string with 'active_module' set to 'case9', making the call path logically reachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP1_DisabledByConstant",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 104,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP1_DisabledByConstant is guarded by a constant condition 'EnableExperimentalGin' which is set to false, making the code block containing the vulnerable call to gin unreachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP2_ImpossibleError",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 112,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP2_ImpossibleError contains a guard condition 'if err != nil' which is never true because buf.WriteString('hello') is guaranteed to return nil error, making the vulnerable code block unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "UnusedMethod",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 134,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The UnusedMethod is never called or referenced in any execution path starting from main(), making it unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP4_DefensiveDefault",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 147,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP4_DefensiveDefault is called with EnvProd, which is explicitly handled in the switch statement, bypassing the default case that contains the vulnerable gin.Default() call.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP5_TestEnvGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 160,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP5_TestEnvGuard is guarded by an environment variable check 'os.Getenv(\"APP_ENV\") == \"local_integration_test_only\"'. This condition is unlikely to be true in a production environment, making the code block unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP6_ShortCircuitGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 171,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP6_ShortCircuitGuard contains a condition 'if alwaysFalse() && gin.Default() != nil' where 'alwaysFalse()' is a function that deterministically returns false, making the entire condition false and the code block unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP7_EmptySliceLoop",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 178,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The loop in CaseFP7_EmptySliceLoop iterates over an empty slice, making the loop body, which contains the vulnerable call, unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP8_UnregisteredDefer",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 189,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP8_UnregisteredDefer immediately returns due to the 'shouldExitEarly' flag being true, making the defer block unreachable.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP9_HTMLRenderGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 211,
+      "target_symbol": "golang.org/x/net/html",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP9_HTMLRenderGuard is guarded by a constant false condition (EnableExperimentalHTMLRender), making it unreachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP10_SSHDialGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 222,
+      "target_symbol": "golang.org/x/crypto/ssh",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP10_SSHDialGuard is guarded by a constant false condition (EnableExperimentalSSHDial = false), making it unreachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP11_NormGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 232,
+      "target_symbol": "golang.org/x/text/unicode/norm",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP11_NormGuard is guarded by a constant condition 'EnableExperimentalNormalization' which is set to false, making the vulnerable call to norm.NFC.String unreachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "CaseFP12_ProtoJSONGuard",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 241,
+      "target_symbol": "google.golang.org/protobuf/encoding/protojson",
+      "static_reachable": true,
+      "ai_reachable": false,
+      "confidence": 1.0,
+      "reasoning": "The function CaseFP12_ProtoJSONGuard is guarded by a constant condition 'EnableExperimentalProtoJSON' which is set to false, making the vulnerable call to protojson.Unmarshal unreachable at runtime.",
+      "error": null
+    },
+    {
+      "function_name": "ExecuteVulnerablePath",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 254,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "The function ExecuteVulnerablePath is invoked via reflection in CaseFN1_ReflectionDispatch, which is called directly from main(). The reflection check method.IsValid() ensures the method exists before calling, making the path reachable.",
+      "error": null
+    },
+    {
+      "function_name": "Run",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 276,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "The GinService.Run method is invoked through the CaseFN2_GenericCollectionInterface function, where GinService is stored in a slice and then type-asserted to the VulnerableRunner interface, leading to the execution of Run.",
+      "error": null
+    },
+    {
+      "function_name": "init",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 297,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 1.0,
+      "reasoning": "The init function automatically executes before main(), populating globalRegistry with a handler that uses gin. CaseFN3_GlobalInitSideEffect in main() accesses this handler, making the vulnerable call reachable.",
+      "error": null
+    },
+    {
+      "function_name": "getFactory",
+      "file_path": "/Users/rodrigobassil/mia5150/reachability-test-repo/benchmarks/trial_run_repo/main.go",
+      "line_number": 313,
+      "target_symbol": "github.com/gin-gonic/gin",
+      "static_reachable": false,
+      "ai_reachable": true,
+      "confidence": 0.9,
+      "reasoning": "The function getFactory is called with the mode 'web' in CaseFN4_FactoryStringDispatch, which is invoked from main(). The string 'web' matches the case in getFactory that returns a closure using gin, making the vulnerable call reachable.",
+      "error": null
+    }
+  ]
+}

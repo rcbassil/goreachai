@@ -36,7 +36,7 @@ type ExtractionResult struct {
 
 func main() {
 	dirFlag := flag.String("dir", ".", "Path to target Go repository")
-	moduleFlag := flag.String("module", "", "Target module/package to check for usage")
+	moduleFlag := flag.String("module", "", "Comma-separated target modules/packages to check for usage")
 	flag.Parse()
 
 	absDir, err := filepath.Abs(*dirFlag)
@@ -84,11 +84,14 @@ func ExtractCandidatePaths(targetDir string, targetModule string) (*ExtractionRe
 	prog, ssaPkgs := ssautil.AllPackages(initialPkgs, ssa.SanityCheckFunctions)
 	prog.Build()
 
+	targetModules := splitModules(targetModule)
 	var candidates []CandidatePath
 
 	// 3. Traversal over loaded packages and syntax AST
 	for _, pkg := range initialPkgs {
 		for _, file := range pkg.Syntax {
+			aliasToImportPath := buildImportAliasMap(file)
+
 			ast.Inspect(file, func(n ast.Node) bool {
 				fnDecl, ok := n.(*ast.FuncDecl)
 				if !ok {
@@ -99,17 +102,17 @@ func ExtractCandidatePaths(targetDir string, targetModule string) (*ExtractionRe
 				sourceSlice := extractNodeSource(fset, fnDecl, file)
 				position := fset.Position(fnDecl.Pos())
 
-				// Check if this function contains references to the target module/vulnerability
-				containsTargetRef := checkTargetReference(fnDecl, targetModule)
+				// Check if this function contains references to any of the target modules
+				matched, matchedModule := checkTargetReference(fnDecl, aliasToImportPath, targetModules)
 
-				if containsTargetRef {
+				if matched {
 					// Search for SSA reachability from main()
 					isReachable := isFunctionReachableFromMain(ssaPkgs, fnName)
 
 					candidate := CandidatePath{
 						PackageName:     pkg.Name,
 						FunctionName:    fnName,
-						TargetSymbol:    targetModule,
+						TargetSymbol:    matchedModule,
 						StaticReachable: isReachable,
 						SourceCode:      sourceSlice,
 						FilePath:        position.Filename,
@@ -130,26 +133,71 @@ func ExtractCandidatePaths(targetDir string, targetModule string) (*ExtractionRe
 	}, nil
 }
 
-// checkTargetReference inspects function AST for imports or selector calls matching targetModule
-func checkTargetReference(fn *ast.FuncDecl, targetModule string) bool {
-	if targetModule == "" {
-		return true // If no module filter provided, extract all function declarations
+// splitModules turns a comma-separated -module flag value into a trimmed, non-empty list.
+func splitModules(targetModule string) []string {
+	var modules []string
+	for _, m := range strings.Split(targetModule, ",") {
+		m = strings.TrimSpace(m)
+		if m != "" {
+			modules = append(modules, m)
+		}
+	}
+	return modules
+}
+
+// buildImportAliasMap maps each import alias used in file (its explicit name, or the
+// last path segment when unaliased) to the import's full path, so a selector expression
+// like pkg.Symbol can be resolved back to the real package it refers to.
+func buildImportAliasMap(file *ast.File) map[string]string {
+	aliases := make(map[string]string, len(file.Imports))
+	for _, imp := range file.Imports {
+		path := strings.Trim(imp.Path.Value, `"`)
+		alias := ""
+		if imp.Name != nil {
+			alias = imp.Name.Name // explicit import alias, e.g. `foo "some/path"`
+		} else {
+			parts := strings.Split(path, "/")
+			alias = parts[len(parts)-1] // default: the import's last path segment
+		}
+		aliases[alias] = path
+	}
+	return aliases
+}
+
+// checkTargetReference inspects function AST for selector expressions (pkg.Symbol) whose
+// package identifier resolves, via aliasToImportPath, to one of targetModules exactly.
+// It returns the first matching module, to be recorded as the candidate's TargetSymbol.
+// With no target modules given, every function declaration is a candidate (matchedModule
+// is empty in that case, since nothing was actually matched).
+func checkTargetReference(fn *ast.FuncDecl, aliasToImportPath map[string]string, targetModules []string) (bool, string) {
+	if len(targetModules) == 0 {
+		return true, ""
 	}
 
-	found := false
+	matchedModule := ""
 	ast.Inspect(fn, func(n ast.Node) bool {
-		switch x := n.(type) {
-		case *ast.SelectorExpr:
-			if ident, ok := x.X.(*ast.Ident); ok {
-				if strings.Contains(ident.Name, "gin") || strings.Contains(targetModule, ident.Name) {
-					found = true
-				}
+		sel, ok := n.(*ast.SelectorExpr)
+		if !ok {
+			return matchedModule == ""
+		}
+		ident, ok := sel.X.(*ast.Ident)
+		if !ok {
+			return matchedModule == ""
+		}
+		importPath, known := aliasToImportPath[ident.Name]
+		if !known {
+			return matchedModule == ""
+		}
+		for _, module := range targetModules {
+			if importPath == module {
+				matchedModule = module
+				break
 			}
 		}
-		return !found
+		return matchedModule == ""
 	})
 
-	return found
+	return matchedModule != "", matchedModule
 }
 
 // isFunctionReachableFromMain evaluates if the named function is reachable via main package entrypoint

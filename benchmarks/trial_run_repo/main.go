@@ -9,6 +9,11 @@ import (
 	"reflect"
 
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/ssh"
+	"golang.org/x/net/html"
+	"golang.org/x/text/unicode/norm"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // ============================================================================
@@ -195,6 +200,51 @@ func CaseFP8_UnregisteredDefer() {
 	}()
 }
 
+// FP9-FP12 mirror FP1-FP8, but each calls a real vulnerable symbol from a different
+// package instead of gin, to check that the hybrid approach isn't specific to one
+// dependency. Every guard here is the same "if <false constant>" idiom as FP1, since
+// the point of these four is package diversity, not guard-idiom diversity.
+
+// FP9: golang.org/x/net/html - GO-2023-1988 (improper rendering of text nodes in Render)
+const EnableExperimentalHTMLRender = false
+
+func CaseFP9_HTMLRenderGuard() {
+	if EnableExperimentalHTMLRender {
+		node := &html.Node{Type: html.TextNode, Data: "unreachable"}
+		var buf bytes.Buffer
+		_ = html.Render(&buf, node)
+	}
+}
+
+// FP10: golang.org/x/crypto/ssh - GO-2026-6355 (DoS on deadlocked established channel in Dial)
+const EnableExperimentalSSHDial = false
+
+func CaseFP10_SSHDialGuard() {
+	if EnableExperimentalSSHDial {
+		config := &ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()}
+		_, _ = ssh.Dial("tcp", "localhost:22", config)
+	}
+}
+
+// FP11: golang.org/x/text/unicode/norm - GO-2026-5970 (infinite loop on invalid input in Form.String)
+const EnableExperimentalNormalization = false
+
+func CaseFP11_NormGuard() {
+	if EnableExperimentalNormalization {
+		_ = norm.NFC.String("unreachable")
+	}
+}
+
+// FP12: google.golang.org/protobuf/encoding/protojson - GO-2024-2611 (infinite loop in Unmarshal)
+const EnableExperimentalProtoJSON = false
+
+func CaseFP12_ProtoJSONGuard() {
+	if EnableExperimentalProtoJSON {
+		msg := &structpb.Struct{}
+		_ = protojson.Unmarshal([]byte(`{}`), msg)
+	}
+}
+
 // ============================================================================
 // FALSE NEGATIVE CASES (govulncheck: UNREACHABLE | Ground Truth: REACHABLE)
 // ============================================================================
@@ -357,4 +407,12 @@ func main() {
 	CaseFP7_EmptySliceLoop()
 
 	CaseFP8_UnregisteredDefer()
+
+	CaseFP9_HTMLRenderGuard()
+
+	CaseFP10_SSHDialGuard()
+
+	CaseFP11_NormGuard()
+
+	CaseFP12_ProtoJSONGuard()
 }

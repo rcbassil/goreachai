@@ -13,6 +13,7 @@ import shutil
 import sys
 import subprocess
 import textwrap
+from datetime import datetime, timezone
 from pathlib import Path
 from openai import OpenAI
 
@@ -20,6 +21,7 @@ from openai import OpenAI
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TRIAL_REPO = PROJECT_ROOT / "benchmarks" / "trial_run_repo"
 EXTRACTOR_SCRIPT = PROJECT_ROOT / "pkg" / "static" / "extract_paths.go"
+OUTPUT_FILE = PROJECT_ROOT / "outputs" / "hybrid-results.json"
 
 # Context gathering limits
 MAX_FILE_CHARS = 12000      # send the whole file if it fits, otherwise a window
@@ -40,13 +42,25 @@ if not API_KEY:
 
 client = OpenAI(api_key=API_KEY)
 
+# Vulnerable packages the extractor checks candidate functions against. Each one here
+# has a known CVE in benchmarks/trial_run_repo/go.mod; adding a package here only makes
+# the extractor look for references to it, it does not by itself add any test cases for
+# it (see benchmarks/trial_run_repo/main.go's FP9-FP12 for the current ones).
+TARGET_MODULES = [
+    "github.com/gin-gonic/gin",
+    "golang.org/x/net/html",
+    "golang.org/x/crypto/ssh",
+    "golang.org/x/text/unicode/norm",
+    "google.golang.org/protobuf/encoding/protojson",
+]
+
 def run_static_extractor():
     """Runs extract_paths.go and returns the parsed JSON candidate list."""
     print("\033[94m Running Go SSA static path extractor...\033[0m")
     cmd = [
         "go", "run", str(EXTRACTOR_SCRIPT),
         "--dir", str(TRIAL_REPO),
-        "--module", "github.com/gin-gonic/gin"
+        "--module", ",".join(TARGET_MODULES),
     ]
     
     result = subprocess.run(cmd, capture_output=True, text=True)
@@ -168,7 +182,7 @@ def evaluate_with_openai(candidate, repo_root, model_name="gpt-4o"):
     )
 
     user_prompt = f"""
-Analyze the following Go codebase for reachability of vulnerable package calls (gin.Default()).
+Analyze the following Go codebase for reachability of calls into the vulnerable package `{candidate['target_symbol']}`.
 Do not just check if a function is invoked from main().
 For every call path starting from main(), 
 evaluate the logical conditions (e.g., constant expressions, return values of preceding functions, struct implementations) to verify if the code block containing the vulnerable call can actually execute at runtime.
@@ -279,6 +293,43 @@ def format_results_table(results, target_dir):
         rows.append([candidate["function_name"], location, static, ai, confidence, reasoning])
     return format_table(headers, rows)
 
+def build_results_json(results, target_dir, model_name):
+    """Builds the JSON-serializable payload written to OUTPUT_FILE."""
+    candidates_out = []
+    for candidate, verdict in results:
+        entry = {
+            "function_name": candidate["function_name"],
+            "file_path": candidate["file_path"],
+            "line_number": candidate.get("line_number"),
+            "target_symbol": candidate.get("target_symbol"),
+            "static_reachable": candidate["static_reachable"],
+            "ai_reachable": None,
+            "confidence": None,
+            "reasoning": None,
+            "error": None,
+        }
+        if verdict is None:
+            entry["error"] = "OpenAI call failed; see the console output for details."
+        else:
+            entry["ai_reachable"] = verdict.get("is_reachable")
+            entry["confidence"] = verdict.get("confidence")
+            entry["reasoning"] = verdict.get("reasoning")
+        candidates_out.append(entry)
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "target_dir": target_dir,
+        "model": model_name,
+        "candidates": candidates_out,
+    }
+
+def write_results_json(payload):
+    """Writes payload to OUTPUT_FILE as JSON, creating its parent directory if needed."""
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"\nWrote results to {OUTPUT_FILE.relative_to(PROJECT_ROOT)}")
+
 def main():
     data = run_static_extractor()
     candidates = data.get("candidates", [])
@@ -289,13 +340,16 @@ def main():
 
     print(f"\nFound {len(candidates)} candidate function(s) in {data['target_dir']}\n")
 
+    model_name = "gpt-4o"
     results = []
     for candidate in candidates:
-        verdict = evaluate_with_openai(candidate, data["target_dir"])
+        verdict = evaluate_with_openai(candidate, data["target_dir"], model_name)
         results.append((candidate, verdict))
 
     print("\n=== Trial Run Results ===")
     print(format_results_table(results, data["target_dir"]))
+
+    write_results_json(build_results_json(results, data["target_dir"], model_name))
 
 if __name__ == "__main__":
     main()
