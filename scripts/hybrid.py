@@ -159,14 +159,20 @@ def evaluate_with_openai(candidate, repo_root, model_name="gpt-4o"):
 
     system_prompt = (
         "You are an expert static program analysis and security auditor. "
-        "Your task is to analyze Go code to determine if a function is reachable "
-        "from the program's entry point (main) or is dead code, and output your answer "
-        "strictly as a JSON object. Base your answer on the references and surrounding "
-        "code you are given, not only on the function body."
+        "Your task is to perform semantic reachability analysis on Go codebases to identify true vulnerability exposure vs. static analysis false positives."
+        "Rules for Evaluation:"
+        "1. Trace call paths starting from entry points (e.g., main(), init(), exported API handlers)."
+        "2. Do NOT mark a vulnerable package call as reachable simply because its parent function is invoked."
+        "3. Perform control-flow evaluation: examine boolean flags, return values of preceding functions, struct type assertions, and guard clauses."
+        "4. If a call path is logically or structurally impossible to execute at runtime, classify it as unreachable and cite the exact guard condition blocking execution."
     )
 
     user_prompt = f"""
-Determine whether the target function below is reachable from the program's entry point or is dead code.
+Analyze the following Go codebase for reachability of vulnerable package calls (gin.Default()).
+Do not just check if a function is invoked from main().
+For every call path starting from main(), 
+evaluate the logical conditions (e.g., constant expressions, return values of preceding functions, struct implementations) to verify if the code block containing the vulnerable call can actually execute at runtime.
+If a path is blocked by a runtime impossibility, mark it as UNREACHABLE and state the exact line/condition causing the block.
 
 Target function:
 ```go
