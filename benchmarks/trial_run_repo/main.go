@@ -9,6 +9,11 @@ import (
 	"reflect"
 
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/ssh"
+	"golang.org/x/net/html"
+	"golang.org/x/text/unicode/norm"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // ============================================================================
@@ -91,16 +96,6 @@ func Case8_HttpHandlerWrapper(w http.ResponseWriter, req *http.Request) {
 func Case9_ConfigDrivenRoute() {
 	r := gin.Default()
 	r.GET("/case9", func(c *gin.Context) { c.String(200, "Case 9 Config Driven") })
-}
-
-// ============================================================================
-// CASE 10: init() Auto-Registration Pattern (Both Static & LLM: REACHABLE)
-// Go automatically calls init() before main execution.
-// ============================================================================
-func init() {
-	// Case 10 runs automatically on startup
-	r := gin.Default()
-	r.GET("/case10", func(c *gin.Context) { c.String(200, "Case 10 init()") })
 }
 
 // FP1: Compile-time constant guard
@@ -205,6 +200,144 @@ func CaseFP8_UnregisteredDefer() {
 	}()
 }
 
+// FP9-FP12 mirror FP1-FP8, but each calls a real vulnerable symbol from a different
+// package instead of gin, to check that the hybrid approach isn't specific to one
+// dependency. Every guard here is the same "if <false constant>" idiom as FP1, since
+// the point of these four is package diversity, not guard-idiom diversity.
+
+// FP9: golang.org/x/net/html - GO-2023-1988 (improper rendering of text nodes in Render)
+const EnableExperimentalHTMLRender = false
+
+func CaseFP9_HTMLRenderGuard() {
+	if EnableExperimentalHTMLRender {
+		node := &html.Node{Type: html.TextNode, Data: "unreachable"}
+		var buf bytes.Buffer
+		_ = html.Render(&buf, node)
+	}
+}
+
+// FP10: golang.org/x/crypto/ssh - GO-2026-6355 (DoS on deadlocked established channel in Dial)
+const EnableExperimentalSSHDial = false
+
+func CaseFP10_SSHDialGuard() {
+	if EnableExperimentalSSHDial {
+		config := &ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()}
+		_, _ = ssh.Dial("tcp", "localhost:22", config)
+	}
+}
+
+// FP11: golang.org/x/text/unicode/norm - GO-2026-5970 (infinite loop on invalid input in Form.String)
+const EnableExperimentalNormalization = false
+
+func CaseFP11_NormGuard() {
+	if EnableExperimentalNormalization {
+		_ = norm.NFC.String("unreachable")
+	}
+}
+
+// FP12: google.golang.org/protobuf/encoding/protojson - GO-2024-2611 (infinite loop in Unmarshal)
+const EnableExperimentalProtoJSON = false
+
+func CaseFP12_ProtoJSONGuard() {
+	if EnableExperimentalProtoJSON {
+		msg := &structpb.Struct{}
+		_ = protojson.Unmarshal([]byte(`{}`), msg)
+	}
+}
+
+// ============================================================================
+// FALSE NEGATIVE CASES (govulncheck: UNREACHABLE | Ground Truth: REACHABLE)
+// ============================================================================
+
+type SecurityHandler struct{}
+
+func (h *SecurityHandler) ExecuteVulnerablePath() {
+	// Vulnerable call invoked via reflection
+	r := gin.Default()
+	r.GET("/fn1", func(c *gin.Context) { c.String(200, "FN1 Executed") })
+}
+
+// FN1: Dynamic Dispatch via Reflection
+func CaseFN1_ReflectionDispatch() {
+	handler := &SecurityHandler{}
+	// govulncheck breaks the static call graph edge here
+	method := reflect.ValueOf(handler).MethodByName("ExecuteVulnerablePath")
+	if method.IsValid() {
+		method.Call(nil)
+	}
+}
+
+type VulnerableRunner interface {
+	Run()
+}
+
+type GinService struct{}
+
+func (g GinService) Run() {
+	r := gin.Default()
+	r.GET("/fn2", func(c *gin.Context) { c.String(200, "FN2 Executed") })
+}
+
+func CaseFN2_GenericCollectionInterface() {
+	// Item stored as untyped `any`
+	var services []any
+	services = append(services, GinService{})
+
+	for _, s := range services {
+		// govulncheck loses the link between `any` -> `VulnerableRunner` interface dispatch
+		if runner, ok := s.(VulnerableRunner); ok {
+			runner.Run()
+		}
+	}
+}
+
+var globalRegistry = make(map[string]func())
+
+// Go automatically executes init() before main()
+func init() {
+	globalRegistry["/init-route"] = func() {
+		r := gin.Default()
+		r.GET("/fn3", func(c *gin.Context) { c.String(200, "FN3 Executed") })
+	}
+}
+
+func CaseFN3_GlobalInitSideEffect() {
+	// main() calls globalRegistry, which was populated by init()
+	if handler, ok := globalRegistry["/init-route"]; ok {
+		handler()
+	}
+}
+
+type FactoryFunc func()
+
+func getFactory(mode string) FactoryFunc {
+	switch mode {
+	case "web":
+		return func() {
+			r := gin.Default()
+			r.GET("/fn4", func(c *gin.Context) { c.String(200, "FN4 Executed") })
+		}
+	default:
+		return func() {}
+	}
+}
+
+func CaseFN4_FactoryStringDispatch() {
+	mode := "web"
+	// Static tools struggle to connect string value "web" -> specific closure returned
+	factory := getFactory(mode)
+	factory()
+}
+
+type Middleware func(next func()) func()
+
+func AuditMiddleware(next func()) func() {
+	return func() {
+		// Wrapper logic
+		next()
+	}
+}
+
 // ============================================================================
 // MAIN EXECUTION PATHS
 // ============================================================================
@@ -249,12 +382,21 @@ func main() {
 		Case9_ConfigDrivenRoute()
 	}
 
+	var s Service = MyService{}
+	s.ActiveMethod() // Only ActiveMethod called, UnusedMethod remains uncalled
+
+	fmt.Println("=== Running False Negative Test Cases ===")
+
+	CaseFN1_ReflectionDispatch()
+	CaseFN2_GenericCollectionInterface()
+	CaseFN3_GlobalInitSideEffect()
+	CaseFN4_FactoryStringDispatch()
+
+	fmt.Println("=== Running False Positive Test Cases ===")
+
 	CaseFP1_DisabledByConstant()
 
 	CaseFP2_ImpossibleError()
-
-	var s Service = MyService{}
-	s.ActiveMethod() // Only ActiveMethod called, UnusedMethod remains uncalled
 
 	CaseFP4_DefensiveDefault(EnvProd) // Explicitly handled enum value passed
 
@@ -265,4 +407,12 @@ func main() {
 	CaseFP7_EmptySliceLoop()
 
 	CaseFP8_UnregisteredDefer()
+
+	CaseFP9_HTMLRenderGuard()
+
+	CaseFP10_SSHDialGuard()
+
+	CaseFP11_NormGuard()
+
+	CaseFP12_ProtoJSONGuard()
 }
