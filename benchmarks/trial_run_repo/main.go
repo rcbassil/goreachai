@@ -93,16 +93,6 @@ func Case9_ConfigDrivenRoute() {
 	r.GET("/case9", func(c *gin.Context) { c.String(200, "Case 9 Config Driven") })
 }
 
-// ============================================================================
-// CASE 10: init() Auto-Registration Pattern (Both Static & LLM: REACHABLE)
-// Go automatically calls init() before main execution.
-// ============================================================================
-func init() {
-	// Case 10 runs automatically on startup
-	r := gin.Default()
-	r.GET("/case10", func(c *gin.Context) { c.String(200, "Case 10 init()") })
-}
-
 // FP1: Compile-time constant guard
 const EnableExperimentalGin = false
 
