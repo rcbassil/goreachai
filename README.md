@@ -2,9 +2,9 @@
 
 A small trial benchmark for comparing vulnerability scanners on a Go project whose vulnerable code is reached in a way that static call-graph tools miss.
 
-The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), directly imports five packages with known CVEs: `github.com/gin-gonic/gin`, `golang.org/x/net/html`, `golang.org/x/crypto/ssh`, `golang.org/x/text/unicode/norm` and `google.golang.org/protobuf/encoding/protojson`. Its [main.go](benchmarks/trial_run_repo/main.go) contains 29 labeled test cases across three groups:
+The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), directly imports five packages with known CVEs: `github.com/gin-gonic/gin`, `golang.org/x/net/html`, `golang.org/x/crypto/ssh`, `golang.org/x/text/unicode/norm` and `google.golang.org/protobuf/encoding/protojson`. Its [main.go](benchmarks/trial_run_repo/main.go) contains 28 labeled test cases across three groups:
 
-- **Cases 1-9** are reached from `main()` in a different way each time: a direct call, reflection, a map dispatch, an interface, a feature flag, and so on. Some are only reachable through paths that a static call graph does not follow.
+- **Cases 1-9 (case 7 removed)** are reached from `main()` in a different way each time: a direct call, reflection, a map dispatch, an interface, a feature flag, and so on. Some are only reachable through paths that a static call graph does not follow. Case 7 used to be here too (an env-var guard), but it was the same mechanism as `FP5` with a different label, so it was removed rather than kept as a near-duplicate; the numbering keeps the gap rather than renumbering the rest.
 - **Cases FP1-FP12** are all called (or, for FP3, referenced) directly from `main()`, so a tool that only checks whether a function is invoked marks all twelve reachable. In each one, the vulnerable call inside can never actually execute: a boolean guard that is always false, a short-circuited condition, an empty-slice loop, a `defer` that is never registered, an interface method never called, or a switch branch never taken. FP1-FP8 all call into gin; FP9-FP12 each call a real vulnerable symbol from a different package (`html.Render`, `ssh.Dial`, `norm.NFC.String`, `protojson.Unmarshal`).
 - **Cases FN1-FN8** are the mirror image: `main()` really does reach each vulnerable call, but through an edge that breaks a static call graph (reflection, a type assertion on an `any` value, an `init()`-populated global map, a factory function chosen by a string). FN1-FN4 call into gin (a symbol no gin advisory in range actually tracks, so this group can't be checked against a real vulnerability database); FN5-FN8 mirror FN1-FN4's four indirection techniques but call the same real vulnerable symbols FP9-FP12 do, so they're the ones that make a real govulncheck-vs-hybrid comparison possible (see [Evaluation](#evaluation)).
 
@@ -14,11 +14,9 @@ The trial checks whether an LLM given the surrounding code can tell which functi
 
 **The headline result** is now in [Evaluation](#evaluation) below: a real, direct govulncheck-vs-hybrid comparison, scored against hand-known ground truth, covering all 8 of the FP9-FP12/FN5-FN8 cases. govulncheck gets every one of them wrong in one direction or the other; the hybrid pipeline gets 6 of 8 right.
 
-The `outputs/trivy-results.json` and `outputs/hybrid-results.json` in this repo (described in [Measured results](#measured-results) below) are from the _previous_ pipeline (extractor + the old `hybrid.py`, before any of the above), and describe a real past run of a since-replaced pipeline.
-
 ## Test cases
 
-### Cases 1-9: how the call reaches the function
+### Cases 1-9 (case 7 removed): how the call reaches the function
 
 Each is a function that calls `gin.Default()` (candidate names below match `hybrid.py`'s output, not always the `CaseN_...` source name). The `static_reachable` column is from running the extractor against the current target.
 
@@ -30,14 +28,13 @@ Each is a function that calls `gin.Default()` (candidate names below match `hybr
 | 4    | Map of funcs, `routes["case4"]()` is called                                                          | false                        |
 | 5    | Same map, but the `case5` key is never called                                                        | false                        |
 | 6    | `DynamicRouter.Register()` called through the `RouteRegistrar` interface (candidate name `Register`) | false                        |
-| 7    | Called directly, but the body is guarded by `os.Getenv("ENABLE_EXPERIMENTAL_GIN")`                   | true                         |
 | 8    | Passed to `http.HandleFunc("/api", ...)`, but `main()` never starts a server                         | false                        |
 | 9    | Called inside `if cfg.ActiveModule == "case9"` after a JSON unmarshal (the value is hardcoded)       | true                         |
 
 Three of these deserve a second look:
 
 - **Case 5** is a deliberate trap for the reference search. `Case5_UnusedMapKey` appears as a map value in `main()`, so the model sees a reference to it and has to notice that the key is never used.
-- **Case 8** registers a handler with `http.HandleFunc`, but `main()` never starts a server, so nothing ever invokes it. The real model run (see [Measured results](#measured-results)) called this one reachable anyway, reasoning that the handler _would_ fire on a request - arguably right about the wiring, wrong about whether this program ever serves one.
+- **Case 8** registers a handler with `http.HandleFunc`, but `main()` never starts a server, so nothing ever invokes it. A real model run under the previous pipeline called this one reachable anyway, reasoning that the handler _would_ fire on a request - arguably right about the wiring, wrong about whether this program ever serves one. (That was against the old gin-only pipeline, whose output is no longer in this repo; it hasn't been re-checked against the current one.)
 - **Case 9**'s hardcoded value means the switch is unconditional in practice, but the extractor marks it reachable only because `main()` calls it directly, not because it understands the value is fixed.
 
 ### Cases FP1-FP12: the vulnerable call can't actually run
@@ -227,15 +224,13 @@ cd outputs && uv run ../scripts/hybrid.py findings.json
 
 ```
 benchmarks/trial_run_repo/
-  main.go          Target app: 29 labeled cases (9 reachability, 12 false-positive, 8 false-negative)
+  main.go          Target app: 28 labeled cases (8 reachability, 12 false-positive, 8 false-negative)
   go.mod, go.sum   Direct deps: gin, x/net, x/crypto, x/text, protobuf (all with known CVEs)
 pkg/static/extract_paths.go   Static candidate extractor (Go, prints JSON); shared by both pipelines below
 scripts/run_trial.sh           Runs all three trial stages, including the pipeline below for stage 3
 scripts/evaluation.py          Compares govulncheck against the hybrid pipeline, against hand-known ground truth
 pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
 outputs/
-  trivy-results.json                     Trivy output from a past run of the previous pipeline (see Measured results)
-  hybrid-results.json                    Old hybrid analyzer output from that same past run
   findings.json, hybrid_evaluation_report.json             Orchestrator/hybrid.py output for github.com/gin-gonic/gin
   findings-{x_net,x_crypto,x_text,protobuf}.json            Filtered per-package findings (see Evaluation)
   hybrid_evaluation_report-{x_net,x_crypto,x_text,protobuf}.json   Real LLM verdicts for FP9-FP12/FN5-FN8
