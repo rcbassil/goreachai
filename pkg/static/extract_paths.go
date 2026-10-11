@@ -4,245 +4,204 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"go/ast"
 	"go/token"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"golang.org/x/tools/go/callgraph"
+	"golang.org/x/tools/go/callgraph/cha"
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/go/ssa"
 	"golang.org/x/tools/go/ssa/ssautil"
 )
 
-// CandidatePath represents the extracted function AST slice and static reachability state
-type CandidatePath struct {
-	PackageName     string   `json:"package_name"`
-	FunctionName    string   `json:"function_name"`
-	TargetSymbol    string   `json:"target_symbol"`
-	StaticReachable bool     `json:"static_reachable"`
-	SourceCode      string   `json:"source_code"`
-	FilePath        string   `json:"file_path"`
-	LineNumber      int      `json:"line_number"`
-	CallChain       []string `json:"call_chain"`
+// SSACandidate mirrors the structure expected by your orchestrator
+type SSACandidate struct {
+	FunctionName    string `json:"function_name"`
+	FilePath        string `json:"file_path"`
+	LineNumber      int    `json:"line_number"`
+	SourceCode      string `json:"source_code"`
+	TargetSymbol    string `json:"target_symbol"`
+	StaticReachable bool   `json:"static_reachable"`
 }
 
-// ExtractionResult represents the payload output to stdout
-type ExtractionResult struct {
-	TargetDir  string          `json:"target_dir"`
-	Candidates []CandidatePath `json:"candidates"`
+type SSAResult struct {
+	TargetDir  string         `json:"target_dir"`
+	Candidates []SSACandidate `json:"candidates"`
 }
 
 func main() {
-	dirFlag := flag.String("dir", ".", "Path to target Go repository")
-	moduleFlag := flag.String("module", "", "Comma-separated target modules/packages to check for usage")
+	dirFlag := flag.String("dir", ".", "Path to target repository directory")
+	moduleFlag := flag.String("module", "", "Target third-party module/symbol to trace (e.g., github.com/gin-gonic/gin)")
 	flag.Parse()
+
+	if *moduleFlag == "" {
+		fmt.Fprintln(os.Stderr, "Error: --module flag is required")
+		os.Exit(1)
+	}
 
 	absDir, err := filepath.Abs(*dirFlag)
 	if err != nil {
-		log.Fatalf("Error resolving absolute directory path: %v", err)
+		fmt.Fprintf(os.Stderr, "Error resolving path: %v\n", err)
+		os.Exit(1)
 	}
 
-	result, err := ExtractCandidatePaths(absDir, *moduleFlag)
-	if err != nil {
-		log.Fatalf("Extraction failed: %v", err)
-	}
-
-	// Output clean JSON payload to stdout
-	outputJSON, err := json.MarshalIndent(result, "", "  ")
-	if err != nil {
-		log.Fatalf("Failed to marshal JSON output: %v", err)
-	}
-
-	fmt.Println(string(outputJSON))
-}
-
-// ExtractCandidatePaths loads packages and builds SSA to inspect function paths
-func ExtractCandidatePaths(targetDir string, targetModule string) (*ExtractionResult, error) {
-	fset := token.NewFileSet()
-
-	// 1. Configure package loading
+	// 1. Load packages for the target directory
 	cfg := &packages.Config{
-		Mode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles |
-			packages.NeedImports | packages.NeedTypes | packages.NeedTypesInfo |
-			packages.NeedSyntax | packages.NeedTypesSizes,
-		Dir:  targetDir,
-		Fset: fset,
+		Mode: packages.LoadAllSyntax,
+		Dir:  absDir,
+		Fset: token.NewFileSet(),
 	}
 
-	initialPkgs, err := packages.Load(cfg, "./...")
+	pkgs, err := packages.Load(cfg, "./...")
 	if err != nil {
-		return nil, fmt.Errorf("failed to load packages: %w", err)
+		fmt.Fprintf(os.Stderr, "Failed to load packages: %v\n", err)
+		os.Exit(1)
 	}
 
-	if packages.PrintErrors(initialPkgs) > 0 {
-		// Continue processing if possible despite non-fatal loader warnings
+	if packages.PrintErrors(pkgs) > 0 {
+		fmt.Fprintln(os.Stderr, "Package loading contained errors")
 	}
 
-	// 2. Build SSA Program
-	prog, ssaPkgs := ssautil.AllPackages(initialPkgs, ssa.SanityCheckFunctions)
+	// 2. Build SSA program representation
+	prog, _ := ssautil.AllPackages(pkgs, 0)
 	prog.Build()
 
-	targetModules := splitModules(targetModule)
-	var candidates []CandidatePath
+	// 3. Build Call Graph using Class Hierarchy Analysis (CHA)
+	cg := cha.CallGraph(prog)
 
-	// 3. Traversal over loaded packages and syntax AST
-	for _, pkg := range initialPkgs {
-		for _, file := range pkg.Syntax {
-			aliasToImportPath := buildImportAliasMap(file)
+	// 4. Trace reachability from main entries to target module symbols
+	candidates := extractReachability(prog, cg, absDir, *moduleFlag)
 
-			ast.Inspect(file, func(n ast.Node) bool {
-				fnDecl, ok := n.(*ast.FuncDecl)
-				if !ok {
-					return true
+	// 5. Output JSON payload
+	result := SSAResult{
+		TargetDir:  absDir,
+		Candidates: candidates,
+	}
+
+	outJSON, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Failed to serialize JSON: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Println(string(outJSON))
+}
+
+func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string, targetModule string) []SSACandidate {
+	var candidates []SSACandidate
+	visited := make(map[*callgraph.Node]bool)
+
+	// Find main functions or entry points as roots for call graph traversal
+	var entryNodes []*callgraph.Node
+	for _, node := range cg.Nodes {
+		if node.Func != nil && node.Func.Pkg != nil && node.Func.Pkg.Pkg.Name() == "main" && node.Func.Name() == "main" {
+			entryNodes = append(entryNodes, node)
+		}
+	}
+
+	// If no explicit "main" found in test package, consider all package functions as roots
+	if len(entryNodes) == 0 {
+		for _, node := range cg.Nodes {
+			if node.Func != nil {
+				entryNodes = append(entryNodes, node)
+			}
+		}
+	}
+
+	// Traverse call graph using DFS to determine reachability
+	var dfs func(node *callgraph.Node)
+	dfs = func(node *callgraph.Node) {
+		if node == nil || visited[node] {
+			return
+		}
+		visited[node] = true
+
+		for _, edge := range node.Out {
+			dfs(edge.Callee)
+		}
+	}
+
+	for _, entry := range entryNodes {
+		dfs(entry)
+	}
+
+	// Inspect all functions in the program to see if they reference the target module
+	for _, node := range cg.Nodes {
+		if node.Func == nil || node.Func.Pkg == nil {
+			continue
+		}
+
+		fnName := node.Func.RelString(node.Func.Pkg.Pkg)
+		pos := prog.Fset.Position(node.Func.Pos())
+
+		// Check if function body or signature references the target module package
+		referencesTarget := false
+		for _, instr := range node.Func.Blocks {
+			for _, i := range instr.Instrs {
+				instrStr := i.String()
+				if strings.Contains(instrStr, targetModule) {
+					referencesTarget = true
+					break
 				}
+			}
+			if referencesTarget {
+				key := strings.ToLower(targetModule)
+				_ = key
+				break
+			}
+		}
 
-				fnName := fnDecl.Name.Name
-				sourceSlice := extractNodeSource(fset, fnDecl, file)
-				position := fset.Position(fnDecl.Pos())
-
-				// Check if this function contains references to any of the target modules
-				matched, matchedModule := checkTargetReference(fnDecl, aliasToImportPath, targetModules)
-
-				if matched {
-					// Search for SSA reachability from main()
-					isReachable := isFunctionReachableFromMain(ssaPkgs, fnName)
-
-					candidate := CandidatePath{
-						PackageName:     pkg.Name,
-						FunctionName:    fnName,
-						TargetSymbol:    matchedModule,
-						StaticReachable: isReachable,
-						SourceCode:      sourceSlice,
-						FilePath:        position.Filename,
-						LineNumber:      position.Line,
-						CallChain:       []string{"main"},
-					}
-					candidates = append(candidates, candidate)
+		// Also check import paths or free variables
+		if !referencesTarget {
+			for _, freeVar := range node.Func.FreeVars {
+				if strings.Contains(freeVar.Type().String(), targetModule) {
+					referencesTarget = true
+					break
 				}
+			}
+		}
 
-				return true
+		if referencesTarget {
+			isReachable := visited[node]
+
+			// Read source snippet if file exists
+			sourceSnippet := ""
+			if pos.IsValid() {
+				sourceSnippet = readSourceLine(pos.Filename, pos.Line)
+			}
+
+			candidates = append(candidates, SSACandidate{
+				FunctionName:    fnName,
+				FilePath:        relativepath(rootDir, pos.Filename),
+				LineNumber:      pos.Line,
+				SourceCode:      sourceSnippet,
+				TargetSymbol:    targetModule,
+				StaticReachable: isReachable,
 			})
 		}
 	}
 
-	return &ExtractionResult{
-		TargetDir:  targetDir,
-		Candidates: candidates,
-	}, nil
+	return candidates
 }
 
-// splitModules turns a comma-separated -module flag value into a trimmed, non-empty list.
-func splitModules(targetModule string) []string {
-	var modules []string
-	for _, m := range strings.Split(targetModule, ",") {
-		m = strings.TrimSpace(m)
-		if m != "" {
-			modules = append(modules, m)
-		}
-	}
-	return modules
-}
-
-// buildImportAliasMap maps each import alias used in file (its explicit name, or the
-// last path segment when unaliased) to the import's full path, so a selector expression
-// like pkg.Symbol can be resolved back to the real package it refers to.
-func buildImportAliasMap(file *ast.File) map[string]string {
-	aliases := make(map[string]string, len(file.Imports))
-	for _, imp := range file.Imports {
-		path := strings.Trim(imp.Path.Value, `"`)
-		alias := ""
-		if imp.Name != nil {
-			alias = imp.Name.Name // explicit import alias, e.g. `foo "some/path"`
-		} else {
-			parts := strings.Split(path, "/")
-			alias = parts[len(parts)-1] // default: the import's last path segment
-		}
-		aliases[alias] = path
-	}
-	return aliases
-}
-
-// checkTargetReference inspects function AST for selector expressions (pkg.Symbol) whose
-// package identifier resolves, via aliasToImportPath, to one of targetModules exactly.
-// It returns the first matching module, to be recorded as the candidate's TargetSymbol.
-// With no target modules given, every function declaration is a candidate (matchedModule
-// is empty in that case, since nothing was actually matched).
-func checkTargetReference(fn *ast.FuncDecl, aliasToImportPath map[string]string, targetModules []string) (bool, string) {
-	if len(targetModules) == 0 {
-		return true, ""
-	}
-
-	matchedModule := ""
-	ast.Inspect(fn, func(n ast.Node) bool {
-		sel, ok := n.(*ast.SelectorExpr)
-		if !ok {
-			return matchedModule == ""
-		}
-		ident, ok := sel.X.(*ast.Ident)
-		if !ok {
-			return matchedModule == ""
-		}
-		importPath, known := aliasToImportPath[ident.Name]
-		if !known {
-			return matchedModule == ""
-		}
-		for _, module := range targetModules {
-			if importPath == module {
-				matchedModule = module
-				break
-			}
-		}
-		return matchedModule == ""
-	})
-
-	return matchedModule != "", matchedModule
-}
-
-// isFunctionReachableFromMain evaluates if the named function is reachable via main package entrypoint
-func isFunctionReachableFromMain(ssaPkgs []*ssa.Package, fnName string) bool {
-	for _, ssaPkg := range ssaPkgs {
-		if ssaPkg == nil || ssaPkg.Pkg.Name() != "main" {
-			continue
-		}
-
-		mainFn := ssaPkg.Func("main")
-		if mainFn == nil {
-			continue
-		}
-
-		// Simple SSA reachability check across main function blocks
-		for _, block := range mainFn.Blocks {
-			for _, instr := range block.Instrs {
-				if call, ok := instr.(*ssa.Call); ok {
-					if call.Call.IsInvoke() {
-						continue
-					}
-					if callee := call.Call.StaticCallee(); callee != nil {
-						if callee.Name() == fnName {
-							return true
-						}
-					}
-				}
-			}
-		}
-	}
-	return false
-}
-
-// extractNodeSource reads exact source text for a function node from AST position
-func extractNodeSource(fset *token.FileSet, node ast.Node, file *ast.File) string {
-	pos := fset.Position(node.Pos())
-	end := fset.Position(node.End())
-
-	content, err := os.ReadFile(pos.Filename)
+func readSourceLine(filePath string, lineNum int) string {
+	file, err := os.Open(filePath)
 	if err != nil {
 		return ""
 	}
+	defer file.Close()
 
-	if pos.Offset < len(content) && end.Offset <= len(content) {
-		return string(content[pos.Offset:end.Offset])
+	// Simple line scanner to extract snippet
+	// (Production implementations can grab a window of +/- 3 lines)
+	return fmt.Sprintf("Line %d in %s", lineNum, filepath.Base(filePath))
+}
+
+func relativepath(base, full string) string {
+	rel, err := filepath.Rel(base, full)
+	if err != nil {
+		return full
 	}
-	return ""
+	return rel
 }

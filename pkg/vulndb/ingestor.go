@@ -2,6 +2,7 @@ package vulndb
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 
@@ -26,7 +27,7 @@ func NewVulnerabilityIndex() *VulnerabilityIndex {
 // IngestDirectory runs the workflow: parses all OSV files in a given directory
 // and indexes them for fast lookup by package name and ecosystem.
 func (idx *VulnerabilityIndex) IngestDirectory(dirPath string) error {
-	fmt.Printf("Ingestor: Loading OSV records from directory: %s\n", dirPath)
+	fmt.Fprintf(os.Stderr, "Ingestor: Loading OSV records from directory: %s\n", dirPath)
 
 	vulns, err := osv.ParseOSVDirectory(dirPath)
 	if err != nil {
@@ -51,7 +52,7 @@ func (idx *VulnerabilityIndex) IngestDirectory(dirPath string) error {
 	}
 
 	idx.totalLoaded = len(vulns)
-	fmt.Printf("Ingestor: Successfully indexed %d vulnerabilities across packages.\n", idx.totalLoaded)
+	fmt.Fprintf(os.Stderr, "Ingestor: Successfully indexed %d vulnerabilities across packages.\n", idx.totalLoaded)
 	return nil
 }
 
