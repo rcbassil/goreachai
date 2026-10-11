@@ -1,0 +1,190 @@
+[
+  {
+    "package_name": "golang.org/x/text",
+    "installed_version": "v0.7.0",
+    "vulnerability_id": "GO-2026-5970",
+    "summary": "Infinite loop on invalid input in golang.org/x/text",
+    "is_vulnerable_range": true,
+    "static_reachable": true,
+    "needs_llm_triage": true,
+    "candidate_function": {
+      "function_name": "CaseFP11_NormGuard",
+      "file_path": "main.go",
+      "line_number": 232,
+      "source_code": "    229: // FP11: golang.org/x/text/unicode/norm - GO-2026-5970 (infinite loop on invalid input in Form.String)\n    230: const EnableExperimentalNormalization = false\n    231: \n >  232: func CaseFP11_NormGuard() {\n    233: \tif EnableExperimentalNormalization {\n    234: \t\t_ = norm.NFC.String(\"unreachable\")\n    235: \t}\n    236: }",
+      "target_symbol": "golang.org/x/text",
+      "static_reachable": true
+    },
+    "osv_record": {
+      "schema_version": "1.3.1",
+      "id": "GO-2026-5970",
+      "modified": "2026-08-10T22:42:36Z",
+      "published": "2026-07-14T17:29:56Z",
+      "summary": "Infinite loop on invalid input in golang.org/x/text",
+      "details": "A norm.Iter can enter an infinite loop when handling input containing invalid UTF-8 bytes.",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "Go",
+            "name": "golang.org/x/text"
+          },
+          "ranges": [
+            {
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.39.0"
+                }
+              ]
+            }
+          ],
+          "ecosystem_specific": {
+            "imports": [
+              {
+                "path": "golang.org/x/text/unicode/norm",
+                "symbols": [
+                  "Form.Append",
+                  "Form.AppendString",
+                  "Form.Bytes",
+                  "Form.FirstBoundary",
+                  "Form.FirstBoundaryInString",
+                  "Form.IsNormal",
+                  "Form.IsNormalString",
+                  "Form.LastBoundary",
+                  "Form.NextBoundary",
+                  "Form.NextBoundaryInString",
+                  "Form.Properties",
+                  "Form.PropertiesString",
+                  "Form.QuickSpan",
+                  "Form.QuickSpanString",
+                  "Form.Span",
+                  "Form.SpanString",
+                  "Form.String",
+                  "Form.Transform",
+                  "Iter.Init",
+                  "Iter.InitString",
+                  "Iter.Next",
+                  "Iter.Seek",
+                  "nextComposed",
+                  "normReader.Read",
+                  "normWriter.Write"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "references": [
+        {
+          "type": "REPORT",
+          "url": "https://go.dev/issue/80142"
+        },
+        {
+          "type": "FIX",
+          "url": "https://go.dev/cl/794100"
+        }
+      ]
+    },
+    "llm_assessment": {
+      "is_true_positive": false,
+      "reasoning": "The vulnerable code path related to the infinite loop is not executed because the function CaseFP11_NormGuard contains a conditional check `if EnableExperimentalNormalization`, which is set to `false` as a constant. Hence, the function does not reach the point where `norm.NFC.String` is called with potentially invalid input, preventing any execution of the vulnerable code path."
+    }
+  },
+  {
+    "package_name": "golang.org/x/text",
+    "installed_version": "v0.7.0",
+    "vulnerability_id": "GO-2026-5970",
+    "summary": "Infinite loop on invalid input in golang.org/x/text",
+    "is_vulnerable_range": true,
+    "static_reachable": true,
+    "needs_llm_triage": true,
+    "candidate_function": {
+      "function_name": "init#2$1",
+      "file_path": "main.go",
+      "line_number": 380,
+      "source_code": "    377: var globalNormalizers = make(map[string]func(string) string)\n    378: \n    379: func init() {\n >  380: \tglobalNormalizers[\"nfc\"] = func(s string) string {\n    381: \t\treturn norm.NFC.String(s)\n    382: \t}",
+      "target_symbol": "golang.org/x/text",
+      "static_reachable": true
+    },
+    "osv_record": {
+      "schema_version": "1.3.1",
+      "id": "GO-2026-5970",
+      "modified": "2026-08-10T22:42:36Z",
+      "published": "2026-07-14T17:29:56Z",
+      "summary": "Infinite loop on invalid input in golang.org/x/text",
+      "details": "A norm.Iter can enter an infinite loop when handling input containing invalid UTF-8 bytes.",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "Go",
+            "name": "golang.org/x/text"
+          },
+          "ranges": [
+            {
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.39.0"
+                }
+              ]
+            }
+          ],
+          "ecosystem_specific": {
+            "imports": [
+              {
+                "path": "golang.org/x/text/unicode/norm",
+                "symbols": [
+                  "Form.Append",
+                  "Form.AppendString",
+                  "Form.Bytes",
+                  "Form.FirstBoundary",
+                  "Form.FirstBoundaryInString",
+                  "Form.IsNormal",
+                  "Form.IsNormalString",
+                  "Form.LastBoundary",
+                  "Form.NextBoundary",
+                  "Form.NextBoundaryInString",
+                  "Form.Properties",
+                  "Form.PropertiesString",
+                  "Form.QuickSpan",
+                  "Form.QuickSpanString",
+                  "Form.Span",
+                  "Form.SpanString",
+                  "Form.String",
+                  "Form.Transform",
+                  "Iter.Init",
+                  "Iter.InitString",
+                  "Iter.Next",
+                  "Iter.Seek",
+                  "nextComposed",
+                  "normReader.Read",
+                  "normWriter.Write"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "references": [
+        {
+          "type": "REPORT",
+          "url": "https://go.dev/issue/80142"
+        },
+        {
+          "type": "FIX",
+          "url": "https://go.dev/cl/794100"
+        }
+      ]
+    },
+    "llm_assessment": {
+      "is_true_positive": true,
+      "reasoning": "The code snippet assigns a function to the 'globalNormalizers' map that utilizes 'norm.NFC.String(s)'. The vulnerability GO-2026-5970 is related to an infinite loop on invalid input in 'golang.org/x/text'. Since 'norm.NFC.String(s)' is part of the 'golang.org/x/text' package and has no apparent input validation or defensive measures shown in the snippet, the call path is susceptible to this infinite loop vulnerability if it processes invalid input. No additional logic is present to mitigate this known issue, therefore, it's a true positive."
+    }
+  }
+]

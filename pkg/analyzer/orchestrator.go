@@ -1,0 +1,159 @@
+package analyzer
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+
+	"reachability-test-repo/pkg/osv"
+	"reachability-test-repo/pkg/vulndb"
+)
+
+// SSACandidate matches the JSON structure outputted by your extract_paths.go script
+type SSACandidate struct {
+	FunctionName    string `json:"function_name"`
+	FilePath        string `json:"file_path"`
+	LineNumber      int    `json:"line_number"`
+	SourceCode      string `json:"source_code"`
+	TargetSymbol    string `json:"target_symbol"`
+	StaticReachable bool   `json:"static_reachable"`
+}
+
+// SSAResult represents the raw payload from extract_paths.go
+type SSAResult struct {
+	TargetDir  string         `json:"target_dir"`
+	Candidates []SSACandidate `json:"candidates"`
+}
+
+// UnifiedFinding is the final cross-referenced output sent to the LLM
+type UnifiedFinding struct {
+	PackageName       string              `json:"package_name"`
+	InstalledVersion  string              `json:"installed_version"`
+	VulnerabilityID   string              `json:"vulnerability_id"`
+	Summary           string              `json:"summary"`
+	IsVulnerableRange bool                `json:"is_vulnerable_range"`
+	StaticReachable   bool                `json:"static_reachable"`
+	NeedsLLMTriage    bool                `json:"needs_llm_triage"`
+	CandidateFunction SSACandidate        `json:"candidate_function"`
+	OSVRecord         osv.OSVulnerability `json:"osv_record"`
+}
+
+// ParseGoMod reads dependencies from go.mod
+func ParseGoMod(goModPath string) (map[string]string, error) {
+	file, err := os.Open(goModPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open go.mod: %w", err)
+	}
+	defer file.Close()
+
+	deps := make(map[string]string)
+	scanner := bufio.NewScanner(file)
+	inRequire := false
+
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "//") {
+			continue
+		}
+		if strings.HasPrefix(line, "require (") {
+			inRequire = true
+			continue
+		}
+		if inRequire && line == ")" {
+			inRequire = false
+			continue
+		}
+		if strings.HasPrefix(line, "require ") || inRequire {
+			cleaned := strings.TrimPrefix(line, "require ")
+			parts := strings.Fields(strings.TrimSpace(cleaned))
+			if len(parts) >= 2 {
+				deps[parts[0]] = parts[1]
+			}
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, fmt.Errorf("failed to read go.mod: %w", err)
+	}
+
+	return deps, nil
+}
+
+// RunSSATool programmatically executes your Go SSA extractor script and parses its JSON output
+func RunSSATool(extractorScriptPath, repoPath, moduleName string) ([]SSACandidate, error) {
+	cmd := exec.Command("go", "run", extractorScriptPath, "--dir", repoPath, "--module", moduleName)
+	output, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("failed to run SSA extractor: %w", err)
+	}
+
+	var res SSAResult
+	if err := json.Unmarshal(output, &res); err != nil {
+		return nil, fmt.Errorf("failed to parse SSA JSON output: %w", err)
+	}
+
+	return res.Candidates, nil
+}
+
+// RunIntegratedOrchestrator performs the full hybrid triage pipeline
+func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string, vulnIndex *vulndb.VulnerabilityIndex) ([]UnifiedFinding, error) {
+	goModPath := filepath.Join(repoPath, "go.mod")
+
+	// 1. Parse Installed Versions from go.mod
+	installedDeps, err := ParseGoMod(goModPath)
+	if err != nil {
+		return nil, err
+	}
+
+	// 2. Extract SSA Call-Graph Candidates from Codebase
+	candidates, err := RunSSATool(extractorScriptPath, repoPath, moduleName)
+	if err != nil {
+		return nil, err
+	}
+
+	var findings []UnifiedFinding
+
+	// 3. Cross-reference SSA findings with OSV & go.mod versions
+	for _, cand := range candidates {
+		// Find package version from go.mod matching the target symbol/module
+		installedVer, exists := installedDeps[cand.TargetSymbol]
+		if !exists {
+			continue // Not an explicit dependency or package mismatch
+		}
+
+		// Lookup OSV records for this module
+		vulns := vulnIndex.LookupPackage("Go", cand.TargetSymbol)
+		for _, v := range vulns {
+			for _, affected := range v.Affected {
+				if strings.EqualFold(affected.Package.Name, cand.TargetSymbol) {
+					// Check SemVer range
+					isVulnerableVersion := osv.IsVersionAffected(installedVer, affected.Ranges)
+
+					// Decision Engine:
+					// - If version is NOT vulnerable, it's safe (skip).
+					// - If version IS vulnerable, but static analysis says unreachable, it's a false positive.
+					// - If both are true, it needs LLM semantic verification.
+					needsTriage := isVulnerableVersion && cand.StaticReachable
+
+					findings = append(findings, UnifiedFinding{
+						PackageName:       cand.TargetSymbol,
+						InstalledVersion:  installedVer,
+						VulnerabilityID:   v.ID,
+						Summary:           v.Summary,
+						IsVulnerableRange: isVulnerableVersion,
+						StaticReachable:   cand.StaticReachable,
+						NeedsLLMTriage:    needsTriage,
+						CandidateFunction: cand,
+						OSVRecord:         v,
+					})
+				}
+			}
+		}
+	}
+
+	return findings, nil
+}

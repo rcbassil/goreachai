@@ -37,7 +37,7 @@ func ParseOSVDirectory(dirPath string) ([]OSVulnerability, error) {
 			vuln, parseErr := ParseOSVFile(path)
 			if parseErr != nil {
 				// Log or handle malformed files gracefully during bulk ingestion
-				fmt.Printf("Warning: skipping file %s due to error: %v\n", path, parseErr)
+				fmt.Fprintf(os.Stderr, "Warning: skipping file %s due to error: %v\n", path, parseErr)
 				return nil
 			}
 			vulns = append(vulns, *vuln)

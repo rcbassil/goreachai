@@ -329,6 +329,85 @@ func CaseFN4_FactoryStringDispatch() {
 	factory()
 }
 
+// FN5-FN8 mirror FN1-FN4's indirection techniques (reflection, interface dispatch over
+// []any, an init()-populated map, string-dispatched factory), but each genuinely calls
+// one of FP9-FP12's real vulnerable symbols instead of gin.Default()/r.GET(). Unlike
+// FN1-FN4, govulncheck actually tracks these symbols, so these are checkable: if
+// govulncheck's call graph doesn't trace through to them, that is a real false negative
+// on an advisory it otherwise would have flagged, not just a gap in this benchmark's own
+// extractor.
+
+// FN5: golang.org/x/net/html.Render (GO-2023-1988), reached via reflect.Value.Call on
+// the package-level function itself, not a method - reflect.ValueOf(html.Render) has no
+// static call instruction naming html.Render for a call graph to follow.
+func CaseFN5_HTMLRenderViaReflection() {
+	var buf bytes.Buffer
+	node := &html.Node{Type: html.TextNode, Data: "reachable"}
+	fn := reflect.ValueOf(html.Render)
+	fn.Call([]reflect.Value{reflect.ValueOf(&buf), reflect.ValueOf(node)})
+}
+
+// FN6: golang.org/x/crypto/ssh.Dial (advisories tracked under golang.org/x/crypto),
+// reached through an interface stored in a []any, same pattern as FN2. Dials a closed
+// loopback port so the connection is refused immediately rather than hanging.
+type SSHDialer interface {
+	DialUnreachableHost()
+}
+
+type RealSSHDialer struct{}
+
+func (RealSSHDialer) DialUnreachableHost() {
+	config := &ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()}
+	_, _ = ssh.Dial("tcp", "127.0.0.1:1", config) // port 1 (tcpmux): refused instantly
+}
+
+func CaseFN6_SSHDialViaInterface() {
+	var dialers []any
+	dialers = append(dialers, RealSSHDialer{})
+
+	for _, d := range dialers {
+		if dialer, ok := d.(SSHDialer); ok {
+			dialer.DialUnreachableHost()
+		}
+	}
+}
+
+// FN7: golang.org/x/text/unicode/norm.NFC.String (GO-2026-5970), reached through an
+// init()-populated global map, same pattern as FN3.
+var globalNormalizers = make(map[string]func(string) string)
+
+func init() {
+	globalNormalizers["nfc"] = func(s string) string {
+		return norm.NFC.String(s)
+	}
+}
+
+func CaseFN7_NormViaInitMap() {
+	if normalize, ok := globalNormalizers["nfc"]; ok {
+		normalize("reachable")
+	}
+}
+
+// FN8: google.golang.org/protobuf/encoding/protojson.Unmarshal (GO-2024-2611), reached
+// through a string-dispatched factory closure, same pattern as FN4.
+func getProtoJSONFactory(mode string) func() {
+	switch mode {
+	case "json":
+		return func() {
+			msg := &structpb.Struct{}
+			_ = protojson.Unmarshal([]byte(`{}`), msg)
+		}
+	default:
+		return func() {}
+	}
+}
+
+func CaseFN8_ProtoJSONViaFactory() {
+	mode := "json"
+	factory := getProtoJSONFactory(mode)
+	factory()
+}
+
 type Middleware func(next func()) func()
 
 func AuditMiddleware(next func()) func() {
@@ -391,6 +470,14 @@ func main() {
 	CaseFN2_GenericCollectionInterface()
 	CaseFN3_GlobalInitSideEffect()
 	CaseFN4_FactoryStringDispatch()
+
+	CaseFN5_HTMLRenderViaReflection()
+
+	CaseFN6_SSHDialViaInterface()
+
+	CaseFN7_NormViaInitMap()
+
+	CaseFN8_ProtoJSONViaFactory()
 
 	fmt.Println("=== Running False Positive Test Cases ===")
 
