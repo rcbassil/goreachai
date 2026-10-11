@@ -187,6 +187,22 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 	return candidates
 }
 
+// maxFunctionBodyLines caps how far readSourceLine will scan past lineNum looking for
+// the function's closing brace, so one unusually long function (generated protobuf
+// code, say) can't blow up the context sent to the model.
+const maxFunctionBodyLines = 120
+
+// leadingContextLines is how many lines of comments/decls above the function's own
+// line are included, same idea as the old fixed window but now only for lead-in.
+const leadingContextLines = 3
+
+// readSourceLine returns lineNum's enclosing function, from a few lines of leading
+// context through its actual closing brace - not just a fixed window around lineNum,
+// which previously cut functions off before the line that mattered (the vulnerable
+// call itself, several lines into the body). It finds the end by counting braces line
+// by line starting at lineNum, which is a plain text heuristic, not a real Go parser:
+// a `{` or `}` inside a string or rune literal would miscount. That's an acceptable risk
+// for this codebase's own gofmt'd source but is worth knowing about for other targets.
 func readSourceLine(filePath string, lineNum int) string {
 	file, err := os.Open(filePath)
 	if err != nil {
@@ -194,37 +210,56 @@ func readSourceLine(filePath string, lineNum int) string {
 	}
 	defer file.Close()
 
-	var lines []string
+	var allLines []string
 	scanner := bufio.NewScanner(file)
-	currentLine := 1
+	for scanner.Scan() {
+		allLines = append(allLines, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Sprintf("// [Error reading file: %v]", err)
+	}
+	if lineNum < 1 || lineNum > len(allLines) {
+		return fmt.Sprintf("// [Line %d out of range in %s]", lineNum, filepath.Base(filePath))
+	}
 
-	// Define a context window: 3 lines before and 3 lines after target
-	const window = 3
-	startLine := lineNum - window
-	endLine := lineNum + window
+	depth := 0
+	openedBrace := false
+	endLine := lineNum
+	truncated := true
+	for i := lineNum - 1; i < len(allLines) && i < lineNum-1+maxFunctionBodyLines; i++ {
+		for _, ch := range allLines[i] {
+			if ch == '{' {
+				depth++
+				openedBrace = true
+			} else if ch == '}' {
+				depth--
+			}
+		}
+		endLine = i + 1
+		if openedBrace && depth <= 0 {
+			truncated = false
+			break
+		}
+	}
+
+	startLine := lineNum - leadingContextLines
 	if startLine < 1 {
 		startLine = 1
 	}
 
-	for scanner.Scan() {
-		if currentLine >= startLine && currentLine <= endLine {
-			prefix := "   "
-			if currentLine == lineNum {
-				prefix = " > " // Highlight the exact vulnerability/call line
-			}
-			lines = append(lines, fmt.Sprintf("%s%4d: %s", prefix, currentLine, scanner.Text()))
+	var out []string
+	for i := startLine; i <= endLine; i++ {
+		prefix := "   "
+		if i == lineNum {
+			prefix = " > " // Highlight the function's own declaration line
 		}
-		if currentLine > endLine {
-			break
-		}
-		currentLine++
+		out = append(out, fmt.Sprintf("%s%4d: %s", prefix, i, allLines[i-1]))
+	}
+	if truncated {
+		out = append(out, fmt.Sprintf("// [truncated: no closing brace found within %d lines]", maxFunctionBodyLines))
 	}
 
-	if err := scanner.Err(); err != nil {
-		return fmt.Sprintf("// [Error reading file: %v]", err)
-	}
-
-	return strings.Join(lines, "\n")
+	return strings.Join(out, "\n")
 }
 
 func relativepath(base, full string) string {
