@@ -158,6 +158,26 @@ With the results currently committed in `outputs/`, this gives:
 - **Trivy precision: 0.44** (11 candidates correct out of 25) — recall is 1.0 by construction, since Trivy never excludes anything.
 - Of the 14 disagreements, 12 are the FP1-FP12 cases (the guarded dead code this benchmark was built to expose) and 2 are Case7/Case8 - the two judgment calls noted above, not extractor or Trivy failures.
 
+## Standalone OSV vulnerability matcher
+
+A separate, from-scratch re-implementation of the signature-matching step Trivy does for stage 1 - a prototype for not depending on the external `trivy` binary. It is **not wired into `scripts/run_trial.sh` or `scripts/hybrid.py`**; the trial still runs real `trivy fs` for stage 1. Nothing above depends on this.
+
+- [data/vulndb/ID/](data/vulndb/ID/) - a vendored copy of the public [vuln.go.dev](https://vuln.go.dev) OSV database (4,613 JSON records at the time it was pulled).
+- [pkg/osv](pkg/osv) - the OSV JSON schema as Go types (`types.go`), a parser for one file or a whole directory of them (`parser.go`), and `IsVersionAffected()`, which checks an installed version against an advisory's `SEMVER`/`ECOSYSTEM` ranges using `golang.org/x/mod/semver` (`matcher.go`).
+- [pkg/vulndb/ingestor.go](pkg/vulndb/ingestor.go) - `VulnerabilityIndex`, an in-memory index of every parsed record keyed by `ecosystem:package_name`, built once and looked up repeatedly.
+- [pkg/analyzer/orchestrator.go](pkg/analyzer/orchestrator.go) - `ParseGoMod()` (a line-based `go.mod` reader, direct and indirect requires both) and `RunOrchestrator()`, which looks up every dependency in the index and runs `IsVersionAffected()` against each matching advisory.
+- [cmd/orchestrator](cmd/orchestrator), [cmd/test_ingestor](cmd/test_ingestor), [cmd/test_parser](cmd/test_parser) - three CLI entry points for exercising the pieces above individually or together.
+
+To run it against the benchmark target:
+
+```bash
+go run ./cmd/orchestrator ./benchmarks/trial_run_repo ./data/vulndb/ID
+```
+
+I ran this and it found 49 `is_vulnerable_range: true` findings across the same 6 packages Trivy flags (gin, x/net, x/crypto, x/sys, x/text, protobuf) - close to Trivy's 43, not identical, since the two are reading different snapshots of the vulnerability database and may not normalize version ranges exactly the same way. That gap hasn't been investigated further.
+
+`ParseGoMod()` is a plain text scan, not a real `go.mod` parser: it does not handle the `module`/`go`/`exclude`/`replace` directives, single-line `require` statements with a build-tag suffix, or anything `golang.org/x/mod/modfile` would already handle correctly. It works for the two-block `require (...)` shape `go mod tidy` produces, which is what both `go.mod` files in this repo have.
+
 ## Known limitations of stage 3
 
 - `isFunctionReachableFromMain()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go) only looks at direct, statically-named calls in the body of `main()`. It is not transitive and ignores function values, maps, interfaces and reflection, which is exactly what makes cases FN1-FN4 come out `false` despite being reachable.
@@ -183,4 +203,10 @@ scripts/run_trial.sh           Runs the trial stages
 scripts/hybrid.py              Calls the extractor, gathers context, asks OpenAI to judge each candidate
 scripts/evaluation.py          Computes Trivy's precision against the hybrid tool's verdicts
 pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
+
+data/vulndb/ID/                Vendored vuln.go.dev OSV database (not used by the trial above)
+pkg/osv/                       OSV types, parser, SemVer range matcher
+pkg/vulndb/ingestor.go         In-memory vulnerability index built from pkg/osv
+pkg/analyzer/orchestrator.go   go.mod parser + cross-reference against the index
+cmd/orchestrator, cmd/test_ingestor, cmd/test_parser   CLI entry points for the above
 ```
