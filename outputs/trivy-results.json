@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.74.0"
   },
-  "ReportID": "01a0e4b6-0a4f-7df2-a78d-f0a8c0231a8f",
-  "CreatedAt": "2026-09-27T17:12:10.575915-04:00",
+  "ReportID": "01a12cf6-1e96-78a2-9679-866c31ddca94",
+  "CreatedAt": "2026-10-11T17:54:49.622567-04:00",
   "ArtifactName": "benchmarks/trial_run_repo",
   "ArtifactType": "filesystem",
   "Results": [
@@ -18,12 +18,110 @@
           "Name": "trial_run_repo",
           "Identifier": {
             "PURL": "pkg:golang/trial_run_repo",
-            "UID": "9fccd1ab2c1a81"
+            "UID": "edf63a01bb186533"
           },
           "Relationship": "root",
           "DependsOn": [
-            "github.com/gin-gonic/gin@v1.9.0"
+            "github.com/gin-gonic/gin@v1.9.0",
+            "golang.org/x/crypto@v0.5.0",
+            "golang.org/x/net@v0.7.0",
+            "golang.org/x/text@v0.7.0",
+            "google.golang.org/protobuf@v1.28.1"
           ],
+          "AnalyzedBy": "gomod"
+        },
+        {
+          "ID": "github.com/gin-gonic/gin@v1.9.0",
+          "Name": "github.com/gin-gonic/gin",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/gin-gonic/gin@v1.9.0",
+            "UID": "dfc7108ae363306e"
+          },
+          "Version": "v1.9.0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Relationship": "direct",
+          "DependsOn": [
+            "github.com/bytedance/sonic@v1.8.0",
+            "github.com/gin-contrib/sse@v0.1.0",
+            "github.com/go-playground/validator/v10@v10.11.2",
+            "github.com/goccy/go-json@v0.10.0",
+            "github.com/json-iterator/go@v1.1.12",
+            "github.com/mattn/go-isatty@v0.0.17",
+            "github.com/pelletier/go-toml/v2@v2.0.6",
+            "github.com/ugorji/go/codec@v1.2.9",
+            "golang.org/x/net@v0.7.0",
+            "google.golang.org/protobuf@v1.28.1",
+            "gopkg.in/yaml.v3@v3.0.1"
+          ],
+          "AnalyzedBy": "gomod"
+        },
+        {
+          "ID": "golang.org/x/crypto@v0.5.0",
+          "Name": "golang.org/x/crypto",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
+            "UID": "9d709d4599e59f6"
+          },
+          "Version": "v0.5.0",
+          "Licenses": [
+            "BSD-3-Clause"
+          ],
+          "Relationship": "direct",
+          "DependsOn": [
+            "golang.org/x/net@v0.7.0",
+            "golang.org/x/sys@v0.5.0"
+          ],
+          "AnalyzedBy": "gomod"
+        },
+        {
+          "ID": "golang.org/x/net@v0.7.0",
+          "Name": "golang.org/x/net",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "Version": "v0.7.0",
+          "Licenses": [
+            "BSD-3-Clause"
+          ],
+          "Relationship": "direct",
+          "DependsOn": [
+            "golang.org/x/sys@v0.5.0",
+            "golang.org/x/text@v0.7.0"
+          ],
+          "AnalyzedBy": "gomod"
+        },
+        {
+          "ID": "golang.org/x/text@v0.7.0",
+          "Name": "golang.org/x/text",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/text@v0.7.0",
+            "UID": "4e865eceb3638597"
+          },
+          "Version": "v0.7.0",
+          "Licenses": [
+            "BSD-3-Clause"
+          ],
+          "Relationship": "direct",
+          "DependsOn": [
+            "golang.org/x/sys@v0.5.0"
+          ],
+          "AnalyzedBy": "gomod"
+        },
+        {
+          "ID": "google.golang.org/protobuf@v1.28.1",
+          "Name": "google.golang.org/protobuf",
+          "Identifier": {
+            "PURL": "pkg:golang/google.golang.org/protobuf@v1.28.1",
+            "UID": "2ecff5d44838ed53"
+          },
+          "Version": "v1.28.1",
+          "Licenses": [
+            "BSD-3-Clause"
+          ],
+          "Relationship": "direct",
           "AnalyzedBy": "gomod"
         },
         {
@@ -79,34 +177,6 @@
           ],
           "Indirect": true,
           "Relationship": "indirect",
-          "AnalyzedBy": "gomod"
-        },
-        {
-          "ID": "github.com/gin-gonic/gin@v1.9.0",
-          "Name": "github.com/gin-gonic/gin",
-          "Identifier": {
-            "PURL": "pkg:golang/github.com/gin-gonic/gin@v1.9.0",
-            "UID": "b0ed091b22eaa8cf"
-          },
-          "Version": "v1.9.0",
-          "Licenses": [
-            "MIT"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "github.com/bytedance/sonic@v1.8.0",
-            "github.com/gin-contrib/sse@v0.1.0",
-            "github.com/go-playground/validator/v10@v10.11.2",
-            "github.com/goccy/go-json@v0.10.0",
-            "github.com/json-iterator/go@v1.1.12",
-            "github.com/mattn/go-isatty@v0.0.17",
-            "github.com/pelletier/go-toml/v2@v2.0.6",
-            "github.com/ugorji/go/codec@v1.2.9",
-            "golang.org/x/net@v0.7.0",
-            "google.golang.org/protobuf@v1.28.1",
-            "gopkg.in/yaml.v3@v3.0.1"
-          ],
           "AnalyzedBy": "gomod"
         },
         {
@@ -340,44 +410,6 @@
           "AnalyzedBy": "gomod"
         },
         {
-          "ID": "golang.org/x/crypto@v0.5.0",
-          "Name": "golang.org/x/crypto",
-          "Identifier": {
-            "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
-          },
-          "Version": "v0.5.0",
-          "Licenses": [
-            "BSD-3-Clause"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "golang.org/x/net@v0.7.0",
-            "golang.org/x/sys@v0.5.0"
-          ],
-          "AnalyzedBy": "gomod"
-        },
-        {
-          "ID": "golang.org/x/net@v0.7.0",
-          "Name": "golang.org/x/net",
-          "Identifier": {
-            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
-          },
-          "Version": "v0.7.0",
-          "Licenses": [
-            "BSD-3-Clause"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "golang.org/x/sys@v0.5.0",
-            "golang.org/x/text@v0.7.0"
-          ],
-          "AnalyzedBy": "gomod"
-        },
-        {
           "ID": "golang.org/x/sys@v0.5.0",
           "Name": "golang.org/x/sys",
           "Identifier": {
@@ -385,39 +417,6 @@
             "UID": "80b911d4034e90c6"
           },
           "Version": "v0.5.0",
-          "Licenses": [
-            "BSD-3-Clause"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "AnalyzedBy": "gomod"
-        },
-        {
-          "ID": "golang.org/x/text@v0.7.0",
-          "Name": "golang.org/x/text",
-          "Identifier": {
-            "PURL": "pkg:golang/golang.org/x/text@v0.7.0",
-            "UID": "44bf1a319323eab1"
-          },
-          "Version": "v0.7.0",
-          "Licenses": [
-            "BSD-3-Clause"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "golang.org/x/sys@v0.5.0"
-          ],
-          "AnalyzedBy": "gomod"
-        },
-        {
-          "ID": "google.golang.org/protobuf@v1.28.1",
-          "Name": "google.golang.org/protobuf",
-          "Identifier": {
-            "PURL": "pkg:golang/google.golang.org/protobuf@v1.28.1",
-            "UID": "f6dc9ad52922d36b"
-          },
-          "Version": "v1.28.1",
           "Licenses": [
             "BSD-3-Clause"
           ],
@@ -452,7 +451,7 @@
           "PkgName": "github.com/gin-gonic/gin",
           "PkgIdentifier": {
             "PURL": "pkg:golang/github.com/gin-gonic/gin@v1.9.0",
-            "UID": "b0ed091b22eaa8cf"
+            "UID": "dfc7108ae363306e"
           },
           "InstalledVersion": "v1.9.0",
           "FixedVersion": "1.9.1",
@@ -513,7 +512,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.31.0",
@@ -568,7 +567,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.35.0",
@@ -636,7 +635,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.43.0",
@@ -672,13 +671,12 @@
           },
           "References": [
             "https://access.redhat.com/errata/RHSA-2026:0470",
-            "https://access.redhat.com/errata/RHSA-2026:0545",
             "https://access.redhat.com/security/cve/CVE-2025-47913",
             "https://bugzilla.redhat.com/2414943",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2414943",
             "https://creativecommons.org/licenses/by/4.0/",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-47913",
-            "https://errata.almalinux.org/10/ALSA-2026-0545.html",
+            "https://errata.almalinux.org/9/ALSA-2026-0470.html",
             "https://errata.rockylinux.org/RLSA-2026:0470",
             "https://github.com/advisories/GHSA-56w8-48fp-6mgv",
             "https://github.com/advisories/GHSA-hcg3-q754-cr77",
@@ -704,7 +702,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -806,7 +804,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -910,8 +908,11 @@
             "https://access.redhat.com/security/cve/CVE-2026-39829",
             "https://bugzilla.redhat.com/2480680",
             "https://bugzilla.redhat.com/2480681",
-            "https://bugzilla.redhat.com/2480684",
             "https://bugzilla.redhat.com/2480685",
+            "https://bugzilla.redhat.com/2480688",
+            "https://bugzilla.redhat.com/2480757",
+            "https://bugzilla.redhat.com/2480761",
+            "https://bugzilla.redhat.com/2493620",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480680",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480681",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480685",
@@ -927,7 +928,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39835",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42508",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-57231",
-            "https://errata.almalinux.org/10/ALSA-2026-36199.html",
+            "https://errata.almalinux.org/9/ALSA-2026-37123.html",
             "https://errata.rockylinux.org/RLSA-2026:37123",
             "https://go.dev/cl/781641",
             "https://go.dev/cl/781661",
@@ -952,7 +953,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1041,10 +1042,14 @@
             "https://access.redhat.com/errata/RHSA-2026:67450",
             "https://access.redhat.com/errata/RHSA-2026:69961",
             "https://access.redhat.com/security/cve/CVE-2026-39830",
-            "https://bugzilla.redhat.com/2480680",
-            "https://bugzilla.redhat.com/2480681",
             "https://bugzilla.redhat.com/2480684",
-            "https://bugzilla.redhat.com/2480685",
+            "https://bugzilla.redhat.com/2508234",
+            "https://bugzilla.redhat.com/2515815",
+            "https://bugzilla.redhat.com/2515820",
+            "https://bugzilla.redhat.com/2515827",
+            "https://bugzilla.redhat.com/2515838",
+            "https://bugzilla.redhat.com/2515839",
+            "https://bugzilla.redhat.com/2515840",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480684",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2508234",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2515815",
@@ -1064,7 +1069,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56859",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56860",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56862",
-            "https://errata.almalinux.org/10/ALSA-2026-36199.html",
+            "https://errata.almalinux.org/9/ALSA-2026-69961.html",
             "https://errata.rockylinux.org/RLSA-2026:69961",
             "https://github.com/golang/crypto/commit/4e7a7384ecbc8d519f6f4c11b36fa9d761fc8946",
             "https://go.dev/cl/781640",
@@ -1093,7 +1098,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1147,7 +1152,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1217,15 +1222,13 @@
             "https://access.redhat.com/errata/RHSA-2026:67450",
             "https://access.redhat.com/security/cve/CVE-2026-39832",
             "https://bugzilla.redhat.com/2480680",
-            "https://bugzilla.redhat.com/2480681",
-            "https://bugzilla.redhat.com/2480684",
             "https://bugzilla.redhat.com/2480685",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480680",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480685",
             "https://creativecommons.org/licenses/by/4.0/",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39832",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39835",
-            "https://errata.almalinux.org/10/ALSA-2026-36199.html",
+            "https://errata.almalinux.org/9/ALSA-2026-37410.html",
             "https://errata.rockylinux.org/RLSA-2026:37410",
             "https://github.com/golang/crypto/commit/e3d1254f1e7e60baa086142c46174bf6d8d0fe50",
             "https://go.dev/cl/778640",
@@ -1253,7 +1256,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1341,15 +1344,13 @@
             "https://access.redhat.com/errata/RHSA-2026:66521",
             "https://access.redhat.com/security/cve/CVE-2026-39835",
             "https://bugzilla.redhat.com/2480680",
-            "https://bugzilla.redhat.com/2480681",
-            "https://bugzilla.redhat.com/2480684",
             "https://bugzilla.redhat.com/2480685",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480680",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480685",
             "https://creativecommons.org/licenses/by/4.0/",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39832",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39835",
-            "https://errata.almalinux.org/10/ALSA-2026-36199.html",
+            "https://errata.almalinux.org/9/ALSA-2026-37410.html",
             "https://errata.rockylinux.org/RLSA-2026:37410",
             "https://go.dev/cl/781660",
             "https://go.dev/issue/79563",
@@ -1374,7 +1375,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1500,7 +1501,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1589,7 +1590,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -1639,7 +1640,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.55.0",
@@ -1658,6 +1659,7 @@
             "CWE-863"
           ],
           "VendorSeverity": {
+            "amazon": 3,
             "redhat": 3
           },
           "CVSS": {
@@ -1687,7 +1689,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.17.0",
@@ -1939,7 +1941,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.45.0",
@@ -1989,7 +1991,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.45.0",
@@ -2043,7 +2045,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -2094,7 +2096,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -2150,7 +2152,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -2205,7 +2207,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.52.0",
@@ -2255,7 +2257,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.56.0",
@@ -2275,6 +2277,7 @@
           ],
           "VendorSeverity": {
             "alma": 3,
+            "amazon": 3,
             "azure": 2,
             "oracle-oval": 3,
             "redhat": 2,
@@ -2334,7 +2337,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "FixedVersion": "0.56.0",
@@ -2353,6 +2356,7 @@
             "CWE-770"
           ],
           "VendorSeverity": {
+            "amazon": 3,
             "azure": 2,
             "redhat": 2
           },
@@ -2380,7 +2384,7 @@
           "PkgName": "golang.org/x/crypto",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/crypto@v0.5.0",
-            "UID": "2c9ace18d9e3d16d"
+            "UID": "9d709d4599e59f6"
           },
           "InstalledVersion": "v0.5.0",
           "Status": "affected",
@@ -2408,7 +2412,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.17.0",
@@ -2538,7 +2542,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.23.0",
@@ -2628,7 +2632,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.33.0",
@@ -2672,6 +2676,7 @@
             "https://pkg.go.dev/vuln/GO-2024-3333",
             "https://security.netapp.com/advisory/ntap-20250221-0001/",
             "https://ubuntu.com/security/notices/USN-7197-1",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2024-45338"
           ],
           "PublishedDate": "2024-12-18T21:15:08.173Z",
@@ -2686,7 +2691,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -2719,15 +2724,13 @@
             }
           },
           "References": [
-            "https://access.redhat.com/errata/RHSA-2026:34357",
             "https://access.redhat.com/errata/RHSA-2026:69293",
             "https://access.redhat.com/security/cve/CVE-2026-25681",
-            "https://bugzilla.redhat.com/2466505",
-            "https://bugzilla.redhat.com/2466507",
-            "https://bugzilla.redhat.com/2467822",
-            "https://bugzilla.redhat.com/2480756",
+            "https://bugzilla.redhat.com/2480757",
             "https://bugzilla.redhat.com/2480761",
-            "https://bugzilla.redhat.com/2484207",
+            "https://bugzilla.redhat.com/2480762",
+            "https://bugzilla.redhat.com/2484830",
+            "https://bugzilla.redhat.com/2493622",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480757",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480761",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480762",
@@ -2739,7 +2742,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-41178",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42502",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-55677",
-            "https://errata.almalinux.org/10/ALSA-2026-34357.html",
+            "https://errata.almalinux.org/9/ALSA-2026-69293.html",
             "https://errata.rockylinux.org/RLSA-2026:69293",
             "https://go.dev/cl/781703",
             "https://go.dev/issue/79574",
@@ -2762,7 +2765,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -2795,16 +2798,13 @@
             }
           },
           "References": [
-            "https://access.redhat.com/errata/RHSA-2026:37123",
             "https://access.redhat.com/errata/RHSA-2026:69293",
             "https://access.redhat.com/security/cve/CVE-2026-27136",
-            "https://bugzilla.redhat.com/2480680",
-            "https://bugzilla.redhat.com/2480681",
-            "https://bugzilla.redhat.com/2480685",
-            "https://bugzilla.redhat.com/2480688",
             "https://bugzilla.redhat.com/2480757",
             "https://bugzilla.redhat.com/2480761",
-            "https://bugzilla.redhat.com/2493620",
+            "https://bugzilla.redhat.com/2480762",
+            "https://bugzilla.redhat.com/2484830",
+            "https://bugzilla.redhat.com/2493622",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480757",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480761",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480762",
@@ -2816,7 +2816,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-41178",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42502",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-55677",
-            "https://errata.almalinux.org/9/ALSA-2026-37123.html",
+            "https://errata.almalinux.org/9/ALSA-2026-69293.html",
             "https://errata.rockylinux.org/RLSA-2026:69293",
             "https://go.dev/cl/781685",
             "https://go.dev/issue/79575",
@@ -2839,7 +2839,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.53.0",
@@ -2860,6 +2860,7 @@
             "CWE-606"
           ],
           "VendorSeverity": {
+            "alma": 3,
             "amazon": 3,
             "azure": 2,
             "bitnami": 3,
@@ -2948,6 +2949,7 @@
             "https://access.redhat.com/errata/RHSA-2026:65126",
             "https://access.redhat.com/errata/RHSA-2026:66350",
             "https://access.redhat.com/security/cve/CVE-2026-33814",
+            "https://bugzilla.redhat.com/2467822",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2467809",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2467810",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2467811",
@@ -2971,6 +2973,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-39836",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42499",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42501",
+            "https://errata.almalinux.org/8/ALSA-2026-22112.html",
             "https://errata.rockylinux.org/RLSA-2026:22121",
             "https://github.com/golang/go/issues/78476",
             "https://go-review.googlesource.com/c/go/+/761581",
@@ -3002,7 +3005,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -3027,7 +3030,7 @@
             "oracle-oval": 3,
             "redhat": 3,
             "rocky": 3,
-            "ubuntu": 2
+            "ubuntu": 3
           },
           "CVSS": {
             "redhat": {
@@ -3188,8 +3191,16 @@
             "https://access.redhat.com/errata/RHSA-2026:67517",
             "https://access.redhat.com/errata/RHSA-2026:68504",
             "https://access.redhat.com/security/cve/CVE-2026-39821",
+            "https://bugzilla.redhat.com/2467809",
+            "https://bugzilla.redhat.com/2467820",
             "https://bugzilla.redhat.com/2480756",
-            "https://bugzilla.redhat.com/2484207",
+            "https://bugzilla.redhat.com/2484204",
+            "https://bugzilla.redhat.com/2515815",
+            "https://bugzilla.redhat.com/2515820",
+            "https://bugzilla.redhat.com/2515827",
+            "https://bugzilla.redhat.com/2515838",
+            "https://bugzilla.redhat.com/2515839",
+            "https://bugzilla.redhat.com/2515840",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2456333",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2456339",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2467809",
@@ -3217,9 +3228,8 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56859",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56860",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56862",
-            "https://errata.almalinux.org/10/ALSA-2026-46395.html",
+            "https://errata.almalinux.org/9/ALSA-2026-65153.html",
             "https://errata.rockylinux.org/RLSA-2026:65886",
-            "https://github.com/golang/go/issues/78760",
             "https://go.dev/cl/767220",
             "https://go.dev/issue/78760",
             "https://groups.google.com/g/golang-announce/c/94pEornpRlI",
@@ -3230,6 +3240,8 @@
             "https://pkg.go.dev/vuln/GO-2026-5026",
             "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-39821.json",
             "https://ubuntu.com/security/notices/USN-8416-1",
+            "https://ubuntu.com/security/notices/USN-8883-1",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2026-39821"
           ],
           "PublishedDate": "2026-05-22T16:16:20.41Z",
@@ -3244,7 +3256,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.56.0",
@@ -3290,6 +3302,56 @@
           "LastModifiedDate": "2026-08-14T16:16:55.673Z"
         },
         {
+          "VulnerabilityID": "CVE-2026-78669",
+          "VendorIDs": [
+            "GO-2026-6611"
+          ],
+          "PkgID": "golang.org/x/net@v0.7.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.60.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78669",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:358cd54c54fb2da3a410d7f521a34f8dace6b1705833968dbc48a129ef12869c",
+          "Title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames",
+          "Description": "A malicious HTTP/2 peer can cause excessive CPU consumption in the client or server by opening a large number of streams and then sending many small SETTINGS frames containing SETTINGS_INITIAL_WINDOW_SIZE values.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-405"
+          ],
+          "VendorSeverity": {
+            "redhat": 3
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-78669",
+            "https://go.dev/cl/847186",
+            "https://go.dev/cl/847308",
+            "https://go.dev/issue/81742",
+            "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+            "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-78669",
+            "https://pkg.go.dev/vuln/GO-2026-6611",
+            "https://www.cve.org/CVERecord?id=CVE-2026-78669"
+          ],
+          "PublishedDate": "2026-10-08T23:17:04.01Z",
+          "LastModifiedDate": "2026-10-09T17:16:49.857Z"
+        },
+        {
           "VulnerabilityID": "CVE-2023-3978",
           "VendorIDs": [
             "GHSA-2wrh-6pvc-2jm9",
@@ -3299,7 +3361,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.13.0",
@@ -3405,6 +3467,7 @@
             "https://ubuntu.com/security/notices/USN-8089-1",
             "https://ubuntu.com/security/notices/USN-8089-2",
             "https://ubuntu.com/security/notices/USN-8089-3",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2023-3978"
           ],
           "PublishedDate": "2023-08-02T20:15:12.097Z",
@@ -3420,7 +3483,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.36.0",
@@ -3479,7 +3542,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.38.0",
@@ -3520,6 +3583,7 @@
             "https://ubuntu.com/security/notices/USN-8089-1",
             "https://ubuntu.com/security/notices/USN-8089-2",
             "https://ubuntu.com/security/notices/USN-8089-3",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2025-22872"
           ],
           "PublishedDate": "2025-04-16T18:16:04.183Z",
@@ -3534,7 +3598,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.45.0",
@@ -3579,6 +3643,7 @@
             "https://ubuntu.com/security/notices/USN-8089-1",
             "https://ubuntu.com/security/notices/USN-8089-2",
             "https://ubuntu.com/security/notices/USN-8089-3",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2025-47911"
           ],
           "PublishedDate": "2026-02-05T18:16:09.893Z",
@@ -3593,7 +3658,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.45.0",
@@ -3641,6 +3706,7 @@
             "https://ubuntu.com/security/notices/USN-8089-1",
             "https://ubuntu.com/security/notices/USN-8089-2",
             "https://ubuntu.com/security/notices/USN-8089-3",
+            "https://ubuntu.com/security/notices/USN-8900-1",
             "https://www.cve.org/CVERecord?id=CVE-2025-58190"
           ],
           "PublishedDate": "2026-02-05T18:16:10.027Z",
@@ -3655,7 +3721,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -3705,7 +3771,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -3724,6 +3790,7 @@
             "CWE-1021"
           ],
           "VendorSeverity": {
+            "alma": 3,
             "amazon": 3,
             "azure": 2,
             "oracle-oval": 3,
@@ -3739,6 +3806,11 @@
           "References": [
             "https://access.redhat.com/errata/RHSA-2026:69293",
             "https://access.redhat.com/security/cve/CVE-2026-42502",
+            "https://bugzilla.redhat.com/2480757",
+            "https://bugzilla.redhat.com/2480761",
+            "https://bugzilla.redhat.com/2480762",
+            "https://bugzilla.redhat.com/2484830",
+            "https://bugzilla.redhat.com/2493622",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480757",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480761",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2480762",
@@ -3750,6 +3822,7 @@
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-41178",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-42502",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-55677",
+            "https://errata.almalinux.org/9/ALSA-2026-69293.html",
             "https://errata.rockylinux.org/RLSA-2026:69293",
             "https://go.dev/cl/781701",
             "https://go.dev/issue/79572",
@@ -3772,7 +3845,7 @@
           "PkgName": "golang.org/x/net",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
-            "UID": "ef4dd0218254e920"
+            "UID": "cb1a9db54632741d"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.55.0",
@@ -3812,6 +3885,178 @@
           ],
           "PublishedDate": "2026-05-22T16:16:20.803Z",
           "LastModifiedDate": "2026-07-23T16:10:00.137Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-78663",
+          "VendorIDs": [
+            "GO-2026-6612"
+          ],
+          "PkgID": "golang.org/x/net@v0.7.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.60.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78663",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:70ea787e564b362446a5aaf836a441583e1b29f49029424003eb41b12d5f9ceb",
+          "Title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server",
+          "Description": "The HTTP/2 server can refund connection-level flow control twice for the same data: Once when a client resets a stream (refunding data for any sent-but-unread portion of the stream), and again when a request handler reads the buffered data. A malicious client can exploit this to bypass the configured connection-level flow control limit (MaxReceiveBufferPerConnection). Total buffered data is still limited by the concurrent stream limit and stream-level flow control.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-675"
+          ],
+          "VendorSeverity": {
+            "redhat": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-78663",
+            "https://go.dev/cl/847187",
+            "https://go.dev/cl/847310",
+            "https://go.dev/issue/81743",
+            "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+            "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-78663",
+            "https://pkg.go.dev/vuln/GO-2026-6612",
+            "https://www.cve.org/CVERecord?id=CVE-2026-78663"
+          ],
+          "PublishedDate": "2026-10-08T23:17:03.647Z",
+          "LastModifiedDate": "2026-10-09T17:16:49.42Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97032",
+          "VendorIDs": [
+            "GO-2026-6617"
+          ],
+          "PkgID": "golang.org/x/net@v0.7.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.60.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97032",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:671df09a72352970965062f9067743b87c73d0a43b099564ba52bea33ee276e7",
+          "Title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification",
+          "Description": "HTTP/2 servers could end up crashing due to inadvertently modifying its HPACK encoder concurrently. This happens because the server modifies the HPACK encoder from two goroutines without synchronization: one uses the encoder to encode a HEADERS frame as part of a response sent to a client and the other modifies the encoder's table size when handling a SETTINGS frame containing SETTINGS_HEADER_TABLE_SIZE that a client sends. A malicious client can repeatedly send a request while changing the header table size to crash the server.",
+          "Severity": "MEDIUM",
+          "VendorSeverity": {
+            "redhat": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-97032",
+            "https://go.dev/cl/847188",
+            "https://go.dev/cl/847313",
+            "https://go.dev/issue/81867",
+            "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+            "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97032",
+            "https://pkg.go.dev/vuln/GO-2026-6617",
+            "https://www.cve.org/CVERecord?id=CVE-2026-97032"
+          ],
+          "PublishedDate": "2026-10-08T23:17:06.213Z",
+          "LastModifiedDate": "2026-10-09T16:35:35.9Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-78659",
+          "VendorIDs": [
+            "GO-2026-6603"
+          ],
+          "PkgID": "golang.org/x/net@v0.7.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.60.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78659",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:1a7b4bfbb6883abc1e62a95aecb6da8599c47ceaafbb5da2987428b81cffe044",
+          "Title": "When \"Trailer\" headers are sent by a client, the HTTP server internall ...",
+          "Description": "When \"Trailer\" headers are sent by a client, the HTTP server internally uses the header values to populate the Request.Trailer map passed to the server handler. Because Request.Trailer is a map, each entry incurs memory overhead. For HTTP/2 servers, a malicious client can exploit this by sending a \"Trailer\" header that declares a large number of fields, causing the server to allocate a disproportionate amount of memory while bypassing Server.MaxHeaderValueCount and Server.MaxHeaderBytes limits. This exploit is not applicable for HTTP/1 servers, which do not support multiplexing a large number of requests over one TCP connection, and whose Server.MaxHeaderBytes are calculated differently.",
+          "Severity": "UNKNOWN",
+          "CweIDs": [
+            "CWE-405"
+          ],
+          "References": [
+            "https://go.dev/cl/847185",
+            "https://go.dev/cl/847314",
+            "https://go.dev/issue/81857",
+            "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+            "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs",
+            "https://pkg.go.dev/vuln/GO-2026-6603"
+          ],
+          "PublishedDate": "2026-10-08T23:17:03.27Z",
+          "LastModifiedDate": "2026-10-09T16:35:35.9Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-78660",
+          "VendorIDs": [
+            "GO-2026-6610"
+          ],
+          "PkgID": "golang.org/x/net@v0.7.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.7.0",
+            "UID": "cb1a9db54632741d"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.60.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78660",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:37cefd96c95c56e5100177175976a17b3c6bbe8389a807df25f6a1e3725a34ac",
+          "Title": "Historically, we have been rather lax about malformed framing-related  ...",
+          "Description": "Historically, we have been rather lax about malformed framing-related headers in our HTTP/2 implementation, as they cannot interfere with HTTP/2 framing. However, this makes it possible for our HTTP/2 implementation to forward responses containing such headers to an HTTP/1 client when acting as a reverse proxy. If the HTTP/1 client also does not behave strictly enough, this can result in response smuggling.",
+          "Severity": "UNKNOWN",
+          "CweIDs": [
+            "CWE-444"
+          ],
+          "References": [
+            "https://go.dev/cl/835145",
+            "https://go.dev/cl/836385",
+            "https://go.dev/issue/81115",
+            "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI",
+            "https://pkg.go.dev/vuln/GO-2026-6610"
+          ],
+          "PublishedDate": "2026-10-08T23:17:03.51Z",
+          "LastModifiedDate": "2026-10-09T17:16:49.243Z"
         },
         {
           "VulnerabilityID": "CVE-2026-39824",
@@ -3858,7 +4103,7 @@
           "PkgName": "golang.org/x/text",
           "PkgIdentifier": {
             "PURL": "pkg:golang/golang.org/x/text@v0.7.0",
-            "UID": "44bf1a319323eab1"
+            "UID": "4e865eceb3638597"
           },
           "InstalledVersion": "v0.7.0",
           "FixedVersion": "0.39.0",
@@ -3940,6 +4185,41 @@
           "LastModifiedDate": "2026-07-23T18:27:48.877Z"
         },
         {
+          "VulnerabilityID": "CVE-2026-56851",
+          "VendorIDs": [
+            "GO-2026-6629"
+          ],
+          "PkgID": "golang.org/x/text@v0.7.0",
+          "PkgName": "golang.org/x/text",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/text@v0.7.0",
+            "UID": "4e865eceb3638597"
+          },
+          "InstalledVersion": "v0.7.0",
+          "FixedVersion": "0.41.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-56851",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:9a553937bea4374f7e78621afec7f7b028b4010721809d7b55847b5fd2d9ca27",
+          "Title": "The Nickname profile can panic with an out-of-bounds slice error when  ...",
+          "Description": "The Nickname profile can panic with an out-of-bounds slice error when transforming crafted input into a short destination buffer.",
+          "Severity": "UNKNOWN",
+          "CweIDs": [
+            "CWE-787"
+          ],
+          "References": [
+            "https://go.dev/cl/793360",
+            "https://go.dev/issue/80112",
+            "https://pkg.go.dev/vuln/GO-2026-6629"
+          ],
+          "PublishedDate": "2026-10-07T18:17:20.903Z",
+          "LastModifiedDate": "2026-10-08T21:35:53.89Z"
+        },
+        {
           "VulnerabilityID": "CVE-2024-24786",
           "VendorIDs": [
             "GHSA-8r3f-844c-mc37"
@@ -3948,7 +4228,7 @@
           "PkgName": "google.golang.org/protobuf",
           "PkgIdentifier": {
             "PURL": "pkg:golang/google.golang.org/protobuf@v1.28.1",
-            "UID": "f6dc9ad52922d36b"
+            "UID": "2ecff5d44838ed53"
           },
           "InstalledVersion": "v1.28.1",
           "FixedVersion": "1.33.0",

@@ -14,7 +14,7 @@ The trial checks whether an LLM given the surrounding code can tell which functi
 
 Stage 3 (extractor + `scripts/hybrid.py`) was replaced with a different, two-stage pipeline built around the [standalone OSV matcher](#standalone-osv-vulnerability-matcher) below, which broke the original trial. Two of the three problems that caused have since been fixed; one is still open. Everything in this section is something I ran myself against the actual files on disk, not a reading of the diffs.
 
-**Still broken: `scripts/run_trial.sh` does not run to completion.** Its stage 3 still calls `uv run scripts/hybrid.py` with no arguments, but `hybrid.py` was rewritten to require a `findings.json` file path as its one positional argument, and exits with a usage error without one. Because the script has `set -e`, running it now aborts at stage 3.
+**Fixed: `scripts/run_trial.sh` runs to completion again.** Its stage 3 used to call `uv run scripts/hybrid.py` with no arguments, but `hybrid.py` now requires a `findings.json` file path as its one positional argument. Stage 3 now runs `cmd/orchestrator` into `outputs/findings.json` first, then `hybrid.py` on that, from inside `outputs/` so both JSON files land together. I ran the whole script end to end (with a dummy key, to check the wiring without spending a real one) and confirmed all three stages execute in order.
 
 **Fixed: the orchestrator's progress output no longer corrupts `findings.json`.** It used to print status banners to stdout ahead of the JSON array; those now go to stderr (`cmd/orchestrator/main.go`, `pkg/vulndb/ingestor.go`, `pkg/osv/parser.go`), so a plain `go run ./cmd/orchestrator ... > findings.json` redirect is valid JSON. I confirmed this by running it.
 
@@ -93,7 +93,7 @@ FP3 is named differently from the rest: `main()` calls `s.ActiveMethod()` throug
 | ----- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | `trivy fs`         | Baseline 1: signature (version-match) scan                                                                                                                                 |
 | 2     | `govulncheck`      | Baseline 2: symbol-level reachability scan                                                                                                                                 |
-| 3     | Hybrid AI analyzer | **Currently broken** - see **Current status** above. The real, working version of this idea right now is the separate pipeline in [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher). |
+| 3     | Hybrid AI analyzer | Runs `cmd/orchestrator` then `scripts/hybrid.py` on its output - see [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher) for what each does. |
 
 ## Prerequisites
 
@@ -113,17 +113,15 @@ export OPENAI_API_KEY="your-openai-api-key"
 ./scripts/run_trial.sh
 ```
 
-The script has `set -e`, so it stops if any command other than `govulncheck` fails. `govulncheck` is allowed to exit non-zero (`|| true`), because it does so whenever it finds reachable vulnerabilities. Without `OPENAI_API_KEY`, stages 1 and 2 still complete, and `hybrid.py` then exits with an error.
+The script has `set -e`, so it stops if any command other than `govulncheck` fails. `govulncheck` is allowed to exit non-zero (`|| true`), because it does so whenever it finds reachable vulnerabilities. Stage 3 checks for `OPENAI_API_KEY` itself before doing anything and exits immediately with a clear message if it's unset, rather than letting `hybrid.py` fail once per candidate against a missing key.
 
-### Stage 3, right now
-
-There is no working "stage 3 on its own" command anymore: the extractor's output is no longer self-contained JSON `hybrid.py` can run on directly (it needs the orchestrator's version-matching wrapped around it first), and `hybrid.py` itself takes a file path, not flags. The real sequence - what the extractor is given, what `hybrid.py` sends the model, what gets written where - is described in full in [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher) below, since that's where the actual working pipeline for this idea now lives.
+There is no "stage 3 on its own" command separate from the full script, since it's two steps now (the extractor's output needs the orchestrator's version-matching wrapped around it before `hybrid.py` can use it). The full sequence - what the extractor is given, what `hybrid.py` sends the model, what gets written where - is described in [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher) below, including the two commands stage 3 now runs.
 
 ### Output
 
 - Trivy prints a table to the terminal and writes `outputs/trivy-results.json`.
 - govulncheck prints to the terminal only.
-- Stage 3, as currently wired in `run_trial.sh`, does not run (see **Current status** above).
+- Stage 3 writes `outputs/findings.json` (the orchestrator's candidates, version-checked against the OSV database) and then `outputs/hybrid_evaluation_report.json` (the LLM's triage of the subset flagged `needs_llm_triage`), printing its progress for each as it goes.
 
 ## Measured results
 
@@ -139,22 +137,26 @@ Both vulnerability databases update continuously, so exact IDs may differ on a l
 
 ## Evaluation
 
-[scripts/evaluation.py](scripts/evaluation.py) turns the above into a precision number:
+[scripts/evaluation.py](scripts/evaluation.py) turns the current pipeline's output into a precision number:
 
 ```bash
 python3 scripts/evaluation.py
 ```
 
-It reads `outputs/trivy-results.json` and `outputs/hybrid-results.json` only - there is no separate hand-authored ground truth file. Trivy has no notion of "this specific function", so it is modeled as a baseline that implicitly claims every candidate in a package it flagged is vulnerable; whether that claim holds is judged against the hybrid tool's own `ai_reachable` verdict for that same candidate. That means this measures **how much Trivy's blanket-flagging approach disagrees with the hybrid tool**, not disagreement with independently-known-correct labels - a candidate the model judged wrong will still count as "Trivy was right" or "Trivy was wrong" according to that verdict.
+It reads `outputs/findings.json` and `outputs/hybrid_evaluation_report.json` only - there is no separate hand-authored ground truth file, and this is a different pair of files from the `outputs/trivy-results.json`/`outputs/hybrid-results.json` in [Measured results](#measured-results) above, which are from the previous, now-replaced pipeline. "Trivy's claim" here is `findings.json`'s own `is_vulnerable_range` field: does the installed version fall in an advisory's affected range, with no regard for whether the code is ever called - the same thing a real Trivy run checks, just computed per candidate function instead of per package, since that's the granularity this pipeline actually has. Whether that claim holds is judged against the LLM's own `is_true_positive` verdict for that same candidate in `hybrid_evaluation_report.json`.
 
-With the results currently committed in `outputs/`, this gives:
+With the results currently committed in `outputs/`:
 
-- **Trivy precision: 0.44** (11 candidates correct out of 25) — recall is 1.0 by construction, since Trivy never excludes anything.
-- Of the 14 disagreements, 12 are the FP1-FP12 cases (the guarded dead code this benchmark was built to expose) and 2 are Case7/Case8 - the two judgment calls noted above, not extractor or Trivy failures.
+- **327** candidates were checked in total; **109** are version-flagged (all for `GO-2023-1737`, the only gin advisory `v1.9.0` actually falls inside the range of).
+- Of those 109, **38** were excluded before the LLM ever ran, because the extractor's own reachability check already said unreachable - whether that exclusion is itself correct is a separate, unverified question (see [Known limitations](#known-limitations-of-stage-3)).
+- The remaining **71** went to the LLM. **Version-only precision: 0.0141** (1 true positive out of 71) - recall is 1.0 by construction over this reviewed set, since flagging on version alone never excludes anything the LLM calls exploitable either.
+- The one true positive is a real gin library internal (`(*RouterGroup).createStaticHandler`) serving files without filename sanitization - not one of `main.go`'s own test cases. All 39 of `main.go`'s own candidates that made it into this set were correctly called false positive.
+
+This number is much lower than an earlier version of this script reported (0.44, over a hand-picked subset). That's not a regression: this run checks the full set of candidates the pipeline actually flags for one advisory, including the large number of unrelated gin-internal functions the extractor's over-broad candidate selection pulls in (see **Current status**), not a curated sample.
 
 ## Standalone OSV vulnerability matcher
 
-A from-scratch re-implementation of the signature-matching step Trivy does for stage 1, extended into a full version-plus-reachability pipeline that `scripts/hybrid.py` now sits on top of (see **Current status** above). It is **not wired into `scripts/run_trial.sh`**, which still runs real `trivy fs` for stage 1 and, separately, is currently broken at its own stage 3; this is a second, parallel pipeline, invoked by hand.
+A from-scratch re-implementation of the signature-matching step Trivy does for stage 1, extended into a full version-plus-reachability pipeline that `scripts/hybrid.py` sits on top of. This is now stage 3 of `scripts/run_trial.sh` (see **Current status** above); `trivy fs` itself is unaffected and still runs separately as stage 1.
 
 - [data/vulndb/ID/](data/vulndb/ID/) - a vendored copy of the public [vuln.go.dev](https://vuln.go.dev) OSV database (4,613 JSON records at the time it was pulled).
 - [pkg/osv](pkg/osv) - the OSV JSON schema as Go types (`types.go`), a parser for one file or a whole directory of them (`parser.go`), and `IsVersionAffected()`, which checks an installed version against an advisory's `SEMVER`/`ECOSYSTEM` ranges using `golang.org/x/mod/semver` (`matcher.go`).
@@ -163,7 +165,7 @@ A from-scratch re-implementation of the signature-matching step Trivy does for s
 - [cmd/orchestrator](cmd/orchestrator) - the CLI for the above; [cmd/test_ingestor](cmd/test_ingestor) and [cmd/test_parser](cmd/test_parser) exercise `pkg/vulndb` and `pkg/osv` on their own.
 - [scripts/hybrid.py](scripts/hybrid.py) - the second stage: takes the orchestrator's JSON as a file path argument, keeps only the `needs_llm_triage: true` entries, and asks `gpt-4o` for each one whether it's a true or false positive, writing `hybrid_evaluation_report.json` (in the current directory, not `outputs/`) when done.
 
-To run the full pipeline against the benchmark target, from the repository root:
+`scripts/run_trial.sh` now runs exactly this as its stage 3. To run it on its own, from the repository root:
 
 ```bash
 go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
@@ -203,8 +205,8 @@ benchmarks/trial_run_repo/
   main.go          Target app: 25 candidate functions (9 reachability cases, 12 false-positive cases, 4 false-negative cases)
   go.mod, go.sum   Direct deps: gin, x/net, x/crypto, x/text, protobuf (all with known CVEs)
 pkg/static/extract_paths.go   Static candidate extractor (Go, prints JSON); shared by both pipelines below
-scripts/run_trial.sh           Runs the (currently broken at stage 3) trial stages
-scripts/evaluation.py          Computes Trivy's precision against outputs/hybrid-results.json (stale - see Measured results)
+scripts/run_trial.sh           Runs all three trial stages, including the pipeline below for stage 3
+scripts/evaluation.py          Computes version-only precision against outputs/hybrid_evaluation_report.json
 pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
 outputs/
   trivy-results.json             Trivy output from a past run, predating the current pipeline (see Measured results)

@@ -1,108 +1,124 @@
 """
 scripts/evaluation.py
-Evaluates Trivy against the hybrid tool's own per-candidate reachability verdicts.
+Evaluates a naive "flag it on version alone" scanner (Trivy's approach) against the
+hybrid pipeline's own LLM verdicts, using the current cmd/orchestrator + hybrid.py
+pipeline's own output - outputs/findings.json and outputs/hybrid_evaluation_report.json.
 
-This script counts,for every candidate the hybrid tool (scripts/hybrid.py) produced an AI verdict for,
-how often Trivy would have flagged something the model determined can't actually be reached.
+Each entry in findings.json is one (candidate function, OSV advisory) pair. Its
+is_vulnerable_range field is exactly what a signature scanner checks: does the
+installed version fall in the advisory's affected range, with no regard for whether
+the code is ever called. That is the claim being evaluated here as "Trivy's", since a
+real Trivy run has no notion of "this specific candidate function" to compare against
+one-for-one - only the orchestrator's own version check does, now that it also computes
+reachability per candidate. (Trivy and this version check don't always agree on exactly
+which IDs apply - see the README - so treat this as an approximation of Trivy, not Trivy
+itself.)
 
+The reference for whether that claim holds is the LLM's own is_true_positive verdict in
+hybrid_evaluation_report.json, which only exists for entries the orchestrator decided
+were worth sending to the model (is_vulnerable_range AND static_reachable). This script
+does not independently know which candidates are really exploitable; it measures how
+much a version-only flag disagrees with the LLM review, and separately reports how many
+version-flagged candidates the extractor excluded before the LLM ever saw them.
 """
 
 import json
 from pathlib import Path
-from typing import Dict, Set
+from typing import Dict, List, Optional, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_TRIVY_FILE = PROJECT_ROOT / "outputs" / "trivy-results.json"
-DEFAULT_HYBRID_FILE = PROJECT_ROOT / "outputs" / "hybrid-results.json"
+DEFAULT_FINDINGS_FILE = PROJECT_ROOT / "outputs" / "findings.json"
+DEFAULT_HYBRID_REPORT_FILE = PROJECT_ROOT / "outputs" / "hybrid_evaluation_report.json"
 
 
-def extract_trivy_flagged_packages(trivy_data: dict) -> Set[str]:
-    """Extracts the set of package (module) names Trivy reports as vulnerable.
-
-    Trivy is a signature scan: it flags a package whenever an installed version
-    matches a known CVE, regardless of whether the vulnerable code is ever called.
-    """
-    packages = set()
-    for result in trivy_data.get("Results", []):
-        for vuln in result.get("Vulnerabilities", []) or []:
-            pkg_name = vuln.get("PkgName")
-            if pkg_name:
-                packages.add(pkg_name)
-    return packages
+def finding_key(finding: dict) -> Tuple[str, int, str]:
+    """A (function, line, vulnerability ID) key unique enough to match an entry in
+    findings.json back to its counterpart in hybrid_evaluation_report.json."""
+    cand = finding.get("candidate_function", {})
+    return (cand.get("function_name", ""), cand.get("line_number", -1), finding.get("vulnerability_id", ""))
 
 
-def package_is_flagged(target_symbol: str, trivy_flagged_packages: Set[str]) -> bool:
-    """Whether target_symbol (a full package import path, e.g. golang.org/x/net/html)
-    falls under a module Trivy flagged (Trivy's PkgName is the module root, e.g.
-    golang.org/x/net, not the specific sub-package a candidate actually imports)."""
-    return any(
-        target_symbol == pkg or target_symbol.startswith(pkg + "/")
-        for pkg in trivy_flagged_packages
-    )
+def load_llm_verdicts(hybrid_report: List[dict]) -> Dict[Tuple[str, int, str], Optional[bool]]:
+    """Maps each triaged entry's key to the LLM's is_true_positive verdict."""
+    return {finding_key(f): f.get("llm_assessment", {}).get("is_true_positive") for f in hybrid_report}
 
 
-def main(trivy_file_path: str, hybrid_file_path: str):
-    if not Path(hybrid_file_path).exists():
-        print(f"{Path(hybrid_file_path).relative_to(PROJECT_ROOT)} does not exist yet.")
-        print("Run this first, with a real OPENAI_API_KEY, then re-run this script:")
-        print("\n    uv run scripts/hybrid.py")
+def main(findings_file_path: str, hybrid_report_file_path: str):
+    if not Path(findings_file_path).exists():
+        print(f"{Path(findings_file_path).relative_to(PROJECT_ROOT)} does not exist yet.")
+        print("Generate it first (see README's Standalone OSV vulnerability matcher section), e.g.:\n")
+        print("    go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \\")
+        print("      --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go "
+              "> outputs/findings.json")
+        return
+    if not Path(hybrid_report_file_path).exists():
+        print(f"{Path(hybrid_report_file_path).relative_to(PROJECT_ROOT)} does not exist yet.")
+        print("Run this first, with a real OPENAI_API_KEY, then re-run this script:\n")
+        print("    export OPENAI_API_KEY=\"your-openai-api-key\"")
+        print("    cd outputs && uv run ../scripts/hybrid.py findings.json")
         return
 
-    trivy_data = json.loads(Path(trivy_file_path).read_text(encoding="utf-8"))
-    hybrid_data = json.loads(Path(hybrid_file_path).read_text(encoding="utf-8"))
+    findings = json.loads(Path(findings_file_path).read_text(encoding="utf-8"))
+    hybrid_report = json.loads(Path(hybrid_report_file_path).read_text(encoding="utf-8"))
+    llm_verdicts = load_llm_verdicts(hybrid_report)
 
-    trivy_flagged_packages = extract_trivy_flagged_packages(trivy_data)
-    candidates = hybrid_data.get("candidates", [])
+    # "Trivy's claim": every (candidate, advisory) pair whose installed version falls in
+    # the advisory's affected range, regardless of reachability.
+    version_flagged = [f for f in findings if f["is_vulnerable_range"]]
 
     print("=" * 78)
-    print(f"Trivy-flagged packages: {sorted(trivy_flagged_packages)}")
-    print(f"Candidates the hybrid tool evaluated: {len(candidates)}")
+    print(f"Candidates checked: {len(findings)}")
+    print(f"Flagged by version alone (Trivy's claim): {len(version_flagged)}")
     print("=" * 78)
 
-    true_positives, false_positives, skipped_no_ai, skipped_not_flagged = [], [], [], []
-    for c in candidates:
-        name = c["function_name"]
-        target_symbol = c.get("target_symbol", "")
-        flagged = package_is_flagged(target_symbol, trivy_flagged_packages)
+    true_positives, false_positives, errored, excluded_unreachable = [], [], [], []
+    for f in version_flagged:
+        name = f["candidate_function"]["function_name"]
+        vuln_id = f["vulnerability_id"]
+        label = f"{name} ({vuln_id})"
 
-        if not flagged:
-            skipped_not_flagged.append(name)
+        if not f["needs_llm_triage"]:
+            # Version was vulnerable, but the extractor itself said this candidate isn't
+            # reachable, so the orchestrator never sent it to the LLM at all.
+            excluded_unreachable.append(label)
             continue
-        # Trivy implicitly claims every candidate in a flagged package is vulnerable.
-        # Whether that claim holds is judged against the hybrid tool's own verdict.
-        if c.get("error") or c.get("ai_reachable") is None:
-            skipped_no_ai.append(name)
-            continue
-        if c["ai_reachable"] is True:
-            true_positives.append(name)
+
+        verdict = llm_verdicts.get(finding_key(f))
+        if verdict is None:
+            errored.append(label)
+        elif verdict is True:
+            true_positives.append(label)
         else:
-            false_positives.append(name)
+            false_positives.append(label)
 
     scored = len(true_positives) + len(false_positives)
     precision = len(true_positives) / scored if scored > 0 else 0.0
 
-    print(f"\nOf the candidates in Trivy-flagged packages with a usable AI verdict ({scored}):")
-    print(f"  Trivy's flag agreed with the AI (candidate is reachable):     {len(true_positives)}")
-    print(f"  Trivy's flag disagreed with the AI (candidate is unreachable, "
-          f"i.e. a false positive): {len(false_positives)}")
+    print(f"\nOf the {len(version_flagged)} version-flagged candidates:")
+    print(f"  Excluded - extractor already says unreachable, never sent to the LLM: "
+          f"{len(excluded_unreachable)}")
+    print(f"  Excluded - sent to the LLM but it errored: {len(errored)}")
+    print(f"  Reviewed by the LLM: {scored}")
+    print(f"    True positive (LLM agrees it's exploitable):  {len(true_positives)}")
+    print(f"    False positive (LLM says it can't actually run): {len(false_positives)}")
     if false_positives:
-        print(f"    -> {', '.join(sorted(false_positives))}")
-    print(f"\nTrivy precision (against the hybrid tool's own verdicts): {precision:.4f}")
-    print(
-        "Trivy's recall against the same reference is 1.0 by construction: it flags "
-        "every candidate in a package it knows about, so it never misses one the AI "
-        "calls reachable either. Precision is where it loses: every candidate above "
-        "that the AI marked unreachable is a false positive Trivy has no way to exclude, "
-        "since it never looks past the dependency version."
-    )
+        print(f"      -> {', '.join(sorted(false_positives))}")
 
-    if skipped_no_ai:
-        print(f"\nExcluded ({len(skipped_no_ai)}) - no usable AI verdict (errored during "
-              f"the OpenAI call): {sorted(skipped_no_ai)}")
-    if skipped_not_flagged:
-        print(f"Excluded ({len(skipped_not_flagged)}) - Trivy does not flag this "
-              f"candidate's package: {sorted(skipped_not_flagged)}")
+    print(f"\nVersion-only precision (against the LLM's own verdicts): {precision:.4f}")
+    print(
+        "Recall against the same reference is 1.0 by construction over the reviewed set: "
+        "flagging on version alone never excludes anything the LLM calls exploitable "
+        "either. Precision is where it loses: every reviewed candidate above that the LLM "
+        "called unreachable is a false positive a version-only check has no way to exclude."
+    )
+    if excluded_unreachable:
+        print(
+            f"\nSeparately, {len(excluded_unreachable)} version-flagged candidates were "
+            "already excluded before the LLM ever ran, by the extractor's own reachability "
+            "check. Whether those exclusions are themselves correct is a different question "
+            "this script doesn't answer (see the README's Known limitations)."
+        )
 
 
 if __name__ == "__main__":
-    main(str(DEFAULT_TRIVY_FILE), str(DEFAULT_HYBRID_FILE))
+    main(str(DEFAULT_FINDINGS_FILE), str(DEFAULT_HYBRID_REPORT_FILE))
