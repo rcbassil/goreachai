@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -189,13 +190,41 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 func readSourceLine(filePath string, lineNum int) string {
 	file, err := os.Open(filePath)
 	if err != nil {
-		return ""
+		return fmt.Sprintf("// [Error opening file: %v]", err)
 	}
 	defer file.Close()
 
-	// Simple line scanner to extract snippet
-	// (Production implementations can grab a window of +/- 3 lines)
-	return fmt.Sprintf("Line %d in %s", lineNum, filepath.Base(filePath))
+	var lines []string
+	scanner := bufio.NewScanner(file)
+	currentLine := 1
+
+	// Define a context window: 3 lines before and 3 lines after target
+	const window = 3
+	startLine := lineNum - window
+	endLine := lineNum + window
+	if startLine < 1 {
+		startLine = 1
+	}
+
+	for scanner.Scan() {
+		if currentLine >= startLine && currentLine <= endLine {
+			prefix := "   "
+			if currentLine == lineNum {
+				prefix = " > " // Highlight the exact vulnerability/call line
+			}
+			lines = append(lines, fmt.Sprintf("%s%4d: %s", prefix, currentLine, scanner.Text()))
+		}
+		if currentLine > endLine {
+			break
+		}
+		currentLine++
+	}
+
+	if err := scanner.Err(); err != nil {
+		return fmt.Sprintf("// [Error reading file: %v]", err)
+	}
+
+	return strings.Join(lines, "\n")
 }
 
 func relativepath(base, full string) string {

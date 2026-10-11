@@ -12,18 +12,20 @@ The trial checks whether an LLM given the surrounding code can tell which functi
 
 ## ⚠️ Current status
 
-The uncommitted changes in this working tree replace the trial's stage 3 (extractor + `scripts/hybrid.py`) with a different, two-stage pipeline built around the [standalone OSV matcher](#standalone-osv-vulnerability-matcher) below, and in doing so broke the original trial. Everything in this section is something I ran myself and is checked in against the actual files on disk, not a reading of the diffs.
+Stage 3 (extractor + `scripts/hybrid.py`) was replaced with a different, two-stage pipeline built around the [standalone OSV matcher](#standalone-osv-vulnerability-matcher) below, which broke the original trial. Two of the three problems that caused have since been fixed; one is still open. Everything in this section is something I ran myself against the actual files on disk, not a reading of the diffs.
 
-**`scripts/run_trial.sh` no longer runs to completion.** Its stage 3 still calls `uv run scripts/hybrid.py` with no arguments, but `hybrid.py` was rewritten to require a `findings.json` file path as its one positional argument, and exits with a usage error without one. Because the script has `set -e`, running it now aborts at stage 3.
+**Still broken: `scripts/run_trial.sh` does not run to completion.** Its stage 3 still calls `uv run scripts/hybrid.py` with no arguments, but `hybrid.py` was rewritten to require a `findings.json` file path as its one positional argument, and exits with a usage error without one. Because the script has `set -e`, running it now aborts at stage 3.
 
-**The extractor's reachability determination looks substantially over-approximated.** [pkg/static/extract_paths.go](pkg/static/extract_paths.go) now builds a real call graph (`golang.org/x/tools/go/callgraph/cha`) and does a DFS from `main()`, instead of checking for a direct call in `main()`'s body. I ran it on `github.com/gin-gonic/gin` alone and it marks `Case2_DeadCode` and `Case5_UnusedMapKey` - both genuinely dead code, both correctly `false` under the previous version - as `static_reachable: true`, along with every FP1-FP8 case. I have not diagnosed why; it looks like it's not just missing guards (the old, known limitation) but mis-marking functions with no call path from `main()` at all.
+**Fixed: the orchestrator's progress output no longer corrupts `findings.json`.** It used to print status banners to stdout ahead of the JSON array; those now go to stderr (`cmd/orchestrator/main.go`, `pkg/vulndb/ingestor.go`, `pkg/osv/parser.go`), so a plain `go run ./cmd/orchestrator ... > findings.json` redirect is valid JSON. I confirmed this by running it.
 
-**The new pipeline's own output doesn't hold up under its own test.** `scripts/hybrid.py` is now the second stage of `cmd/orchestrator`'s pipeline: the orchestrator cross-references `go.mod` against the vendored OSV database and the extractor above, flags a candidate `needs_llm_triage` if its package version is vulnerable *and* the extractor says it's reachable, and `hybrid.py` sends only those flagged candidates to GPT-4o. I ran this for real (`findings.json` and `hybrid_evaluation_report.json`, both untracked in the repo root, are its genuine output) against `github.com/gin-gonic/gin`'s `GO-2023-1737` advisory (improper filename handling in `Context.FileAttachment`), and found two concrete problems:
+**Fixed, and it mattered a lot: `readSourceLine()` now returns real code.** It used to be a stub that returned the literal string `"Line 57 in recovery.go"`; it now reads the actual file and returns a window of real source (3 lines either side of the target line, with a `>` marker on it). I re-ran the full pipeline against `github.com/gin-gonic/gin`'s `GO-2023-1737` advisory (the committed `outputs/findings.json` and `outputs/hybrid_evaluation_report.json` are this real run) and the difference is large: **70 of 71 queued candidates are now correctly called false positive**, with reasoning that's actually grounded in the code it was given - for example, correctly noting that `Case7_EnvFeatureFlag`'s snippet "does not explicitly handle or manipulate any Content-Disposition headers," which is true and specific, not a guess from a filename. The one `true_positive` is a real gin library internal (`(*RouterGroup).createStaticHandler`, in `routergroup.go`) serving files via `http.FileServer` without filename sanitization - a defensible call given what it was shown, not one of `main.go`'s own test cases.
 
-- **71 candidates were queued for triage, for one advisory, almost none of which call the vulnerable symbol.** The orchestrator checks whether the package version is vulnerable and whether the candidate is "reachable" at all - not whether the candidate actually uses the specific symbol (`Context.FileAttachment`) the advisory names. The 71 include 39 of `main.go`'s own candidates - every single `Case`/`CaseFP` function, including `Case2_DeadCode` and `Case5_UnusedMapKey` - plus 32 unrelated internal gin functions, none of which call `FileAttachment`.
-- **The model is reasoning over a placeholder, not real code.** The extractor's `source_code` field is produced by `readSourceLine()`, which is a stub (see [Known limitations](#known-limitations-of-stage-3)): it returns the literal string `"Line 57 in recovery.go"`, never the function's actual body. `hybrid.py`'s prompt sends that placeholder as the "Source Snippet". The model still produces confident-sounding reasoning anyway - for example, calling `Case1_DirectCall`-adjacent entries genuine matches to GO-2023-1737 "likely" because of what the *filename* suggests, not anything it actually saw. 5 of the 71 came back `is_true_positive: true` this way; none of the 5 I spot-checked actually reference `FileAttachment`.
+**Still open: the candidate queue itself is still too broad, for two separate reasons the fix above didn't touch.** `outputs/findings.json` still has the same 327 total / 71 `needs_llm_triage` candidates as before:
 
-The `outputs/trivy-results.json` and `outputs/hybrid-results.json` committed in this repo (described in [Measured results](#measured-results) and [Evaluation](#evaluation) below) were generated under the *previous* extractor and `hybrid.py`, before any of this. They describe a real past run, but are not reproducible by anything in the current working tree.
+- The extractor's reachability is still over-approximated. [pkg/static/extract_paths.go](pkg/static/extract_paths.go) builds a real call graph (`golang.org/x/tools/go/callgraph/cha`) and does a DFS from `main()`, instead of checking for a direct call in `main()`'s body - but it still marks `Case2_DeadCode` and `Case5_UnusedMapKey` (both genuinely dead code, both correctly `false` under the version before this rewrite) as `static_reachable: true`, along with every FP1-FP8 case. I have not diagnosed why.
+- The orchestrator still doesn't check whether a candidate uses the *specific* symbol an advisory names (`Context.FileAttachment`, for `GO-2023-1737`) - only whether the package version is vulnerable and the candidate is "reachable" at all. That's why all 39 of `main.go`'s candidates got queued for an advisory none of them are actually near. Right now, the LLM step is doing the semantic filtering this candidate selection doesn't do, and - with real source code to work from - it's doing that job well. It's relying on the model to catch every one of these on its own, though, rather than narrowing the queue before the model ever sees it.
+
+The `outputs/trivy-results.json` and `outputs/hybrid-results.json` in this repo (described in [Measured results](#measured-results) and [Evaluation](#evaluation) below) are from the *previous* pipeline (extractor + the old `hybrid.py`), before any of this. They describe a real past run of a since-replaced pipeline, not something `outputs/findings.json`/`outputs/hybrid_evaluation_report.json` supersede or vice versa.
 
 ## Test cases
 
@@ -161,20 +163,22 @@ A from-scratch re-implementation of the signature-matching step Trivy does for s
 - [cmd/orchestrator](cmd/orchestrator) - the CLI for the above; [cmd/test_ingestor](cmd/test_ingestor) and [cmd/test_parser](cmd/test_parser) exercise `pkg/vulndb` and `pkg/osv` on their own.
 - [scripts/hybrid.py](scripts/hybrid.py) - the second stage: takes the orchestrator's JSON as a file path argument, keeps only the `needs_llm_triage: true` entries, and asks `gpt-4o` for each one whether it's a true or false positive, writing `hybrid_evaluation_report.json` (in the current directory, not `outputs/`) when done.
 
-To run the full pipeline against the benchmark target:
+To run the full pipeline against the benchmark target, from the repository root:
 
 ```bash
 go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
-  --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go > findings.json
+  --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go > outputs/findings.json
 export OPENAI_API_KEY="your-openai-api-key"
-uv run scripts/hybrid.py findings.json
+cd outputs && uv run ../scripts/hybrid.py findings.json
 ```
+
+`hybrid.py` writes `hybrid_evaluation_report.json` as a plain relative path in whatever directory you run it from, not somewhere fixed - the `cd outputs` above is there so both JSON files end up together, matching what's committed.
 
 `--extractor`'s default value is `cmd/extractor/extract_paths.go`, which does not exist anywhere in this repo (the real path is `pkg/static/extract_paths.go`); the command fails without `--extractor` set explicitly as shown above. `--module` is also required and, like the extractor itself right now, only takes one package at a time.
 
 The orchestrator's progress messages (and `pkg/vulndb`'s and `pkg/osv`'s) go to stderr, so a plain `> findings.json` redirect is the final JSON array only - I confirmed this by running it and checking the file parses. If you're on an older checkout where `cmd/orchestrator`, `pkg/vulndb/ingestor.go` or `pkg/osv/parser.go` still use `fmt.Print*` for status output instead of `fmt.Fprint*(os.Stderr, ...)`, redirecting stdout alone won't be valid JSON there.
 
-I ran this for real: 327 findings, 71 flagged `needs_llm_triage: true`, and `hybrid.py` on that list. See **Current status** above for what came back and why it isn't reliable yet.
+I ran this for real: 327 findings, 71 flagged `needs_llm_triage: true`, and `hybrid.py` on that list. See **Current status** above for what came back; the short version is the LLM step is now reliable, the candidate queue feeding it still isn't.
 
 `ParseGoMod()` is a plain text scan, not a real `go.mod` parser: it does not handle the `module`/`go`/`exclude`/`replace` directives, single-line `require` statements with a build-tag suffix, or anything `golang.org/x/mod/modfile` would already handle correctly. It works for the two-block `require (...)` shape `go mod tidy` produces, which is what both `go.mod` files in this repo have.
 
@@ -185,10 +189,10 @@ These describe the extractor as it stands now (see **Current status** above); se
 - `-module` only accepts one package import path per run (no comma list, no "match everything" empty-string mode). Testing more than one package means running the extractor once per package.
 - Reachability comes from a DFS over a CHA call graph (`extractReachability()` in [pkg/static/extract_paths.go](pkg/static/extract_paths.go)), not from checking for a direct call in `main()`'s body. That should in principle be transitive enough to get FN1-FN4 right without special-casing them, but see **Current status** above: it currently also marks genuinely dead code (`Case2_DeadCode`, `Case5_UnusedMapKey`) as reachable, so its actual accuracy right now is unverified beyond "it still doesn't do control-flow analysis of guards" (the FP1-FP12 cases).
 - Candidate matching is a plain substring check: a function is a candidate if the target module string literally appears in the text form of one of its SSA instructions (`strings.Contains(instrStr, targetModule)`). Because the whole loaded program is searched, not just the target's own file, this also matches library-internal functions (for example, dozens of `gin.Context` methods) that have nothing to do with the benchmark's own test cases.
-- `readSourceLine()` (used for the extractor's `source_code` field) is a stub: it returns the literal string `"Line N in file.go"`, not the function's actual source. Anything consuming this extractor's JSON for LLM context - `hybrid.py` or the standalone orchestrator - would be sending the model that placeholder instead of real code.
+- `readSourceLine()` (used for the extractor's `source_code` field) now returns a real window of source - 3 lines either side of the target line, with a `>` marker on it - not the function's full body. For a function longer than that window, the model only ever sees an excerpt.
 - The `call_chain` field in the extractor's JSON is not populated by the new extractor at all (it was hardcoded to `["main"]` in the previous version).
 - Methods are reported by their `RelString` form, including the receiver type, e.g. `(DynamicRouter).Register`, `(*SecurityHandler).ExecuteVulnerablePath` - different from the previous extractor's bare-name output (`Register`, `ExecuteVulnerablePath`).
-- `hybrid.py` no longer does its own reference search or context-gathering around a candidate (that logic was removed - see **Current status** above); it sends the model only the OSV summary and the extractor's `source_code` field, which is the placeholder described above.
+- `hybrid.py` no longer does its own reference search or context-gathering around a candidate (that logic was removed - see **Current status** above); it sends the model only the OSV summary and the extractor's `source_code` window.
 - The model is hardcoded to `gpt-4o` in `evaluate_with_openai()`.
 - `scripts/evaluation.py`'s precision number is only as good as the hybrid tool's own verdicts (see [Evaluation](#evaluation)); it is not checked against independent ground truth.
 
@@ -203,8 +207,10 @@ scripts/run_trial.sh           Runs the (currently broken at stage 3) trial stag
 scripts/evaluation.py          Computes Trivy's precision against outputs/hybrid-results.json (stale - see Measured results)
 pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
 outputs/
-  trivy-results.json    Trivy output from a past run, predating the current pipeline (see Measured results)
-  hybrid-results.json   Old hybrid analyzer output from that same past run
+  trivy-results.json             Trivy output from a past run, predating the current pipeline (see Measured results)
+  hybrid-results.json            Old hybrid analyzer output from that same past run
+  findings.json                  Real output of cmd/orchestrator against the benchmark (see Current status)
+  hybrid_evaluation_report.json  Real output of scripts/hybrid.py run on findings.json
 
 data/vulndb/ID/                Vendored vuln.go.dev OSV database, used by the pipeline below
 pkg/osv/                        OSV types, parser, SemVer range matcher
@@ -212,5 +218,4 @@ pkg/vulndb/ingestor.go          In-memory vulnerability index built from pkg/osv
 pkg/analyzer/orchestrator.go    go.mod parser + runs the extractor + cross-references both against the index
 cmd/orchestrator, cmd/test_ingestor, cmd/test_parser   CLI entry points for the above
 scripts/hybrid.py               Takes the orchestrator's JSON, sends needs_llm_triage candidates to gpt-4o
-findings.json, hybrid_evaluation_report.json   Untracked, real output of the pipeline above (see Current status)
 ```
