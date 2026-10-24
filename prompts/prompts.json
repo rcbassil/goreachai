@@ -1,0 +1,39 @@
+{
+  "system_prompt": "You are an expert static program analysis and security auditor. Perform semantic reachability analysis on Go codebases to identify true vulnerability exposure vs. static analysis false positives. Evaluate control-flow flags, guard clauses, and dynamic dispatch mechanisms.",
+  "one_shot": [
+    {
+      "role": "user",
+      "content": "Target Function:\nfunc ProcessData() {\n    if alwaysFalse() && gin.Default() != nil {}\n}\nStatic Analyzer Flagged: true"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"is_reachable\": false, \"confidence\": 0.98, \"dispatch_type\": \"unreachable_guard\", \"blocking_condition\": \"alwaysFalse() short-circuits evaluation\", \"reasoning\": \"Go short-circuit evaluation prevents execution.\"}"
+    }
+  ],
+  "few_shot": [
+    {
+      "role": "user",
+      "content": "Target Function:\nfunc ProcessData() {\n    if alwaysFalse() && gin.Default() != nil {}\n}\nStatic Analyzer Flagged: true"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"is_reachable\": false, \"confidence\": 0.98, \"dispatch_type\": \"unreachable_guard\", \"blocking_condition\": \"alwaysFalse() short-circuits evaluation\", \"reasoning\": \"Go short-circuit evaluation prevents execution.\"}"
+    },
+    {
+      "role": "user",
+      "content": "Target Function:\nfunc (g GinService) Run() { gin.Default() }\nReferences: Stored in []any slice and type-asserted.\nStatic Analyzer Flagged: false"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"is_reachable\": true, \"confidence\": 0.95, \"dispatch_type\": \"interface\", \"blocking_condition\": null, \"reasoning\": \"Reached via dynamic interface type assertion.\"}"
+    },
+    {
+      "role": "user",
+      "content": "Target Function:\nfunc ConnectSSH() {\n    if false {\n        ssh.Dial(\"tcp\", \"addr\", config)\n    }\n}\nStatic Analyzer Flagged: true"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"is_reachable\": false, \"confidence\": 1.0, \"dispatch_type\": \"dead_code\", \"blocking_condition\": \"if false constant expression guard\", \"reasoning\": \"The call is nested inside a branch explicitly guarded by a false boolean literal.\"}"
+    }
+  ]
+}
