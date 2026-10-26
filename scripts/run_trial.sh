@@ -18,12 +18,13 @@ if [ -z "$OPENAI_API_KEY" ]; then
   exit 1
 fi
 
-# Step 3a: extractor + version matching -> outputs/findings.json. --module only takes
-# one package at a time right now; gin is the one with a direct exploit path in this target.
+# Step 3: extractor + version matching + LLM triage, all in one pass -> outputs/findings.json.
+# --module only takes one package at a time right now; gin is the one with a direct exploit
+# path in this target. The LLM triage step used to be a separate script (hybrid.py); it's now
+# integrated directly into the orchestrator, so that call is no longer needed here.
 go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
   --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go > outputs/findings.json
 
-# Step 3b: LLM triage of the findings that are both in a vulnerable version range and
-# flagged reachable. hybrid.py writes hybrid_evaluation_report.json into its cwd, so run
-# it from outputs/ to keep both files together.
-(cd outputs && uv run ../scripts/hybrid.py findings.json)
+# Step 3b (deprecated): hybrid.py used to perform LLM triage as a separate step on
+# outputs/findings.json. That logic now lives in cmd/orchestrator, so this is no longer run.
+# (cd outputs && uv run ../scripts/hybrid.py findings.json)
