@@ -1,6 +1,7 @@
 package llm
 
 import (
+	_ "embed"
 	"strings"
 )
 
@@ -15,6 +16,16 @@ type Assessment struct {
 // Provider interface abstracts multi-LLM backend support
 type Provider interface {
 	Analyze(systemPrompt, userPrompt string) (*Assessment, error)
+}
+
+//go:embed prompts/system_prompt.txt
+var systemPromptRaw string
+
+func LoadSystemPrompt() string {
+	if systemPromptRaw == "" {
+		return AmbiguousPathPrompt
+	}
+	return strings.TrimSpace(systemPromptRaw)
 }
 
 // AmbiguousPathPrompt is the system prompt trained for false-positive elimination

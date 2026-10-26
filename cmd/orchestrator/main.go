@@ -92,7 +92,8 @@ Source Code Snippet:
 			finding.CandidateFunction.FunctionName, finding.CandidateFunction.FilePath,
 			finding.CandidateFunction.LineNumber, finding.CandidateFunction.SourceCode)
 
-		assessment, err := llmClient.Analyze(llm.AmbiguousPathPrompt, userPrompt)
+		systemPrompt := llm.LoadSystemPrompt()
+		assessment, err := llmClient.Analyze(systemPrompt, userPrompt)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "LLM Triage failed for %s: %v\n", finding.VulnerabilityID, err)
 			augmented.LLMAssessment = &llm.Assessment{
