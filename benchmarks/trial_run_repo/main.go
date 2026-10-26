@@ -71,18 +71,6 @@ func (d DynamicRouter) Register() {
 }
 
 // ============================================================================
-// CASE 7: Feature Flag / Environment Variable Guard (Static: REACHABLE | LLM: REASONED)
-// Static SSA assumes `os.Getenv` can return true and marks it reachable.
-// LLM can analyze if the flag is logically reachable in target production profile.
-// ============================================================================
-func Case7_EnvFeatureFlag() {
-	if os.Getenv("ENABLE_EXPERIMENTAL_GIN") == "true" {
-		r := gin.Default()
-		r.GET("/case7", func(c *gin.Context) { c.String(200, "Case 7 Feature Flag") })
-	}
-}
-
-// ============================================================================
 // CASE 8: HTTP Handler Registration via standard net/http (Static: UNREACHABLE | LLM: REACHABLE)
 // ============================================================================
 func Case8_HttpHandlerWrapper(w http.ResponseWriter, req *http.Request) {
@@ -408,15 +396,6 @@ func CaseFN8_ProtoJSONViaFactory() {
 	factory()
 }
 
-type Middleware func(next func()) func()
-
-func AuditMiddleware(next func()) func() {
-	return func() {
-		// Wrapper logic
-		next()
-	}
-}
-
 // ============================================================================
 // MAIN EXECUTION PATHS
 // ============================================================================
@@ -443,9 +422,6 @@ func main() {
 	// 6. Interface Dispatch
 	var registrar RouteRegistrar = DynamicRouter{}
 	registrar.Register()
-
-	// 7. Environment Guard
-	Case7_EnvFeatureFlag()
 
 	// 8. Registered as Standard HTTP Handler
 	http.HandleFunc("/api", Case8_HttpHandlerWrapper)
