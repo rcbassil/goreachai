@@ -18,7 +18,7 @@ The trial checks whether an LLM given the surrounding code can tell which functi
 
 ### Cases 1-9 (case 7 removed): how the call reaches the function
 
-Each is a function that calls `gin.Default()` (candidate names below match `hybrid.py`'s output, not always the `CaseN_...` source name). The `static_reachable` column is from running the extractor against the current target.
+Each is a function that calls `gin.Default()` (candidate names below match the orchestrator's output, not always the `CaseN_...` source name). The `static_reachable` column is from running the extractor against the current target.
 
 | Case | How it is reached from `main()`                                                                      | Extractor `static_reachable` |
 | ---- | ---------------------------------------------------------------------------------------------------- | ---------------------------- |
@@ -92,7 +92,7 @@ I ran the target (`go run .`) and confirmed it completes in under 2 seconds with
 | ----- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | `trivy fs`         | Baseline 1: signature (version-match) scan                                                                                                                             |
 | 2     | `govulncheck`      | Baseline 2: symbol-level reachability scan                                                                                                                             |
-| 3     | Hybrid AI analyzer | Runs `cmd/orchestrator` then `scripts/hybrid.py` on its output - see [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher) for what each does. |
+| 3     | Hybrid AI analyzer | Runs `cmd/orchestrator`, which now does version/reachability matching _and_ LLM triage in one process - see [Standalone OSV vulnerability matcher](#standalone-osv-vulnerability-matcher) for what it does. |
 
 ## Prerequisites
 
@@ -112,13 +112,13 @@ export OPENAI_API_KEY="your-openai-api-key"
 ./scripts/run_trial.sh
 ```
 
-The script has `set -e`, so it stops if any command other than `govulncheck` fails. `govulncheck` is allowed to exit non-zero (`|| true`), because it does so whenever it finds reachable vulnerabilities. Stage 3 checks for `OPENAI_API_KEY` itself before doing anything and exits immediately with a clear message if it's unset, rather than letting `hybrid.py` fail once per candidate against a missing key. As wired, stage 3 only ever checks `github.com/gin-gonic/gin`; see [Evaluation](#evaluation) for how to run it against the other 4 packages too.
+The script has `set -e`, so it stops if any command other than `govulncheck` fails. `govulncheck` is allowed to exit non-zero (`|| true`), because it does so whenever it finds reachable vulnerabilities. `run_trial.sh` checks for `OPENAI_API_KEY` itself before doing anything and exits immediately with a clear message if it's unset, rather than letting the LLM triage loop inside `cmd/orchestrator` fail once per candidate against a missing key. As wired, stage 3 only ever checks `github.com/gin-gonic/gin`; see [Evaluation](#evaluation) for how to run it against the other 4 packages too.
 
 ### Output
 
 - Trivy prints a table to the terminal and writes `outputs/trivy-results.json`.
 - govulncheck prints to the terminal only.
-- Stage 3 writes `outputs/findings.json` (the orchestrator's candidates, version-checked against the OSV database) and then `outputs/hybrid_evaluation_report.json` (the LLM's triage of the subset flagged `needs_llm_triage`), printing its progress for each as it goes.
+- Stage 3 is a single `go run ./cmd/orchestrator ...` invocation that writes both output files: `outputs/findings.json` (the candidates, version-checked against the OSV database, via the `>` redirect on stdout) and `outputs/hybrid_evaluation_report.json` (the LLM's triage of the subset flagged `needs_llm_triage`, written directly by the orchestrator itself). The LLM triage step used to be a separate script (`scripts/hybrid.py`) run afterward by hand; it's now built into `cmd/orchestrator` (`pkg/llm`), so that second step is no longer needed. All progress for both goes to stderr so the stdout redirect stays valid JSON.
 
 ## Evaluation
 
@@ -149,59 +149,52 @@ In both cases the model saw past the indirection just fine; it answered a strict
 
 ### Running it against the other packages yourself
 
-`outputs/hybrid_evaluation_report.json` only ever covers whatever single `--module` the orchestrator was last pointed at (`github.com/gin-gonic/gin`, as wired into `run_trial.sh`). To reproduce the real result above, or re-run it after a change, generate one filtered findings file per package - filtered, because passing a module root pulls in every function that happens to mention it anywhere in the whole loaded program (6,000+ for `golang.org/x/net` alone), not just this benchmark's own cases:
+`outputs/hybrid_evaluation_report.json` only ever covers whatever single `--module` the orchestrator was last pointed at (`github.com/gin-gonic/gin`, as wired into `run_trial.sh`). To reproduce the real result above, or re-run it after a change, run the orchestrator once per package with `--filter-functions`/`--filter-osv` set to just the 2 candidate names and 1 advisory each package's FP/FN pair actually cares about - a module root on its own pulls in every function that happens to mention it anywhere in the whole loaded program (6,020 for `golang.org/x/net` alone, confirmed by running it with no filter set), not just this benchmark's own cases, and without the filter flags every one of those would get a live LLM call before you ever see the output.
 
-```python
-import json, subprocess
-
-jobs = [
-    ("golang.org/x/net", "x_net", {"CaseFP9_HTMLRenderGuard", "CaseFN5_HTMLRenderViaReflection"}, "GO-2023-1988"),
-    ("golang.org/x/crypto", "x_crypto", {"CaseFP10_SSHDialGuard", "(RealSSHDialer).DialUnreachableHost"}, "GO-2026-6355"),
-    ("golang.org/x/text", "x_text", {"CaseFP11_NormGuard", "init#2$1"}, "GO-2026-5970"),
-    ("google.golang.org/protobuf", "protobuf", {"CaseFP12_ProtoJSONGuard", "getProtoJSONFactory$1"}, "GO-2024-2611"),
-]
-for module, short, keep_names, osv_id in jobs:
-    result = subprocess.run(
-        ["go", "run", "./cmd/orchestrator", "--repo", "./benchmarks/trial_run_repo",
-         "--vulns", "./data/vulndb/ID", "--module", module, "--extractor", "pkg/static/extract_paths.go"],
-        capture_output=True, text=True,
-    )
-    data = json.loads(result.stdout)
-    filtered = [f for f in data if f["candidate_function"]["function_name"] in keep_names and f["vulnerability_id"] == osv_id]
-    json.dump(filtered, open(f"outputs/findings-{short}.json", "w"), indent=2)
-```
-
-Then, with a real key:
+These flags were added specifically to replace the old two-step recipe this section used to document: a Python script that called a pre-LLM-integration build of `cmd/orchestrator` to get an unfiltered `findings.json`, filtered it down to 2 entries by hand, then handed that to the standalone `scripts/hybrid.py` for triage. Filtering now happens inside `cmd/orchestrator` itself, before its own LLM loop runs, so one command per package does the whole thing:
 
 ```bash
 export OPENAI_API_KEY="your-openai-api-key"
-cd outputs
-for f in findings-x_net findings-x_crypto findings-x_text findings-protobuf; do
-  uv run ../scripts/hybrid.py "$f.json" && mv hybrid_evaluation_report.json "hybrid_evaluation_report-${f#findings-}.json"
-done
-cd .. && python3 scripts/evaluation.py
+
+run_one() {
+  local module="$1" short="$2" functions="$3" osv="$4"
+  go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
+    --module "$module" --extractor pkg/static/extract_paths.go \
+    --filter-functions "$functions" --filter-osv "$osv" > "outputs/findings-${short}.json"
+  mv outputs/hybrid_evaluation_report.json "outputs/hybrid_evaluation_report-${short}.json"
+}
+
+run_one "golang.org/x/net"           "x_net"     "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection"    "GO-2023-1988"
+run_one "golang.org/x/crypto"        "x_crypto"  "CaseFP10_SSHDialGuard,(RealSSHDialer).DialUnreachableHost" "GO-2026-6355"
+run_one "golang.org/x/text"          "x_text"    "CaseFP11_NormGuard,init#2\$1"                               "GO-2026-5970"
+run_one "google.golang.org/protobuf" "protobuf"  "CaseFP12_ProtoJSONGuard,getProtoJSONFactory\$1"            "GO-2024-2611"
+
+python3 scripts/evaluation.py
 ```
 
-That's 8 LLM calls total (2 per package), not the 2,289+ a naive unfiltered run against one module alone would queue.
+That's 8 LLM calls total (2 per package, one per filtered candidate), not the 6,020+ a naive unfiltered run against `golang.org/x/net` alone would queue - I confirmed the unfiltered count directly before adding these flags. `scripts/hybrid.py` is no longer needed for this (or for anything `run_trial.sh` runs) now that filtering and triage both happen inside `cmd/orchestrator`; it's still in the repo, unused, in case you want the old standalone two-step flow back for some reason.
+
+**One gotcha if you run `run_one` more than once in the same shell session:** `outputs/hybrid_evaluation_report.json` is a fixed path written fresh by every invocation, so the `mv` right after each call must happen before the next one starts, or you'll overwrite that intermediate file with the next package's result before it's renamed. The sequential calls above are already ordered correctly for this; just don't background them or run them concurrently.
 
 ## Standalone OSV vulnerability matcher
 
-A from-scratch re-implementation of the signature-matching step Trivy does for stage 1, extended into a full version-plus-reachability pipeline that `scripts/hybrid.py` sits on top of. This is now stage 3 of `scripts/run_trial.sh`; `trivy fs` itself is unaffected and still runs separately as stage 1.
+A from-scratch re-implementation of the signature-matching step Trivy does for stage 1, extended into a full version-plus-reachability-plus-LLM-triage pipeline, all in one binary. This is now stage 3 of `scripts/run_trial.sh`; `trivy fs` itself is unaffected and still runs separately as stage 1.
 
 - [data/vulndb/ID/](data/vulndb/ID/) - a vendored copy of the public [vuln.go.dev](https://vuln.go.dev) OSV database (4,613 JSON records at the time it was pulled).
 - [pkg/osv](pkg/osv) - the OSV JSON schema as Go types (`types.go`), a parser for one file or a whole directory of them (`parser.go`), and `IsVersionAffected()`, which checks an installed version against an advisory's `SEMVER`/`ECOSYSTEM` ranges using `golang.org/x/mod/semver` (`matcher.go`).
 - [pkg/vulndb/ingestor.go](pkg/vulndb/ingestor.go) - `VulnerabilityIndex`, an in-memory index of every parsed record keyed by `ecosystem:package_name`, built once and looked up repeatedly.
 - [pkg/analyzer/orchestrator.go](pkg/analyzer/orchestrator.go) - `ParseGoMod()` (a line-based `go.mod` reader) plus `RunIntegratedOrchestrator()`, which: parses the target's `go.mod`; runs `pkg/static/extract_paths.go` as a subprocess (`go run <extractor> --dir <repo> --module <name>`) to get its reachability candidates; and for every candidate whose `target_symbol` matches an installed dependency **by exact string match against a `go.mod` module root** (see the `null`-output bug in **Current status** - this is why `--module` has to be a module root, not a sub-package path, even though the extractor itself is happy to match either), looks up _every_ OSV record for that dependency and checks `IsVersionAffected()`. It does not check whether the candidate uses the specific symbol any one advisory names, only whether the package as a whole has a matching version range. Each result carries `needs_llm_triage = isVulnerableVersion && candidate.StaticReachable`.
-- [cmd/orchestrator](cmd/orchestrator) - the CLI for the above; [cmd/test_ingestor](cmd/test_ingestor) and [cmd/test_parser](cmd/test_parser) exercise `pkg/vulndb` and `pkg/osv` on their own.
-- [scripts/hybrid.py](scripts/hybrid.py) - the second stage: takes the orchestrator's JSON as a file path argument, keeps only the `needs_llm_triage: true` entries, and asks `gpt-4o` for each one whether it's a true or false positive, writing `hybrid_evaluation_report.json` (in whatever directory you run it from, not a fixed path) when done.
+- [pkg/llm](pkg/llm) - the LLM triage stage, now built directly into `cmd/orchestrator` instead of being a separate script: `provider.go` defines the `Provider` interface and the `Assessment` struct the model's JSON reply is unmarshaled into, and loads the system prompt from [pkg/llm/prompts/system_prompt.txt](pkg/llm/prompts/system_prompt.txt) (falling back to an identical embedded constant, `AmbiguousPathPrompt`, if that file is ever empty); `clients.go` implements that interface for OpenAI, Gemini, and Ollama, and `GetProvider()` picks one by name.
+- [cmd/orchestrator](cmd/orchestrator) - the CLI for all of the above. Its `main()` runs `RunIntegratedOrchestrator()`, optionally narrows the result with `--filter-functions`/`--filter-osv` (see [Known limitations](#known-limitations-of-stage-3)), prints what's left as JSON to stdout, then loops over every remaining finding flagged `needs_llm_triage`, calls the configured provider (hardcoded to `"openai"`, i.e. `gpt-4o`, in `main()`) with the OSV summary and the extractor's source snippet, and writes the augmented results straight to `outputs/hybrid_evaluation_report.json` - a fixed path now, not "whatever directory you run it from." [cmd/test_ingestor](cmd/test_ingestor) and [cmd/test_parser](cmd/test_parser) exercise `pkg/vulndb` and `pkg/osv` on their own.
+- [scripts/hybrid.py](scripts/hybrid.py) - the old, standalone version of the LLM triage step above. It's no longer called from anywhere (the call site in `run_trial.sh` is commented out) now that `cmd/orchestrator` does the same thing itself; kept in the repo for reference only.
 
-`scripts/run_trial.sh` now runs exactly this, against `github.com/gin-gonic/gin`, as its stage 3:
+`scripts/run_trial.sh` now runs exactly this, against `github.com/gin-gonic/gin`, as its stage 3 - one command, no separate Python step:
 
 ```bash
+export OPENAI_API_KEY="your-openai-api-key"
 go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
   --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go > outputs/findings.json
-export OPENAI_API_KEY="your-openai-api-key"
-cd outputs && uv run ../scripts/hybrid.py findings.json
+# outputs/hybrid_evaluation_report.json is written by the same run, as a side effect.
 ```
 
 `--extractor`'s default value is `cmd/extractor/extract_paths.go`, which does not exist anywhere in this repo (the real path is `pkg/static/extract_paths.go`); the command fails without `--extractor` set explicitly as shown above. `--module` is also required and only takes one package at a time - see [Evaluation](#running-it-against-the-other-packages-yourself) for running it against the other four packages, and the module-root-vs-sub-package gotcha in **Current status** before you do.
@@ -216,8 +209,9 @@ cd outputs && uv run ../scripts/hybrid.py findings.json
 - `readSourceLine()` now returns a function's real body (see **Current status**) but is still a plain-text brace counter, not a Go parser: a `{` or `}` inside a string or rune literal would miscount. Capped at 120 lines with a `[truncated: ...]` marker past that, confirmed against real long protobuf-internal functions.
 - The `call_chain` field in the extractor's JSON is not populated at all (it was hardcoded to `["main"]` in an earlier version).
 - Methods are reported by their `RelString` form, including the receiver type, e.g. `(DynamicRouter).Register`, `(*SecurityHandler).ExecuteVulnerablePath`. A function's closures are reported separately, suffixed `$1`, `$1$1`, etc. - which is also where the real vulnerable call sometimes actually lives (see FN7/FN8's `init#2$1`/`getProtoJSONFactory$1` in [Evaluation](#running-it-against-the-other-packages-yourself)), not in the named wrapper function itself.
-- `hybrid.py` sends the model only the OSV summary and the extractor's `source_code` - no reference search or file-level context around the candidate, unlike an earlier version of this script.
-- The model is hardcoded to `gpt-4o` in `evaluate_finding_with_llm()`.
+- The LLM triage step (`pkg/llm`, called from `cmd/orchestrator`'s `main()`) sends the model only the OSV summary and the extractor's `source_code` - no reference search or file-level context around the candidate, same as the standalone script it replaced.
+- The provider is hardcoded to `"openai"` in `cmd/orchestrator`'s `main()`, which defaults to `gpt-4o` in `pkg/llm/clients.go`'s `NewOpenAIProvider()`. `pkg/llm` also implements Gemini and Ollama providers, but nothing currently selects them.
+- `--filter-functions`/`--filter-osv` (comma-separated `candidate_function.function_name`/`vulnerability_id` allowlists, `filterFindings()` in `cmd/orchestrator/main.go`) apply **before** both the JSON print and the LLM triage loop, restoring the ability to run against a broad `--module` without triggering a paid LLM call for every broadly-matched candidate - see [Evaluation](#running-it-against-the-other-packages-yourself). Setting both requires both to match (AND); leaving either empty skips that dimension; leaving both empty (the default, as `run_trial.sh` uses it) triages everything `needs_llm_triage` flags, same as before these flags existed.
 - `scripts/evaluation.py`'s ground truth table is hand-maintained for the FP1-FP12/FN1-FN8 cases specifically; it needs a matching entry (including every closure-name alias the extractor might emit) for any new case added the same way.
 
 ## Layout
@@ -231,7 +225,7 @@ scripts/run_trial.sh           Runs all three trial stages, including the pipeli
 scripts/evaluation.py          Compares govulncheck against the hybrid pipeline, against hand-known ground truth
 pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
 outputs/
-  findings.json, hybrid_evaluation_report.json             Orchestrator/hybrid.py output for github.com/gin-gonic/gin
+  findings.json, hybrid_evaluation_report.json             Orchestrator output (findings + LLM triage) for github.com/gin-gonic/gin
   findings-{x_net,x_crypto,x_text,protobuf}.json            Filtered per-package findings (see Evaluation)
   hybrid_evaluation_report-{x_net,x_crypto,x_text,protobuf}.json   Real LLM verdicts for FP9-FP12/FN5-FN8
 
@@ -239,6 +233,7 @@ data/vulndb/ID/                Vendored vuln.go.dev OSV database, used by the pi
 pkg/osv/                        OSV types, parser, SemVer range matcher
 pkg/vulndb/ingestor.go          In-memory vulnerability index built from pkg/osv
 pkg/analyzer/orchestrator.go    go.mod parser + runs the extractor + cross-references both against the index
-cmd/orchestrator, cmd/test_ingestor, cmd/test_parser   CLI entry points for the above
-scripts/hybrid.py               Takes the orchestrator's JSON, sends needs_llm_triage candidates to gpt-4o
+pkg/llm/                        LLM triage: Provider interface, OpenAI/Gemini/Ollama clients, embedded system prompt
+cmd/orchestrator, cmd/test_ingestor, cmd/test_parser   CLI entry points for the above; cmd/orchestrator now also runs the LLM triage loop and writes hybrid_evaluation_report.json itself
+scripts/hybrid.py               Old standalone LLM triage script; unused now that cmd/orchestrator does triage itself, kept for reference
 ```

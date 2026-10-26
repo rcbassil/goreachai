@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"reachability-test-repo/pkg/analyzer"
 	"reachability-test-repo/pkg/llm"
@@ -17,11 +18,47 @@ type AugmentedFinding struct {
 	LLMAssessment *llm.Assessment `json:"llm_assessment,omitempty"`
 }
 
+// parseCSVSet splits a comma-separated flag value into a lookup set, trimming
+// whitespace and dropping empty entries. An empty input yields an empty set.
+func parseCSVSet(csv string) map[string]bool {
+	if csv == "" {
+		return nil
+	}
+	set := make(map[string]bool)
+	for _, part := range strings.Split(csv, ",") {
+		part = strings.TrimSpace(part)
+		if part != "" {
+			set[part] = true
+		}
+	}
+	return set
+}
+
+// filterFindings keeps only findings matching --filter-functions and/or --filter-osv,
+func filterFindings(findings []analyzer.UnifiedFinding, functionsCSV, osvCSV string) []analyzer.UnifiedFinding {
+	functionSet := parseCSVSet(functionsCSV)
+	osvSet := parseCSVSet(osvCSV)
+
+	var filtered []analyzer.UnifiedFinding
+	for _, f := range findings {
+		if functionSet != nil && !functionSet[f.CandidateFunction.FunctionName] {
+			continue
+		}
+		if osvSet != nil && !osvSet[f.VulnerabilityID] {
+			continue
+		}
+		filtered = append(filtered, f)
+	}
+	return filtered
+}
+
 func main() {
 	repoFlag := flag.String("repo", "", "Path to target repository root")
 	vulnFlag := flag.String("vulns", "", "Path to directory containing OSV JSON records")
 	extractorFlag := flag.String("extractor", "cmd/extractor/extract_paths.go", "Path to extract_paths.go script")
 	moduleFlag := flag.String("module", "", "Target module name to trace (e.g., github.com/gin-gonic/gin)")
+	filterFunctionsFlag := flag.String("filter-functions", "", "Comma-separated candidate_function.function_name values to keep before LLM triage; empty means no filtering by name")
+	filterOSVFlag := flag.String("filter-osv", "", "Comma-separated vulnerability_id (OSV) values to keep before LLM triage; empty means no filtering by advisory")
 	flag.Parse()
 
 	if *repoFlag == "" || *vulnFlag == "" || *moduleFlag == "" {
@@ -45,6 +82,14 @@ func main() {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Integrated orchestration failed: %v\n", err)
 		os.Exit(1)
+	}
+
+	// Filter down to specific candidates/advisories before any LLM call is made, so a
+	// broad --module (which can match thousands of unrelated library-internal candidates)
+	if *filterFunctionsFlag != "" || *filterOSVFlag != "" {
+		before := len(findings)
+		findings = filterFindings(findings, *filterFunctionsFlag, *filterOSVFlag)
+		fmt.Fprintf(os.Stderr, "Filtered findings from %d to %d using --filter-functions/--filter-osv.\n", before, len(findings))
 	}
 
 	// 3. Serialize and print the final unified findings payload
