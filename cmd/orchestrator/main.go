@@ -72,7 +72,7 @@ func main() {
 		augmented := AugmentedFinding{UnifiedFinding: finding}
 
 		if !finding.NeedsLLMTriage {
-			fmt.Fprintf(os.Stderr, "Skipping LLM triage for %s (Safe or Unreachable)\n", finding.VulnerabilityID)
+			fmt.Fprintf(os.Stderr, "Skipping LLM triage for %s \n", finding.VulnerabilityID)
 			augmentedReports = append(augmentedReports, augmented)
 			continue
 		}
