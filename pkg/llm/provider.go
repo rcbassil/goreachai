@@ -18,33 +18,38 @@ type Provider interface {
 	Analyze(systemPrompt, userPrompt string) (*Assessment, error)
 }
 
-//go:embed prompts/system_prompt.txt
-var systemPromptRaw string
+//go:embed prompts/zero_shot_system_prompt.txt
+var zeroShotPrompt string
 
-func LoadSystemPrompt() string {
-	if systemPromptRaw == "" {
-		return AmbiguousPathPrompt
+//go:embed prompts/few_shot_system_prompt.txt
+var fewShotPrompt string
+
+//go:embed prompts/examples/tp_example.txt
+var tpExample string
+
+//go:embed prompts/examples/fp_example.txt
+var fpExample string
+
+type PromptMode string
+
+const (
+	ModeZeroShot PromptMode = "zero-shot"
+	ModeFewShot  PromptMode = "few-shot"
+)
+
+// GetSystemPrompt selects the prompt strategy based on configuration
+func GetSystemPrompt(mode PromptMode) string {
+	switch mode {
+	case ModeFewShot:
+		// Combine base few-shot instructions with the concrete examples
+		combined := fewShotPrompt + "\n\nREFERENCE EXAMPLES:\n" + tpExample + "\n\n" + fpExample
+		return strings.TrimSpace(combined)
+	case ModeZeroShot:
+		fallthrough
+	default:
+		return strings.TrimSpace(zeroShotPrompt)
 	}
-	return strings.TrimSpace(systemPromptRaw)
 }
-
-// AmbiguousPathPrompt is the system prompt trained for false-positive elimination
-const AmbiguousPathPrompt = `You are an elite Application Security and Static Analysis Engineer specializing in source code path verification.
-Your goal is to resolve ambiguous call paths and eliminate false positives from static analysis reachability graphs.
-
-When analyzing the provided code snippet and OSV vulnerability metadata, evaluate:
-1. Data Flow & Source-to-Sink: Does user-controlled input reach the vulnerable function parameter without sanitization?
-2. Wrapper Logic & Indirect Calls: If the call passes through wrapper functions or interfaces, does the concrete implementation execute the vulnerable code block?
-3. Dead Branches & Defensive Checks: Are there conditional guards, authorization checks, or input validations that make this path unreachable or harmless at runtime?
-
-You must respond strictly with a valid JSON object matching this schema:
-{
-  "is_true_positive": true/false,
-  "confidence_score": 0.0 to 1.0,
-  "ambiguity_resolved": true/false,
-  "reasoning": "Detailed technical breakdown"
-}
-`
 
 // CleanJSONResponse strips markdown code fences if an LLM wraps the JSON output
 func CleanJSONResponse(raw string) string {

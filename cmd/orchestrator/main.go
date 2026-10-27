@@ -59,6 +59,7 @@ func main() {
 	moduleFlag := flag.String("module", "", "Target module name to trace (e.g., github.com/gin-gonic/gin)")
 	filterFunctionsFlag := flag.String("filter-functions", "", "Comma-separated candidate_function.function_name values to keep before LLM triage; empty means no filtering by name")
 	filterOSVFlag := flag.String("filter-osv", "", "Comma-separated vulnerability_id (OSV) values to keep before LLM triage; empty means no filtering by advisory")
+	promptModeFlag := flag.String("prompt-mode", "few-shot", "Prompt strategy to use: zero-shot or few-shot")
 	flag.Parse()
 
 	if *repoFlag == "" || *vulnFlag == "" || *moduleFlag == "" {
@@ -137,7 +138,15 @@ Source Code Snippet:
 			finding.CandidateFunction.FunctionName, finding.CandidateFunction.FilePath,
 			finding.CandidateFunction.LineNumber, finding.CandidateFunction.SourceCode)
 
-		systemPrompt := llm.LoadSystemPrompt()
+		// Map flag to type
+		mode := llm.ModeFewShot
+		if *promptModeFlag == "zero-shot" {
+			mode = llm.ModeZeroShot
+		}
+
+		// Fetch the appropriate system prompt
+		systemPrompt := llm.GetSystemPrompt(mode)
+		// Pass systemPrompt to the LLM client inside the triage loop...
 		assessment, err := llmClient.Analyze(systemPrompt, userPrompt)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "LLM Triage failed for %s: %v\n", finding.VulnerabilityID, err)

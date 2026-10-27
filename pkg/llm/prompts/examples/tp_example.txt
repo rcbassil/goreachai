@@ -1,0 +1,19 @@
+=== REFERENCE EXAMPLE 1: TRUE POSITIVE ===
+Vulnerability Metadata:
+- ID: GO-2023-1737
+- Package: github.com/gin-gonic/gin
+- Summary: Gin Web Framework file handling vulnerability lacking filename validation
+
+Code Snippet:
+   40: func uploadHandler(c *gin.Context) {
+ > 41:     file, _ := c.FormFile("upload")
+   42:     c.SaveUploadedFile(file, "./uploads/" + file.Filename)
+   43: }
+
+Expected Assessment JSON:
+{
+  "is_true_positive": true,
+  "confidence_score": 0.98,
+  "ambiguity_resolved": true,
+  "reasoning": "The user-supplied file.Filename is directly concatenated into the target destination path inside SaveUploadedFile without path traversal validation, allowing arbitrary file write."
+}
