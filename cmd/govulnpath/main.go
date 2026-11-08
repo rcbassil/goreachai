@@ -21,6 +21,8 @@ func main() {
 	var model string
 	var promptMode string
 	var output string
+	var filterFunctions string
+	var filterOSV string
 
 	var rootCmd = &cobra.Command{
 		Use:   "govulnpath",
@@ -45,6 +47,12 @@ func main() {
 			if err != nil {
 				fmt.Printf("Integrated orchestration failed: %v\n", err)
 				os.Exit(1)
+			}
+
+			if filterFunctions != "" || filterOSV != "" {
+				before := len(findings)
+				findings = analyzer.FilterFindings(findings, filterFunctions, filterOSV)
+				fmt.Printf("Filtered findings from %d to %d using --filter-functions/--filter-osv.\n\n", before, len(findings))
 			}
 
 			fmt.Printf("Step 3: Initializing LLM Provider (%s / Mode: %s)...\n", provider, promptMode)
@@ -119,6 +127,8 @@ Source Code Snippet:
 	rootCmd.Flags().StringVar(&provider, "provider", "openai", "LLM provider: openai, gemini, ollama")
 	rootCmd.Flags().StringVar(&model, "model", "", "Specific model name override")
 	rootCmd.Flags().StringVar(&promptMode, "prompt-mode", "few-shot", "Prompt strategy: zero-shot or few-shot")
+	rootCmd.Flags().StringVar(&filterFunctions, "filter-functions", "", "Comma-separated candidate function names to keep before LLM triage (empty = no filtering)")
+	rootCmd.Flags().StringVar(&filterOSV, "filter-osv", "", "Comma-separated OSV IDs to keep before LLM triage (empty = no filtering)")
 	rootCmd.Flags().StringVar(&output, "output", "results.sarif", "Output path for SARIF v2.1.0 report")
 
 	if err := rootCmd.Execute(); err != nil {

@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"strings"
 
 	"reachability-test-repo/pkg/analyzer"
 	"reachability-test-repo/pkg/llm"
@@ -16,40 +15,6 @@ import (
 type AugmentedFinding struct {
 	analyzer.UnifiedFinding
 	LLMAssessment *llm.Assessment `json:"llm_assessment,omitempty"`
-}
-
-// parseCSVSet splits a comma-separated flag value into a lookup set, trimming
-// whitespace and dropping empty entries. An empty input yields an empty set.
-func parseCSVSet(csv string) map[string]bool {
-	if csv == "" {
-		return nil
-	}
-	set := make(map[string]bool)
-	for _, part := range strings.Split(csv, ",") {
-		part = strings.TrimSpace(part)
-		if part != "" {
-			set[part] = true
-		}
-	}
-	return set
-}
-
-// filterFindings keeps only findings matching --filter-functions and/or --filter-osv,
-func filterFindings(findings []analyzer.UnifiedFinding, functionsCSV, osvCSV string) []analyzer.UnifiedFinding {
-	functionSet := parseCSVSet(functionsCSV)
-	osvSet := parseCSVSet(osvCSV)
-
-	var filtered []analyzer.UnifiedFinding
-	for _, f := range findings {
-		if functionSet != nil && !functionSet[f.CandidateFunction.FunctionName] {
-			continue
-		}
-		if osvSet != nil && !osvSet[f.VulnerabilityID] {
-			continue
-		}
-		filtered = append(filtered, f)
-	}
-	return filtered
 }
 
 func main() {
@@ -89,7 +54,7 @@ func main() {
 	// broad --module (which can match thousands of unrelated library-internal candidates)
 	if *filterFunctionsFlag != "" || *filterOSVFlag != "" {
 		before := len(findings)
-		findings = filterFindings(findings, *filterFunctionsFlag, *filterOSVFlag)
+		findings = analyzer.FilterFindings(findings, *filterFunctionsFlag, *filterOSVFlag)
 		fmt.Fprintf(os.Stderr, "Filtered findings from %d to %d using --filter-functions/--filter-osv.\n", before, len(findings))
 	}
 

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Govulnpath AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/govulnpath"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The vulnerable code path within norm.NFC.String is protected by a feature toggle, EnableExperimentalNormalization, which is set to false. This makes the vulnerable code branch unreachable, thereby preventing the infinite loop condition from being triggered in all realistic scenarios."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 220
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFP11_NormGuard",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseFP11_NormGuard",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The vulnerable code path within norm.NFC.String is protected by a feature toggle, EnableExperimentalNormalization, which is set to false. This makes the vulnerable code branch unreachable, thereby preventing the infinite loop condition from being triggered in all realistic scenarios."
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The code registers a string normalization function using NFC (Normalization Form C) to the globalNormalizers map. Given the idempotency and stability properties of NFC normalization, this snippet alone is insufficient to trigger or demonstrate an infinite loop. The sink `norm.NFC.String(s)` is a typical operation designed for sanitization rather than allowing recursive calls that may cause infinite loops. Without additional context showing unbounded or cyclic evolution of `s`, this observation of a static method invocation is a false positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "init#2$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "init#2$1",
+            "is_true_positive": false,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The code registers a string normalization function using NFC (Normalization Form C) to the globalNormalizers map. Given the idempotency and stability properties of NFC normalization, this snippet alone is insufficient to trigger or demonstrate an infinite loop. The sink `norm.NFC.String(s)` is a typical operation designed for sanitization rather than allowing recursive calls that may cause infinite loops. Without additional context showing unbounded or cyclic evolution of `s`, this observation of a static method invocation is a false positive."
+          }
+        }
+      ]
+    }
+  ]
+}

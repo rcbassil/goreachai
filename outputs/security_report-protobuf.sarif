@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Govulnpath AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/govulnpath"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The potential vulnerability occurs when protojson.Unmarshal is used, which is known to cause an infinite loop under certain conditions. However, in this case, the execution of protojson.Unmarshal is guarded by a conditional check on the boolean constant EnableExperimentalProtoJSON, which is explicitly set to false. As the condition is never satisfied, the Unmarshal method is never called, rendering the vulnerability unreachable in the current code path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 229
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFP12_ProtoJSONGuard",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseFP12_ProtoJSONGuard",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The potential vulnerability occurs when protojson.Unmarshal is used, which is known to cause an infinite loop under certain conditions. However, in this case, the execution of protojson.Unmarshal is guarded by a conditional check on the boolean constant EnableExperimentalProtoJSON, which is explicitly set to false. As the condition is never satisfied, the Unmarshal method is never called, rendering the vulnerability unreachable in the current code path."
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function getProtoJSONFactory$1 directly calls protojson.Unmarshal with an empty JSON object, which is known to trigger an infinite loop condition in affected versions of the package. No guards, wrapper logic, or checks are present to mitigate this behavior, confirming it as a true positive vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 384
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "getProtoJSONFactory$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "getProtoJSONFactory$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The function getProtoJSONFactory$1 directly calls protojson.Unmarshal with an empty JSON object, which is known to trigger an infinite loop condition in affected versions of the package. No guards, wrapper logic, or checks are present to mitigate this behavior, confirming it as a true positive vulnerability."
+          }
+        }
+      ]
+    }
+  ]
+}
