@@ -99,6 +99,21 @@ func RunSSATool(extractorScriptPath, repoPath, moduleName string) ([]SSACandidat
 	return res.Candidates, nil
 }
 
+// deduplicateFindings removes duplicate findings based on VulnID, FilePath, and LineNumber
+func deduplicateFindings(findings []UnifiedFinding) []UnifiedFinding {
+	seen := make(map[string]bool)
+	var unique []UnifiedFinding
+
+	for _, f := range findings {
+		key := fmt.Sprintf("%s:%s:%d", f.VulnerabilityID, f.CandidateFunction.FilePath, f.CandidateFunction.LineNumber)
+		if !seen[key] {
+			seen[key] = true
+			unique = append(unique, f)
+		}
+	}
+	return unique
+}
+
 // RunIntegratedOrchestrator performs the full hybrid triage pipeline
 func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string, vulnIndex *vulndb.VulnerabilityIndex) ([]UnifiedFinding, error) {
 	goModPath := filepath.Join(repoPath, "go.mod")
@@ -155,5 +170,6 @@ func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string,
 		}
 	}
 
-	return findings, nil
+	// 4. Deduplicate findings by unique code location and vulnerability ID before returning
+	return deduplicateFindings(findings), nil
 }
