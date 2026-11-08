@@ -94,7 +94,7 @@ func NewGeminiProvider(model string) *GeminiProvider {
 
 func (p *GeminiProvider) Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error) {
 	systemPrompt := GetSystemPrompt(promptMode)
-	url := fmt.Sprintf("[https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s](https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s)", p.Model, p.APIKey)
+	url := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s", p.Model, p.APIKey)
 	combinedPrompt := fmt.Sprintf("%s\n\nUSER REQUEST:\n%s", systemPrompt, userPrompt)
 
 	payload := map[string]interface{}{

@@ -1,20 +1,22 @@
-=== REFERENCE EXAMPLE 2: FALSE POSITIVE (MITIGATED) ===
+=== REFERENCE EXAMPLE 3: FALSE POSITIVE (PROVABLY NEVER EXECUTES) ===
 Vulnerability Metadata:
-- ID: GO-2023-1737
-- Package: github.com/gin-gonic/gin
-- Summary: Gin Web Framework file handling vulnerability lacking filename validation
+- ID: GO-0000-0002
+- Package: example.com/lib/render
+- Summary: render.Draw can panic on oversized input
 
 Code Snippet:
-   12: func secureUpload(c *gin.Context) {
-   13:     file, _ := c.FormFile("upload")
- > 14:     cleanName := filepath.Base(file.Filename)
-   15:     c.SaveUploadedFile(file, filepath.Join("./uploads", cleanName))
-   16: }
+   20: const enableDraw = false
+   21:
+   22: func Show(in []byte) {
+ > 23:     if enableDraw {
+   24:         render.Draw(in)
+   25:     }
+   26: }
 
 Expected Assessment JSON:
 {
   "is_true_positive": false,
-  "confidence_score": 0.95,
+  "confidence_score": 0.97,
   "ambiguity_resolved": true,
-  "reasoning": "Although SaveUploadedFile is invoked, filepath.Base strips directory traversal sequences (e.g., '../') from the filename beforehand, successfully neutralizing path traversal vectors."
+  "reasoning": "render.Draw sits inside an if on the constant enableDraw, which is false. The condition can never be true, so render.Draw is never executed in any run. The reason for clearing it is the dead branch, not anything about the input."
 }

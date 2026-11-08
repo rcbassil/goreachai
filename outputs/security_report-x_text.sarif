@@ -15,7 +15,7 @@
           "ruleId": "GO-2026-5970",
           "level": "note",
           "message": {
-            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The vulnerable code path within norm.NFC.String is protected by a feature toggle, EnableExperimentalNormalization, which is set to false. This makes the vulnerable code branch unreachable, thereby preventing the infinite loop condition from being triggered in all realistic scenarios."
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The call to norm.NFC.String resides inside an if condition that checks the value of the constant EnableExperimentalNormalization, which is false. This condition will never be true, so the call to norm.NFC.String is never executed in any run of the program. The branch is dead due to the constant false guard."
           },
           "locations": [
             {
@@ -41,14 +41,14 @@
             "function_name": "CaseFP11_NormGuard",
             "is_true_positive": false,
             "confidence_score": 0.99,
-            "llm_reasoning": "The vulnerable code path within norm.NFC.String is protected by a feature toggle, EnableExperimentalNormalization, which is set to false. This makes the vulnerable code branch unreachable, thereby preventing the infinite loop condition from being triggered in all realistic scenarios."
+            "llm_reasoning": "The call to norm.NFC.String resides inside an if condition that checks the value of the constant EnableExperimentalNormalization, which is false. This condition will never be true, so the call to norm.NFC.String is never executed in any run of the program. The branch is dead due to the constant false guard."
           }
         },
         {
           "ruleId": "GO-2026-5970",
-          "level": "note",
+          "level": "error",
           "message": {
-            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The code registers a string normalization function using NFC (Normalization Form C) to the globalNormalizers map. Given the idempotency and stability properties of NFC normalization, this snippet alone is insufficient to trigger or demonstrate an infinite loop. The sink `norm.NFC.String(s)` is a typical operation designed for sanitization rather than allowing recursive calls that may cause infinite loops. Without additional context showing unbounded or cyclic evolution of `s`, this observation of a static method invocation is a false positive."
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The 'init' function initializes a map with a key 'nfc' that maps to a function calling norm.NFC.String. The 'init' function is automatically executed in Go programs, and the initialized map could be accessed in other parts of the program, potentially leading to the vulnerable norm.NFC.String call if the 'nfc' key is used. Without clear evidence that this key is never used, the call is treated as reachable."
           },
           "locations": [
             {
@@ -72,9 +72,9 @@
             "package_name": "golang.org/x/text",
             "installed_version": "v0.7.0",
             "function_name": "init#2$1",
-            "is_true_positive": false,
-            "confidence_score": 0.9,
-            "llm_reasoning": "The code registers a string normalization function using NFC (Normalization Form C) to the globalNormalizers map. Given the idempotency and stability properties of NFC normalization, this snippet alone is insufficient to trigger or demonstrate an infinite loop. The sink `norm.NFC.String(s)` is a typical operation designed for sanitization rather than allowing recursive calls that may cause infinite loops. Without additional context showing unbounded or cyclic evolution of `s`, this observation of a static method invocation is a false positive."
+            "is_true_positive": true,
+            "confidence_score": 0.88,
+            "llm_reasoning": "The 'init' function initializes a map with a key 'nfc' that maps to a function calling norm.NFC.String. The 'init' function is automatically executed in Go programs, and the initialized map could be accessed in other parts of the program, potentially leading to the vulnerable norm.NFC.String call if the 'nfc' key is used. Without clear evidence that this key is never used, the call is treated as reachable."
           }
         }
       ]

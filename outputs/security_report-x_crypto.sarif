@@ -13,9 +13,42 @@
       "results": [
         {
           "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function DialUnreachableHost calls ssh.Dial with a configuration that causes an immediate refusal on port 1 of localhost. Although the connection attempt is destined to fail, the ssh.Dial function within the vulnerability advisory is called every time DialUnreachableHost runs. Reachability questions focus solely on whether the vulnerable call executes, which it does, regardless of the outcome of the connection attempt."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 347
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(RealSSHDialer).DialUnreachableHost",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "(RealSSHDialer).DialUnreachableHost",
+            "is_true_positive": true,
+            "confidence_score": 0.92,
+            "llm_reasoning": "The function DialUnreachableHost calls ssh.Dial with a configuration that causes an immediate refusal on port 1 of localhost. Although the connection attempt is destined to fail, the ssh.Dial function within the vulnerability advisory is called every time DialUnreachableHost runs. Reachability questions focus solely on whether the vulnerable call executes, which it does, regardless of the outcome of the connection attempt."
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
           "level": "note",
           "message": {
-            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function CaseFP10_SSHDialGuard is effectively guarded by a conditional statement that checks the value of EnableExperimentalSSHDial. Since this constant is set to false, the potentially vulnerable code within the if block is never executed, thus mitigating the possibility of a denial-of-service condition through a deadlocked established channel."
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The call to ssh.Dial is inside an if statement that checks the constant EnableExperimentalSSHDial, which is set to false. The condition can never be true, so the ssh.Dial function is never executed in any run. The reason for clearing it is the dead branch due to the false constant."
           },
           "locations": [
             {
@@ -40,41 +73,8 @@
             "installed_version": "v0.5.0",
             "function_name": "CaseFP10_SSHDialGuard",
             "is_true_positive": false,
-            "confidence_score": 0.97,
-            "llm_reasoning": "The function CaseFP10_SSHDialGuard is effectively guarded by a conditional statement that checks the value of EnableExperimentalSSHDial. Since this constant is set to false, the potentially vulnerable code within the if block is never executed, thus mitigating the possibility of a denial-of-service condition through a deadlocked established channel."
-          }
-        },
-        {
-          "ruleId": "GO-2026-6355",
-          "level": "note",
-          "message": {
-            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function DialUnreachableHost is designed to dial to a specific host and port (127.0.0.1:1). Port 1 is generally not in use for typical application traffic and is typically refused instantly, leading to no actual risk of establishing a deadlocked channel. Furthermore, since this port is unreachable, the potential for a denial-of-service through a deadlocked state does not materialize. Thus, this scenario cannot exploit the underlying vulnerability."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "main.go"
-                },
-                "region": {
-                  "startLine": 347
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "(RealSSHDialer).DialUnreachableHost",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "golang.org/x/crypto",
-            "installed_version": "v0.5.0",
-            "function_name": "(RealSSHDialer).DialUnreachableHost",
-            "is_true_positive": false,
-            "confidence_score": 0.99,
-            "llm_reasoning": "The function DialUnreachableHost is designed to dial to a specific host and port (127.0.0.1:1). Port 1 is generally not in use for typical application traffic and is typically refused instantly, leading to no actual risk of establishing a deadlocked channel. Furthermore, since this port is unreachable, the potential for a denial-of-service through a deadlocked state does not materialize. Thus, this scenario cannot exploit the underlying vulnerability."
+            "confidence_score": 0.98,
+            "llm_reasoning": "The call to ssh.Dial is inside an if statement that checks the constant EnableExperimentalSSHDial, which is set to false. The condition can never be true, so the ssh.Dial function is never executed in any run. The reason for clearing it is the dead branch due to the false constant."
           }
         }
       ]

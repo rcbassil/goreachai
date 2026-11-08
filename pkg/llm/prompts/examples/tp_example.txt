@@ -1,4 +1,4 @@
-=== REFERENCE EXAMPLE 1: TRUE POSITIVE ===
+=== REFERENCE EXAMPLE 1: TRUE POSITIVE (DIRECT, UNGUARDED CALL) ===
 Vulnerability Metadata:
 - ID: GO-2023-1737
 - Package: github.com/gin-gonic/gin
@@ -15,5 +15,51 @@ Expected Assessment JSON:
   "is_true_positive": true,
   "confidence_score": 0.98,
   "ambiguity_resolved": true,
-  "reasoning": "The user-supplied file.Filename is directly concatenated into the target destination path inside SaveUploadedFile without path traversal validation, allowing arbitrary file write."
+  "reasoning": "SaveUploadedFile is called unconditionally on every request to this handler, with no guard or early return before it. The vulnerable symbol is executed."
+}
+
+=== REFERENCE EXAMPLE 2: TRUE POSITIVE (INDIRECT CALL, BENIGN-LOOKING INPUT) ===
+Vulnerability Metadata:
+- ID: GO-0000-0001
+- Package: example.com/lib/parser
+- Summary: parser.Parse can loop forever on malformed nested input
+
+Code Snippet:
+   10: func runViaReflection() {
+   11:     fn := reflect.ValueOf(parser.Parse)
+ > 12:     fn.Call([]reflect.Value{reflect.ValueOf("ok")})
+   13: }
+
+Expected Assessment JSON:
+{
+  "is_true_positive": true,
+  "confidence_score": 0.9,
+  "ambiguity_resolved": true,
+  "reasoning": "parser.Parse is invoked through reflection, so no static call instruction names it, but fn.Call executes it whenever runViaReflection runs. The argument here is a harmless string, but that does not matter: this is a reachability question, the vulnerable function is executed, and a different argument would trigger the bug. Reachable."
+}
+
+
+=== REFERENCE EXAMPLE 2b: TRUE POSITIVE (CALL SITE NOT SHOWN) ===
+Vulnerability Metadata:
+- ID: GO-0000-0003
+- Package: example.com/lib/codec
+- Summary: codec.Decode can consume unbounded memory
+
+Code Snippet:
+   30: func makeDecoder(kind string) func([]byte) {
+   31:     switch kind {
+   32:     case "fast":
+   33:         return func(b []byte) {
+ > 34:             codec.Decode(b)
+   35:         }
+   36:     }
+   37:     return func([]byte) {}
+   38: }
+
+Expected Assessment JSON:
+{
+  "is_true_positive": true,
+  "confidence_score": 0.85,
+  "ambiguity_resolved": true,
+  "reasoning": "The closure returned for kind == \"fast\" calls codec.Decode with no guard. The snippet does not show who calls makeDecoder or the returned function, but factories and returned closures are invoked from elsewhere by design; the absence of a visible caller is not evidence the code is dead. Nothing shows the function is unused, so the vulnerable call is treated as reachable."
 }

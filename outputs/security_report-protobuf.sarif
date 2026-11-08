@@ -15,7 +15,7 @@
           "ruleId": "GO-2024-2611",
           "level": "note",
           "message": {
-            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The potential vulnerability occurs when protojson.Unmarshal is used, which is known to cause an infinite loop under certain conditions. However, in this case, the execution of protojson.Unmarshal is guarded by a conditional check on the boolean constant EnableExperimentalProtoJSON, which is explicitly set to false. As the condition is never satisfied, the Unmarshal method is never called, rendering the vulnerability unreachable in the current code path."
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The protojson.Unmarshal call is only executed if the condition EnableExperimentalProtoJSON evaluates to true. However, EnableExperimentalProtoJSON is a constant set to false, so the guard condition is always false. Therefore, the vulnerable Unmarshal call will never be executed in any run. The call's reachability is prevented by the always-false guard."
           },
           "locations": [
             {
@@ -40,15 +40,15 @@
             "installed_version": "v1.28.1",
             "function_name": "CaseFP12_ProtoJSONGuard",
             "is_true_positive": false,
-            "confidence_score": 0.99,
-            "llm_reasoning": "The potential vulnerability occurs when protojson.Unmarshal is used, which is known to cause an infinite loop under certain conditions. However, in this case, the execution of protojson.Unmarshal is guarded by a conditional check on the boolean constant EnableExperimentalProtoJSON, which is explicitly set to false. As the condition is never satisfied, the Unmarshal method is never called, rendering the vulnerability unreachable in the current code path."
+            "confidence_score": 0.98,
+            "llm_reasoning": "The protojson.Unmarshal call is only executed if the condition EnableExperimentalProtoJSON evaluates to true. However, EnableExperimentalProtoJSON is a constant set to false, so the guard condition is always false. Therefore, the vulnerable Unmarshal call will never be executed in any run. The call's reachability is prevented by the always-false guard."
           }
         },
         {
           "ruleId": "GO-2024-2611",
           "level": "error",
           "message": {
-            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function getProtoJSONFactory$1 directly calls protojson.Unmarshal with an empty JSON object, which is known to trigger an infinite loop condition in affected versions of the package. No guards, wrapper logic, or checks are present to mitigate this behavior, confirming it as a true positive vulnerability."
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The closure returned when mode == \"json\" calls protojson.Unmarshal with a JSON input. Although the snippet does not show who may call getProtoJSONFactory or the returned closure, such factory functions are designed to be invoked from elsewhere. As there is no evidence this function is unused, the vulnerable call to protojson.Unmarshal is treated as reachable."
           },
           "locations": [
             {
@@ -73,8 +73,8 @@
             "installed_version": "v1.28.1",
             "function_name": "getProtoJSONFactory$1",
             "is_true_positive": true,
-            "confidence_score": 0.99,
-            "llm_reasoning": "The function getProtoJSONFactory$1 directly calls protojson.Unmarshal with an empty JSON object, which is known to trigger an infinite loop condition in affected versions of the package. No guards, wrapper logic, or checks are present to mitigate this behavior, confirming it as a true positive vulnerability."
+            "confidence_score": 0.9,
+            "llm_reasoning": "The closure returned when mode == \"json\" calls protojson.Unmarshal with a JSON input. Although the snippet does not show who may call getProtoJSONFactory or the returned closure, such factory functions are designed to be invoked from elsewhere. As there is no evidence this function is unused, the vulnerable call to protojson.Unmarshal is treated as reachable."
           }
         }
       ]

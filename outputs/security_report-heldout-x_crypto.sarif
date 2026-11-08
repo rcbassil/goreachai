@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Govulnpath AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/govulnpath"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The call to ssh.Dial is guarded by an environment variable check: os.Getenv(\"HELDOUT_SSH_DIAL_ENABLED_FOR_TESTS_ONLY\") == \"1\". According to the comments, this environment variable is not set in a normal run. Since the condition can never be true in normal operation, ssh.Dial is never executed, indicating it is a false positive due to an unreachably conditioned path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fp/main.go"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFP14_SSHDialEnvGuard",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseFP14_SSHDialEnvGuard",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The call to ssh.Dial is guarded by an environment variable check: os.Getenv(\"HELDOUT_SSH_DIAL_ENABLED_FOR_TESTS_ONLY\") == \"1\". According to the comments, this environment variable is not set in a normal run. Since the condition can never be true in normal operation, ssh.Dial is never executed, indicating it is a false positive due to an unreachably conditioned path."
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable call to ssh.Dial is executed within a goroutine launched unconditionally inside CaseFN10_SSHDialInGoroutine. There are no guards or early returns preventing the goroutine from running, which means that whenever CaseFN10_SSHDialInGoroutine is called, the ssh.Dial invocation will occur. The vulnerability around potential deadlocks in ssh.Dial is therefore reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fn/main.go"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFN10_SSHDialInGoroutine$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseFN10_SSHDialInGoroutine$1",
+            "is_true_positive": true,
+            "confidence_score": 0.92,
+            "llm_reasoning": "The vulnerable call to ssh.Dial is executed within a goroutine launched unconditionally inside CaseFN10_SSHDialInGoroutine. There are no guards or early returns preventing the goroutine from running, which means that whenever CaseFN10_SSHDialInGoroutine is called, the ssh.Dial invocation will occur. The vulnerability around potential deadlocks in ssh.Dial is therefore reachable."
+          }
+        }
+      ]
+    }
+  ]
+}

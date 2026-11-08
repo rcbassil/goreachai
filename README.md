@@ -1,223 +1,208 @@
-# Reachability Test Repo
+# govulnpath
 
-A benchmark for comparing vulnerability scanners on a Go project whose vulnerable code paths are reached in ways static call-graph tools don't follow - reflection, interface dispatch, `init()`-populated maps, string-dispatched factories - alongside the opposite case: code a naive scanner calls reachable that control flow never actually runs.
+A hybrid vulnerability-reachability engine for Go. It answers a question most scanners leave open: **a dependency has a known CVE, but does the program actually execute the vulnerable code?**
 
-The target, [benchmarks/trial_run_repo](benchmarks/trial_run_repo), directly imports five packages with known CVEs: `github.com/gin-gonic/gin`, `golang.org/x/net/html`, `golang.org/x/crypto/ssh`, `golang.org/x/text/unicode/norm`, and `google.golang.org/protobuf/encoding/protojson`. Its [main.go](benchmarks/trial_run_repo/main.go) has 28 labeled test cases, in the three groups below.
+`govulnpath` combines three things:
 
-Three approaches are compared against hand-known ground truth: `trivy` (signature/version scan), `govulncheck` (symbol-level call-graph reachability), and this repo's own hybrid pipeline (SSA reachability + version matching + LLM triage). See [Evaluation](#evaluation) for the measured result.
+1. **Version matching** against the Go vulnerability database (OSV), to find advisories that affect the module versions in `go.mod`.
+2. **Static reachability** from an SSA call graph, to find functions that mention the vulnerable package and are reachable from `main`.
+3. **LLM triage** of each remaining candidate, to decide whether the vulnerable call can really execute, and to clear false positives such as calls behind a guard that never opens.
 
-## Test cases
+The result is a SARIF 2.1.0 report. This repository also contains a benchmark that measures the engine against [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) on cases whose answer is known.
 
-### Cases 1-9: how the call reaches the function
+## Contents
 
-(Case 7 was removed - it used the same env-var-guard mechanism as `FP5` under a different label, so it was a near-duplicate rather than a distinct case. The numbering keeps the gap rather than renumbering the rest.)
+- [How it works](#how-it-works)
+- [Quick start](#quick-start)
+- [CLI reference](#cli-reference)
+- [Benchmark](#benchmark)
+- [Results](#results)
+- [Repository layout](#repository-layout)
+- [Known limitations](#known-limitations)
 
-Each case is a function that calls `gin.Default()`; candidate names below match the orchestrator's output, not always the `CaseN_...` source name. `static_reachable` is from running the extractor against the current target.
+## How it works
 
-| Case | How it is reached from `main()`                                                                      | Extractor `static_reachable` |
-| ---- | ---------------------------------------------------------------------------------------------------- | ---------------------------- |
-| 1    | Direct call                                                                                          | true                         |
-| 2    | Never referenced (dead code)                                                                         | false                        |
-| 3    | `reflect.ValueOf(Case3_ReflectionCall).Call(nil)`                                                    | false                        |
-| 4    | Map of funcs, `routes["case4"]()` is called                                                          | false                        |
-| 5    | Same map, but the `case5` key is never called                                                        | false                        |
-| 6    | `DynamicRouter.Register()` called through the `RouteRegistrar` interface (candidate name `Register`) | false                        |
-| 8    | Passed to `http.HandleFunc("/api", ...)`, but `main()` never starts a server                         | false                        |
-| 9    | Called inside `if cfg.ActiveModule == "case9"` after a JSON unmarshal (the value is hardcoded)       | true                         |
-
-- **Case 5** is a trap for naive reference search: `Case5_UnusedMapKey` appears as a map value in `main()`, so anything that treats "is mentioned" as "is reachable" would get this wrong. The SSA extractor correctly doesn't (`static_reachable: false`).
-- **Case 8** registers an HTTP handler, but `main()` never starts a server, so nothing actually invokes it - whether that counts as "reachable" (the handler *would* fire on a request) is a genuinely ambiguous judgment call, not just a tool limitation.
-- **Case 9**'s hardcoded config value makes the switch unconditional in practice, but the extractor marks it reachable only because `main()` calls it directly, not because it understands the value is fixed.
-
-### Cases FP1-FP12: the vulnerable call can't actually run
-
-All except FP3 are called unconditionally from `main()`, so a tool that only checks "is this function called" marks every one of them reachable. Inside each, the vulnerable call is blocked a different way.
-
-| Case | Package                                                        | Vulnerable call       | Why it can't run                                                                                               | Extractor `static_reachable` |
-| ---- | -------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| FP1  | gin                                                             | `gin.Default()`        | `if EnableExperimentalGin` where the constant is `false`                                                        | true                          |
-| FP2  | gin                                                             | `gin.Default()`        | `if err != nil` after a `bytes.Buffer.WriteString`, whose error is always nil                                   | true                          |
-| FP3  | gin                                                             | `gin.Default()`        | `UnusedMethod()` on `Service`, an interface method never called (`main()` only calls `ActiveMethod()`)          | false                         |
-| FP4  | gin                                                             | `gin.Default()`        | `default` branch of a switch on `Environment`, but `main()` always passes `EnvProd`                             | true                          |
-| FP5  | gin                                                             | `gin.Default()`        | `if os.Getenv("APP_ENV") == "local_integration_test_only"`, unset in a normal run                               | true                          |
-| FP6  | gin                                                             | `gin.Default()`        | `if alwaysFalse() && gin.Default() != nil`: `&&` short-circuits before `gin.Default()` runs                     | true                          |
-| FP7  | gin                                                             | `gin.Default()`        | `for _, item := range items` where `items` is an empty `[]string`, so the loop body never runs                  | true                          |
-| FP8  | gin                                                             | `gin.Default()`        | `if shouldExitEarly { return }` returns before the `defer` that would call `gin.Default()` is ever registered  | true                          |
-| FP9  | `golang.org/x/net/html` (GO-2023-1988)                          | `html.Render`           | Guarded by a `false` compile-time constant                                                                      | true                          |
-| FP10 | `golang.org/x/crypto/ssh` (GO-2026-6355)                        | `ssh.Dial`              | Guarded by a `false` compile-time constant                                                                      | true                          |
-| FP11 | `golang.org/x/text/unicode/norm` (GO-2026-5970)                 | `norm.NFC.String`       | Guarded by a `false` compile-time constant                                                                      | true                          |
-| FP12 | `google.golang.org/protobuf/encoding/protojson` (GO-2024-2611) | `protojson.Unmarshal`  | Guarded by a `false` compile-time constant                                                                      | true                          |
-
-FP3 is the one case the naive extractor already gets right, since `main()` calls `s.ActiveMethod()` through the `Service` interface, never `UnusedMethod()` by name. FP6 is the sharpest of the rest: `gin.Default()` sits directly inside the `if` condition itself (`alwaysFalse() && gin.Default() != nil`), so ruling it out requires reasoning about `&&` short-circuiting, not just "is there an `if` around it."
-
-**govulncheck gets FP9-FP12 wrong too.** It doesn't do control-flow analysis either, so it traces all four as affected despite the `if false` guard - confirmed via `govulncheck -json` (see [Evaluation](#evaluation) for the scored version).
-
-### Cases FN1-FN8: broken call-graph edges (false negatives)
-
-`main()` really does reach each of these, through an edge a static call graph doesn't follow: reflection, a type-asserted interface, an `init()`-populated map, or a string-dispatched factory closure.
-
-**FN1-FN4** call `gin.Default()`, so they can never be checked against a real advisory: gin's only in-range advisory (`GO-2023-1737`) covers `Context.FileAttachment`, not `gin.Default()`, so govulncheck has no opinion on these at all - not even a wrong one.
-
-| Case | Candidate (contains the `gin.Default()` call)         | How `main()` really reaches it                                                                                                                                          | Extractor `static_reachable` |
-| ---- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| FN1  | `ExecuteVulnerablePath` (method on `SecurityHandler`) | `CaseFN1_ReflectionDispatch` looks it up with `reflect.ValueOf(handler).MethodByName(...)` and calls it via `method.Call(nil)`                                          | false                          |
-| FN2  | `Run` (method on `GinService`)                        | `CaseFN2_GenericCollectionInterface` stores a `GinService{}` in a `[]any`, then type-asserts each element to `VulnerableRunner` and calls `Run()`                       | false                          |
-| FN3  | `init` (populating `globalRegistry`)                  | This `init()` runs automatically before `main()` and stores a closure in `globalRegistry["/init-route"]`; `CaseFN3_GlobalInitSideEffect` looks that key up and calls it | false                          |
-| FN4  | `getFactory`                                          | `CaseFN4_FactoryStringDispatch` calls `getFactory("web")`, whose `switch` returns a closure containing the `gin.Default()` call, and calls the result                   | false                          |
-
-**FN5-FN8** mirror FN1-FN4's indirection techniques but call the same real vulnerable symbols FP9-FP12 do, which is what makes a real govulncheck-vs-hybrid comparison possible (see [Evaluation](#evaluation)).
-
-| Case | Mirrors                         | Real symbol reached (same as) | How `main()` really reaches it                                                                                                                                                                            |
-| ---- | -------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FN5  | FN1 (reflection)                 | `html.Render` (FP9)            | `reflect.ValueOf(html.Render)` then `.Call(...)` - reflection on the package-level function itself, so there's no static call instruction naming `html.Render` at all                                   |
-| FN6  | FN2 (interface over `[]any`)     | `ssh.Dial` (FP10)              | `RealSSHDialer.DialUnreachableHost()`, stored as `any` in a slice and recovered via a type assertion to the `SSHDialer` interface; dials `127.0.0.1:1` (closed, refused instantly - no real network wait) |
-| FN7  | FN3 (`init()`-populated map)     | `norm.NFC.String` (FP11)       | A second `init()` stores a closure calling `norm.NFC.String` in `globalNormalizers["nfc"]`; `CaseFN7_NormViaInitMap` looks it up and calls it                                                            |
-| FN8  | FN4 (string-dispatched factory)  | `protojson.Unmarshal` (FP12)   | `getProtoJSONFactory("json")` returns a closure calling `protojson.Unmarshal`; `CaseFN8_ProtoJSONViaFactory` calls the result                                                                            |
-
-`go run .` completes in under 2 seconds with no panics; FN6's `ssh.Dial` call targets a closed loopback port specifically so it fails immediately instead of hanging.
-
-## Pipeline
-
-[scripts/run_trial.sh](scripts/run_trial.sh) runs all three approaches:
-
-| Stage | Tool               | What it does                                                            |
-| ----- | ------------------ | ------------------------------------------------------------------------ |
-| 1     | `trivy fs`          | Signature/version scan                                                  |
-| 2     | `govulncheck`       | Symbol-level call-graph reachability scan                               |
-| 3     | `cmd/orchestrator`  | SSA reachability + version matching + LLM triage, all in one binary     |
-
-### Components
-
-- [data/vulndb/ID/](data/vulndb/ID/) - a vendored copy of the public [vuln.go.dev](https://vuln.go.dev) OSV database (4,613 records).
-- [pkg/osv](pkg/osv) - the OSV JSON schema as Go types, a parser for one file or a whole directory, and `IsVersionAffected()` (SemVer range check via `golang.org/x/mod/semver`).
-- [pkg/vulndb](pkg/vulndb) - `VulnerabilityIndex`, an in-memory index of every parsed record keyed by `ecosystem:package_name`.
-- [pkg/analyzer/orchestrator.go](pkg/analyzer/orchestrator.go) - `ParseGoMod()` (a line-based reader, not a full parser) plus `RunIntegratedOrchestrator()`: runs [pkg/static/extract_paths.go](pkg/static/extract_paths.go) as a subprocess to get SSA reachability candidates, matches each one's package against the vulnerability index by exact `go.mod` module root, and flags `needs_llm_triage = isVulnerableVersion && candidate.StaticReachable`. It checks the package as a whole against every advisory for it, not whether the candidate uses the specific symbol any one advisory names.
-- [pkg/llm](pkg/llm) - the LLM triage stage. A `Provider` interface with OpenAI, Gemini, and Ollama implementations (`clients.go`), though only OpenAI (`gpt-4o`) is actually wired up in `cmd/orchestrator`. Two prompt strategies, chosen with `--prompt-mode`: `zero-shot` ([prompts/zero_shot_system_prompt.txt](pkg/llm/prompts/zero_shot_system_prompt.txt)) or `few-shot` ([prompts/few_shot_system_prompt.txt](pkg/llm/prompts/few_shot_system_prompt.txt) plus two worked examples in [prompts/examples/](pkg/llm/prompts/examples/)) - `few-shot` is the default.
-- [cmd/orchestrator](cmd/orchestrator) - the CLI. Runs the above, optionally narrows the result with `--filter-functions`/`--filter-osv` (see [Known limitations](#known-limitations)), prints the findings as JSON to stdout, then triages every `needs_llm_triage` finding and writes `outputs/hybrid_evaluation_report.json` (a fixed path).
-- [scripts/hybrid.py](scripts/hybrid.py) - the original standalone LLM triage script, from before this logic moved into `cmd/orchestrator`. No longer called by anything; kept for reference.
-
-### Usage
-
-```bash
-export OPENAI_API_KEY="your-openai-api-key"
-go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
-  --module github.com/gin-gonic/gin --extractor pkg/static/extract_paths.go > outputs/findings.json
+```
+data/vulndb/ID (OSV)        target repo
+        |                       |
+        v                       v
+  1. index advisories   2. extract candidates (pkg/static/extract_paths.go)
+        |                  - SSA + CHA call graph, DFS from main()
+        |                  - candidate = function whose body mentions the module
+        +--------+---------+
+                 v
+   version match: is the go.mod version in an affected range?
+   needs_llm_triage = vulnerable version AND statically reachable
+                 |
+                 v   optional: --filter-functions / --filter-osv
+                 |
+        3. LLM triage per candidate (pkg/llm)
+           "does the vulnerable symbol actually execute?"
+                 |
+                 v
+        4. SARIF report (pkg/sarif)
 ```
 
-`--extractor` has no usable default (its flag default, `cmd/extractor/extract_paths.go`, doesn't exist in this repo; the real path is shown above) and `--module` is required, taking one package per run. `outputs/hybrid_evaluation_report.json` is written as a side effect of the same command.
+- **Candidates** are found by `pkg/static/extract_paths.go`, run as a subprocess. It builds SSA for the target, builds a CHA call graph, and marks every function reachable from `main()`. A function is a candidate if any instruction in it mentions the target module.
+- **Triage** sends the advisory summary and the candidate's source to an LLM and gets back `is_true_positive`, `confidence_score`, `ambiguity_resolved` and `reasoning`. The prompts ask a **reachability** question (does the vulnerable call run?), not an exploitability one. This is deliberate: an earlier prompt let the model clear calls because the input "looked benign", which is not a reason the call is unreachable. See [pkg/llm/prompts](pkg/llm/prompts).
+- **Output** is SARIF. A finding the LLM clears is kept as a `note`-level result, for an audit trail. A finding that is not statically reachable is dropped from the report entirely.
 
-### Known limitations
-
-- `--module` only takes one package per run, and must be a module root, not a sub-package path (candidate-to-dependency matching is by exact string match against `go.mod`).
-- Reachability comes from a DFS over a CHA call graph, not direct-call checking, and still marks genuinely dead code (`Case2_DeadCode`, `Case5_UnusedMapKey`) as reachable - its accuracy beyond "doesn't analyze guard conditions" (the FP cases) is unverified.
-- Candidate matching is a plain substring check against the text form of SSA instructions, searched across the whole loaded program, not just the target's own file. A broad `--module` pulls in thousands of unrelated library-internal candidates (6,020 for `golang.org/x/net` alone) - use `--filter-functions`/`--filter-osv` to narrow to specific candidates and advisories *before* LLM triage runs, so a broad module doesn't trigger a paid LLM call for each one. Setting both requires both to match (AND); see [Running it against other packages](#running-it-against-other-packages).
-- The extractor's source-snippet reader is a plain-text brace counter, capped at 120 lines (marked `[truncated: ...]` past that) - a `{`/`}` inside a string or rune literal would miscount.
-- The `call_chain` field in the extractor's JSON output is never populated.
-- Methods are reported by `RelString` form (e.g. `(*SecurityHandler).ExecuteVulnerablePath`); a function's closures are reported separately, suffixed `$1`, `$1$1`, etc. - sometimes where the real vulnerable call actually lives (see FN7/FN8).
-- The LLM prompt includes only the OSV summary and the extractor's source snippet - no repo-wide context or reference search.
-- `--prompt-mode` was added after the result in [Evaluation](#evaluation) was measured; that result reflects the single prompt this pipeline used before `zero-shot`/`few-shot` existed as a choice, and hasn't been re-measured under either named mode (current default: `few-shot`).
-- [scripts/evaluation.py](scripts/evaluation.py)'s ground truth table is hand-maintained for FP1-FP12/FN1-FN8 specifically; a new case needs a matching entry, including every closure-name alias the extractor might emit.
-
-## Running the trial
+## Quick start
 
 ### Prerequisites
 
-- Go 1.27.1 or newer (matches `go.mod`)
-- [Trivy](https://trivy.dev/): `brew install trivy`
-- [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck): `go install golang.org/x/vuln/cmd/govulncheck@latest`, with `$(go env GOPATH)/bin` on `PATH`
-- [uv](https://docs.astral.sh/uv/): `brew install uv` - installs Python deps from [pyproject.toml](pyproject.toml)/`uv.lock` automatically on first use
-- An OpenAI API key: `export OPENAI_API_KEY="your-openai-api-key"`
-- Network access (the scanners fetch their vulnerability databases; stage 3 calls the OpenAI API)
+- Go 1.27.1 or newer (see `go.mod`)
+- [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck), for the benchmark: `go install golang.org/x/vuln/cmd/govulncheck@latest`, with `$(go env GOPATH)/bin` on your `PATH`
+- Python 3.9+ (standard library only), for the benchmark script
+- An LLM provider: `OPENAI_API_KEY` (default), `GEMINI_API_KEY`, or a local [Ollama](https://ollama.com) server
+- Network access if you use a hosted provider
 
-### Run it
-
-From the repository root:
-
-```bash
-export OPENAI_API_KEY="your-openai-api-key"
-./scripts/run_trial.sh
-```
-
-`set -e` stops the script on any failure except `govulncheck`, which is allowed to exit non-zero (`|| true`) since it does that whenever it finds a reachable vulnerability. The script checks for `OPENAI_API_KEY` up front, so it fails fast with one clear message instead of failing once per LLM call. As wired, stage 3 only checks `github.com/gin-gonic/gin` - see [Evaluation](#evaluation) for the other four packages.
-
-### Output
-
-- Trivy: a terminal table, plus `outputs/trivy-results.json`.
-- govulncheck: terminal only.
-- Stage 3: `outputs/findings.json` (via the stdout redirect) and `outputs/hybrid_evaluation_report.json` (written directly). All progress goes to stderr so both stay valid JSON.
-
-## Evaluation
-
-[scripts/evaluation.py](scripts/evaluation.py) compares **govulncheck vs. the hybrid pipeline**, scored against hand-known ground truth (the FP/FN cases above, true by construction - not inferred from either tool's output, and embedded directly in the script rather than a separate `ground_truth.json`).
-
-```bash
-python3 scripts/evaluation.py
-```
-
-It runs `govulncheck -json` itself for freshness and reads every `outputs/hybrid_evaluation_report*.json` present. Only FP9-FP12/FN5-FN8 are scoreable, since those are the only cases whose call targets a symbol an OSV advisory actually tracks. A case counts as "covered" by govulncheck if its advisory ID appears anywhere in govulncheck's output, traced or not - not only if govulncheck traced it to that specific candidate.
-
-**Result** (measured before `--prompt-mode` existed - see [Known limitations](#known-limitations)):
-
-|                                 | govulncheck | Hybrid pipeline |
-| ------------------------------- | ----------- | ---------------- |
-| Covered (of 8 scoreable cases)  | 8/8         | 8/8               |
-| Precision                       | **0.0**     | **1.0**           |
-| Recall                          | **0.0**     | **0.5**           |
-
-govulncheck gets all 8 cases wrong: it traces all 4 FP cases as reachable (doesn't see the `if false` guards) and none of the 4 FN cases (doesn't see through reflection, the interface, the `init()` map, or the factory closure). The hybrid pipeline gets all 4 FP cases right and 2 of the 4 FN cases right.
-
-**The 2 misses (FN6, FN8) aren't a failure to trace the indirection.** In both, the model correctly identifies that the vulnerable call happens, then reasons about whether *this specific input* triggers the advisory's actual failure condition - a stricter, different question than this benchmark's ground truth asks (does the call execute at all):
-
-- **FN6** (`ssh.Dial`): the port is refused instantly, so "the typical conditions for the deadlock leading to DoS do not arise."
-- **FN8** (`protojson.Unmarshal`): the call uses an empty JSON object, and the advisory's infinite loop "typically arises with complex or cyclic message structures."
-
-FN5 and FN7, which it got right, show the same reasoning style the other way: it couldn't rule out the trigger condition for a generic input, so it flagged them.
-
-### Running it against other packages
-
-Reproducing the result above means running the orchestrator once per package, with `--filter-functions`/`--filter-osv` set to just the 2 candidates and 1 advisory each package's FP/FN pair cares about - a bare `--module golang.org/x/net` alone matches 6,020 candidates, and without the filter flags every one of those gets a live LLM call before you see any output.
+### Scan a module
 
 ```bash
 export OPENAI_API_KEY="your-openai-api-key"
 
-run_one() {
-  local module="$1" short="$2" functions="$3" osv="$4"
-  go run ./cmd/orchestrator --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
-    --module "$module" --extractor pkg/static/extract_paths.go \
-    --filter-functions "$functions" --filter-osv "$osv" > "outputs/findings-${short}.json"
-  mv outputs/hybrid_evaluation_report.json "outputs/hybrid_evaluation_report-${short}.json"  # rename before the next call
-}
-
-run_one "golang.org/x/net"           "x_net"     "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection"    "GO-2023-1988"
-run_one "golang.org/x/crypto"        "x_crypto"  "CaseFP10_SSHDialGuard,(RealSSHDialer).DialUnreachableHost" "GO-2026-6355"
-run_one "golang.org/x/text"          "x_text"    "CaseFP11_NormGuard,init#2\$1"                               "GO-2026-5970"
-run_one "google.golang.org/protobuf" "protobuf"  "CaseFP12_ProtoJSONGuard,getProtoJSONFactory\$1"            "GO-2024-2611"
-
-python3 scripts/evaluation.py
+go run ./cmd/govulnpath \
+  --repo ./benchmarks/trial_run_repo \
+  --vulns ./data/vulndb/ID \
+  --module golang.org/x/net \
+  --extractor pkg/static/extract_paths.go \
+  --filter-functions "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection" \
+  --filter-osv GO-2023-1988 \
+  --output outputs/security_report.sarif
 ```
 
-That's 8 LLM calls total (2 per package), not 6,020+.
+> **Cost warning.** Every candidate that survives matching gets a paid LLM call. A broad `--module` such as `golang.org/x/net` matches thousands of candidates (about 6,000 in this repo, most of them library-internal). Use `--filter-functions` and `--filter-osv` to narrow the run first.
 
-## Layout
+## CLI reference
+
+`go run ./cmd/govulnpath [flags]`
+
+| Flag | Default | Meaning |
+| ---- | ------- | ------- |
+| `--repo` | *(required)* | Path to the target repository root (must contain a `go.mod`). |
+| `--vulns` | *(required)* | Directory of OSV JSON records. This repo vendors [data/vulndb/ID](data/vulndb/ID), a copy of the [vuln.go.dev](https://vuln.go.dev) database (4,613 records). |
+| `--module` | *(required)* | The dependency to trace. One module per run, and it must be a module root as written in `go.mod`, not a sub-package path. |
+| `--extractor` | `pkg/static/extract_paths.go` | Path to the candidate extractor. |
+| `--filter-functions` | none | Comma-separated candidate function names to keep before triage. |
+| `--filter-osv` | none | Comma-separated advisory IDs to keep before triage. If both filters are set, a candidate must match both. |
+| `--provider` | `openai` | `openai`, `gemini` or `ollama`. |
+| `--model` | provider default | Override the model (defaults: `gpt-4o`, `gemini-2.5-pro`). |
+| `--prompt-mode` | `few-shot` | `zero-shot` or `few-shot`. |
+| `--output` | `results.sarif` | Where to write the SARIF report. |
+
+Function names are the extractor's: methods look like `(*SecurityHandler).ExecuteVulnerablePath`, and closures are suffixed `$1`, `$1$1` and so on, sometimes where the vulnerable call actually lives.
+
+### SARIF output
+
+Each result carries the advisory in `ruleId`, the function in `logicalLocations`, and the verdict in `properties`: `is_true_positive`, `confidence_score`, `llm_reasoning`, `package_name`, `installed_version`, `function_name`. Results the LLM judges unreachable are `level: note`; the rest are `level: error`.
+
+## Benchmark
+
+The benchmark asks whether the hybrid engine **removes govulncheck's false positives without losing true positives**, scored against ground truth that was known by construction, not against either tool's own output.
+
+Every case calls one of four real vulnerable symbols that an OSV advisory tracks (`html.Render`, `ssh.Dial`, `norm.NFC.String`, `protojson.Unmarshal`), and is either **reachable** (the call executes when the program runs) or **unreachable** (it never does).
+
+### Case sets
+
+Ground truth for all 58 cases is in [benchmarks/cases.json](benchmarks/cases.json): expected verdict, advisory, function names, mechanism, difficulty and how to verify it.
+
+| Set | Program | Cases | Purpose |
+| --- | ------- | ----- | ------- |
+| `tuning` | [benchmarks/trial_run_repo](benchmarks/trial_run_repo) | FP1-FP12, FN1-FN8 | The prompts were refined after reading the model's reasoning on these, so scores on them are **optimistic**. FP1-FP8 and FN1-FN4 call gin, whose only in-range advisory does not cover the calls they make, so they are listed but cannot be scored. |
+| `heldout` | [benchmarks/heldout_repo](benchmarks/heldout_repo) | FP13-FP16, FN9-FN12 | Written after the prompts were tuned, using different mechanisms. |
+| `extended` | [benchmarks/extended_repo](benchmarks/extended_repo) | E01-E30 | 30 cases (15 + 15) with neutral names, so nothing in a function name or path hints the answer to the LLM. Each is labelled `local`, `nonlocal`, `runtime`, `indirect` or `guarded-true`. |
+
+**Unreachable** cases use a guard that never opens: a false constant, a short-circuit, an unset environment variable, an empty loop, a switch case that is never selected, a flag set in `init()`, a closure overwritten before use and so on. **Reachable** cases reach the call indirectly: reflection, interfaces, `init()` maps, factories, goroutines, channels, `sync.Once`, generics, method values, deferred calls after a panic. Some reachable cases have a guard that *is* satisfied, so "there is a guard, therefore unreachable" is not a winning shortcut.
+
+### Why each case is its own program
+
+govulncheck reports **one call stack per vulnerable symbol**. If two cases that call the same symbol share a program, which of them govulncheck is credited with is arbitrary. (Adding a second `html.Render` caller to the first program silently changed govulncheck's verdict on an existing case.) So the held-out and extended cases are separate packages, and govulncheck is run on each one alone.
+
+### Running it
+
+```bash
+python3 scripts/benchmark.py verify                   # confirm the ground truth by running every case (free)
+python3 scripts/benchmark.py run --set extended       # run the hybrid pipeline; paid LLM calls
+python3 scripts/benchmark.py                          # score govulncheck and the hybrid
+```
+
+- **`verify`** builds each program with `go build -cover`, runs it, and checks that the line holding the vulnerable call executed exactly when the manifest says the case is reachable. All 56 checkable cases match. FP6 and FP13 are skipped because their call sits inside an `&&` condition, which line coverage cannot distinguish; they are true by construction.
+- **`run`** takes `--set tuning|heldout|extended|all`, `--dry-run` to print the commands, and passes any other flag (for example `--prompt-mode zero-shot`) through to `govulnpath`. It writes `outputs/security_report-<set>-<module>.sarif`, one report per module, with the filters set so one LLM call is made per case.
+- **Scoring** takes about two minutes, because it runs govulncheck on 33 programs. It prints per-case verdicts, precision and recall per set, and a breakdown by difficulty.
+
+A scorable case whose module was run but that has **no finding at all** in its SARIF (the extractor emitted no candidate for it) is scored as *not flagged* and listed explicitly, since that is what the pipeline told the user.
+
+## Results
+
+One run per case with the default settings (`gpt-4o`, `few-shot`). LLM output varies between runs, so treat small differences as noise.
+
+**The result to quote is the unbiased set: the 38 held-out and extended cases the prompts were never tuned on.**
+
+| Unbiased set (38 cases) | govulncheck | Hybrid |
+| ----------------------- | ----------- | ------ |
+| Unreachable cases wrongly flagged (of 19) | 17 | **3** |
+| Reachable cases found (of 19) | **18** | 16 |
+| Precision | 0.51 | **0.84** |
+| Recall | **0.95** | 0.84 |
+
+Per set (TP / FP / FN):
+
+| Set | govulncheck | Hybrid |
+| --- | ----------- | ------ |
+| Tuning (8 scorable; optimistic) | 0 / 4 / 4 | 4 / 0 / 0 |
+| Held-out (8) | 4 / 4 / 0 | 4 / 0 / 0 |
+| Extended (30) | 14 / 13 / 1 | 12 / 3 / 3 |
+
+**What this shows**
+
+- The LLM step removes most of govulncheck's false positives: 17 of 19 unreachable cases flagged by govulncheck drop to 3.
+- It is **not** better on recall on the unbiased set: it finds 16 of 19 reachable cases against govulncheck's 18 of 19. The hybrid's gain is precision, and it pays for it with a few missed true positives.
+- On the tuning set the hybrid found reachable calls govulncheck misses (reflection, `init()` maps, factories). That gap does not carry over to the held-out and extended mechanisms, which govulncheck traces correctly.
+
+**Where the hybrid is wrong** (extended set)
+
+| Case | Cause |
+| ---- | ----- |
+| E19, E26 | The deciding fact is in `main()` (which argument it passes). The model sees one function and cannot know. |
+| E24 | The line that proves the map entry is never used is outside the snippet the model sees. |
+| E12 | The model clears a reachable call because the input is "static" - the exploitability mistake the prompt is meant to prevent. |
+| E18 | A plain logic error: the model reads `!isDisabled()` as false when `isDisabled()` returns false. |
+| E29 | The extractor emits no candidate for a generic instantiation, so the LLM never sees it. |
+
+**Caveats on validity**
+
+- The prompts were revised twice after reading results on the tuning set, so its 1.00 scores say little. The held-out and extended sets were not used for tuning; if you tune on them, write a new set.
+- 38 cases and one run each is a small sample. A single flipped verdict moves recall by about 5 points.
+- All cases are called from `main()`. A function that nothing calls is not scored: the SARIF generator drops statically unreachable findings.
+- The held-out and extended cases were written by the same author as the prompts, with different mechanisms but not blind.
+
+## Repository layout
 
 ```
-benchmarks/trial_run_repo/
-  main.go          Target app: 28 labeled cases (8 reachability, 12 false-positive, 8 false-negative)
-  go.mod, go.sum   Direct deps: gin, x/net, x/crypto, x/text, protobuf (all with known CVEs)
-pkg/static/extract_paths.go   Static candidate extractor (Go, prints JSON)
-pkg/osv/                      OSV types, parser, SemVer range matcher
-pkg/vulndb/                   In-memory vulnerability index built from pkg/osv
-pkg/analyzer/                 go.mod parser + runs the extractor + cross-references against the index
-pkg/llm/                      LLM triage: Provider interface, OpenAI/Gemini/Ollama clients, zero-shot/few-shot prompts + examples
-cmd/orchestrator/             CLI: extraction -> version/reachability match -> optional filter -> LLM triage
-cmd/test_ingestor, cmd/test_parser   Exercise pkg/vulndb and pkg/osv on their own
-data/vulndb/ID/                Vendored vuln.go.dev OSV database
-scripts/run_trial.sh           Runs all three trial stages
-scripts/evaluation.py          Compares govulncheck against the hybrid pipeline against hand-known ground truth
-scripts/hybrid.py              Old standalone LLM triage script; unused, kept for reference
-pyproject.toml, uv.lock        Python dependencies for the scripts (managed with uv)
-outputs/
-  findings.json, hybrid_evaluation_report.json                    Orchestrator output for github.com/gin-gonic/gin
-  findings-{x_net,x_crypto,x_text,protobuf}.json                  Filtered per-package findings (see Evaluation)
-  hybrid_evaluation_report-{x_net,x_crypto,x_text,protobuf}.json  Real LLM verdicts for FP9-FP12/FN5-FN8
+cmd/govulnpath/             the CLI (cobra): index -> match -> triage -> SARIF
+cmd/test_ingestor/          exercises pkg/vulndb on its own
+cmd/test_parser/            exercises pkg/osv on its own
+pkg/osv/                    OSV types, parser, SemVer range matcher
+pkg/vulndb/                 in-memory advisory index keyed by ecosystem:package
+pkg/analyzer/               go.mod parsing, runs the extractor, version + reachability match, FilterFindings
+pkg/static/extract_paths.go SSA/CHA candidate extractor (prints JSON)
+pkg/llm/                    Provider interface; OpenAI, Gemini and Ollama clients; prompts and examples
+pkg/sarif/                  SARIF 2.1.0 report generator
+data/vulndb/ID/             vendored vuln.go.dev OSV database
+benchmarks/cases.json       ground truth for all benchmark cases
+benchmarks/trial_run_repo/  tuning set (28 labelled cases, 20 of them in cases.json)
+benchmarks/heldout_repo/    held-out set (fp/ and fn/ packages)
+benchmarks/extended_repo/   extended set (cases/e01 ... cases/e30, one package each)
+scripts/benchmark.py        verify / run / score the benchmark
+outputs/                    SARIF reports written by the pipeline and read by the benchmark
 ```
+
+## Known limitations
+
+- **One module per run.** `--module` takes a single dependency, as written in `go.mod`.
+- **The LLM sees little context.** The prompt has the advisory summary and the candidate's source snippet only: no callers, no argument values, no repo-wide search. The prompts therefore tell the model to assume a function is invoked unless the code shows otherwise, which is what produces false positives on cases like E19, E24 and E26. Passing call-site context is the obvious next step.
+- **Extractor gaps.** Reachability is a DFS over a CHA call graph, so some functions never become candidates (generic instantiations, methods of types that are never constructed). Candidate matching is a substring check on SSA instruction text across the whole loaded program, which is why broad modules match thousands of candidates. The snippet reader is a plain brace counter capped at 120 lines. The `call_chain` field is never populated.
+- **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`. Check for that before trusting a clean report.
+- **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach is silent, not reported as cleared.
+- **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory tracks. The reported results all use OpenAI; the Gemini and Ollama clients exist but were not used for them.
