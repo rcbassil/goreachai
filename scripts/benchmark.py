@@ -210,8 +210,8 @@ def load_hybrid_verdicts(paths: List[Path]) -> Dict[str, bool]:
     verdicts: Dict[str, bool] = {}
     for path in paths:
         sarif = json.loads(path.read_text(encoding="utf-8"))
-        for run in sarif.get("runs", []):
-            for result in run.get("results", []):
+        for run in sarif.get("runs") or []:
+            for result in run.get("results") or []:
                 verdict = result.get("properties", {}).get("is_true_positive")
                 names = result_function_names(result)
                 for label, case in CASES.items():

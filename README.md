@@ -23,26 +23,30 @@ The result is a SARIF 2.1.0 report. This repository also contains a benchmark th
 ## How it works
 
 ```
-data/vulndb/ID (OSV)        target repo
-        |                       |
-        v                       v
-  1. index advisories   2. extract candidates (pkg/static/extract_paths.go)
-        |                  - SSA + CHA call graph, DFS from main()
-        |                  - candidate = function whose body mentions the module
-        +--------+---------+
-                 v
-   version match: is the go.mod version in an affected range?
-   needs_llm_triage = vulnerable version AND statically reachable
-                 |
-                 v   optional: --filter-functions / --filter-osv
-                 |
-        3. LLM triage per candidate (pkg/llm)
+data/vulndb/ID (OSV)          target repo (go.mod)
+        |                           |
+        v                           v
+  1. index advisories   2. which go.mod dependencies are affected?
+        |                  installed version inside an advisory's range?
+        |                  (free: no extractor, no LLM)
+        +-------------+------------+
+                      | only the affected modules continue
+                      v
+        3. per affected module: extract candidates (pkg/static/extract_paths.go)
+             - SSA + CHA call graph, DFS from main()
+             - candidate = function whose body mentions the module
+             needs_llm_triage = vulnerable version AND statically reachable
+                      |
+                      v   optional: --filter-functions / --filter-osv
+                      |
+        4. LLM triage per candidate (pkg/llm)
            "does the vulnerable symbol actually execute?"
-                 |
-                 v
-        4. SARIF report (pkg/sarif)
+                      |
+                      v
+        5. one SARIF report for all modules (pkg/sarif)
 ```
 
+- **Module selection** is the cheap first filter: `go.mod` is read and each dependency's installed version is checked against the advisory index. Only modules whose version is inside an affected range go on to the extractor and the LLM; every other dependency is never extracted or sent to a model. Indirect (`// indirect`) requirements are included, since they can still be on the call graph.
 - **Candidates** are found by `pkg/static/extract_paths.go`, run as a subprocess. It builds SSA for the target, builds a CHA call graph, and marks every function reachable from `main()`. A function is a candidate if any instruction in it mentions the target module.
 - **Triage** sends the advisory summary and the candidate's source to an LLM and gets back `is_true_positive`, `confidence_score`, `ambiguity_resolved` and `reasoning`. The prompts ask a **reachability** question (does the vulnerable call run?), not an exploitability one. This is deliberate: an earlier prompt let the model clear calls because the input "looked benign", which is not a reason the call is unreachable. See [pkg/llm/prompts](pkg/llm/prompts).
 - **Output** is SARIF. A finding the LLM clears is kept as a `note`-level result, for an audit trail. A finding that is not statically reachable is dropped from the report entirely.
@@ -57,7 +61,9 @@ data/vulndb/ID (OSV)        target repo
 - An LLM provider: `OPENAI_API_KEY` (default), `GEMINI_API_KEY`, or a local [Ollama](https://ollama.com) server
 - Network access if you use a hosted provider
 
-### Scan a module
+### Scan a repository
+
+Point it at a repository. It finds the dependencies with an advisory that affects the installed version and scans only those:
 
 ```bash
 export OPENAI_API_KEY="your-openai-api-key"
@@ -65,14 +71,27 @@ export OPENAI_API_KEY="your-openai-api-key"
 go run ./cmd/govulnpath \
   --repo ./benchmarks/trial_run_repo \
   --vulns ./data/vulndb/ID \
+  --dry-run
+```
+
+`--dry-run` stops before any LLM call and reports how much a real run would cost. On the bundled `trial_run_repo` it finds 6 affected modules and 131 findings that would need triage. When you are happy with that number, drop `--dry-run` (optionally add `--max-llm-calls 150` as a safety limit):
+
+```bash
+go run ./cmd/govulnpath --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
+  --max-llm-calls 150 --output outputs/security_report.sarif
+```
+
+To scan one dependency, or to narrow to specific functions or advisories (which is how the benchmark keeps to one call per case):
+
+```bash
+go run ./cmd/govulnpath --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
   --module golang.org/x/net \
-  --extractor pkg/static/extract_paths.go \
   --filter-functions "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection" \
   --filter-osv GO-2023-1988 \
   --output outputs/security_report.sarif
 ```
 
-> **Cost warning.** Every candidate that survives matching gets a paid LLM call. A broad `--module` such as `golang.org/x/net` matches thousands of candidates (about 6,000 in this repo, most of them library-internal). Use `--filter-functions` and `--filter-osv` to narrow the run first.
+> **Cost.** Every candidate that survives matching gets a paid LLM call, and a broad module can have a lot of them. Run `--dry-run` first, and use `--max-llm-calls` and the filters to bound the spend. If nothing in `go.mod` is affected, the tool writes an empty (but valid) SARIF report and exits without calling a model.
 
 ## CLI reference
 
@@ -82,14 +101,16 @@ go run ./cmd/govulnpath \
 | ---- | ------- | ------- |
 | `--repo` | *(required)* | Path to the target repository root (must contain a `go.mod`). |
 | `--vulns` | *(required)* | Directory of OSV JSON records. This repo vendors [data/vulndb/ID](data/vulndb/ID), a copy of the [vuln.go.dev](https://vuln.go.dev) database (4,613 records). |
-| `--module` | *(required)* | The dependency to trace. One module per run, and it must be a module root as written in `go.mod`, not a sub-package path. |
+| `--module` | all affected modules | Scan only this dependency, as written in `go.mod` (a module root, not a sub-package path). Without it, every `go.mod` dependency whose installed version is affected by an advisory is scanned. |
 | `--extractor` | `pkg/static/extract_paths.go` | Path to the candidate extractor. |
 | `--filter-functions` | none | Comma-separated candidate function names to keep before triage. |
 | `--filter-osv` | none | Comma-separated advisory IDs to keep before triage. If both filters are set, a candidate must match both. |
 | `--provider` | `openai` | `openai`, `gemini` or `ollama`. |
 | `--model` | provider default | Override the model (defaults: `gpt-4o`, `gemini-2.5-pro`). |
 | `--prompt-mode` | `few-shot` | `zero-shot` or `few-shot`. |
-| `--output` | `results.sarif` | Where to write the SARIF report. |
+| `--max-llm-calls` | `0` (no limit) | Refuse to start if more than this many LLM calls would be needed. Checked before any call is made. |
+| `--dry-run` | off | Do everything except the LLM calls and the report: list the affected modules and how many findings would be triaged, then stop. |
+| `--output` | `results.sarif` | Where to write the SARIF report (one report covering all scanned modules). |
 
 Function names are the extractor's: methods look like `(*SecurityHandler).ExecuteVulnerablePath`, and closures are suffixed `$1`, `$1$1` and so on, sometimes where the vulnerable call actually lives.
 
@@ -200,9 +221,11 @@ outputs/                    SARIF reports written by the pipeline and read by th
 
 ## Known limitations
 
-- **One module per run.** `--module` takes a single dependency, as written in `go.mod`.
+- **Modules are scanned one after another.** Each affected module gets its own extractor run, which reloads and rebuilds the target's SSA, so a repository with many affected modules is slow. A module whose extractor run fails is reported and skipped, the rest of the report is still written, and the exit code is non-zero.
+- **Module selection trusts `go.mod`.** It reads `require` lines only: `replace` directives are ignored, and pseudo-versions or other non-semver versions are treated as not affected.
 - **The LLM sees little context.** The prompt has the advisory summary and the candidate's source snippet only: no callers, no argument values, no repo-wide search. The prompts therefore tell the model to assume a function is invoked unless the code shows otherwise, which is what produces false positives on cases like E19, E24 and E26. Passing call-site context is the obvious next step.
 - **Extractor gaps.** Reachability is a DFS over a CHA call graph, so some functions never become candidates (generic instantiations, methods of types that are never constructed). Candidate matching is a substring check on SSA instruction text across the whole loaded program, which is why broad modules match thousands of candidates. The snippet reader is a plain brace counter capped at 120 lines. The `call_chain` field is never populated.
+- **`--repo` is one module root.** A folder holding several `go.mod` files (like `benchmarks/`) needs one run per module.
 - **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`. Check for that before trusting a clean report.
 - **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach is silent, not reported as cleared.
 - **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory tracks. The reported results all use OpenAI; the Gemini and Ollama clients exist but were not used for them.

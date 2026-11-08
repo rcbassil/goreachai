@@ -109,7 +109,8 @@ func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
 }
 
 func convertResults(findings []AugmentedFinding) []SARIFResult {
-	var results []SARIFResult
+	// non-nil so an empty scan serialises as "results": [] rather than null
+	results := []SARIFResult{}
 
 	for _, f := range findings {
 		// Only report True Positives in the main SARIF findings list
