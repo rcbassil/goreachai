@@ -23,13 +23,15 @@ func main() {
 	var output string
 	var filterFunctions string
 	var filterOSV string
+	var maxLLMCalls int
+	var dryRun bool
 
 	var rootCmd = &cobra.Command{
 		Use:   "govulnpath",
 		Short: "Hybrid Go Vulnerability AI Engine (Static Analysis + Multi-Provider LLM)",
 		Run: func(cmd *cobra.Command, args []string) {
-			if repo == "" || vulns == "" || module == "" {
-				fmt.Fprintln(os.Stderr, "Error: --repo, --vulns, and --module flags are required.")
+			if repo == "" || vulns == "" {
+				fmt.Fprintln(os.Stderr, "Error: --repo and --vulns flags are required.")
 				cmd.Help()
 				os.Exit(1)
 			}
@@ -42,10 +44,57 @@ func main() {
 			}
 			fmt.Printf("Loaded %d vulnerabilities into index.\n\n", index.GetTotalLoaded())
 
-			fmt.Println("Step 2: Running Integrated Orchestrator (Version + SSA Reachability)...")
-			findings, err := analyzer.RunIntegratedOrchestrator(repo, extractor, module, index)
-			if err != nil {
-				fmt.Printf("Integrated orchestration failed: %v\n", err)
+			// Step 2: decide which modules are worth the expensive stages. With --module the
+			// user has chosen; otherwise only dependencies whose installed version is inside
+			// an advisory's affected range are scanned. This check is free (no extractor,
+			// no LLM), so everything else is never extracted or sent to a model.
+			var modules []string
+			if module != "" {
+				modules = []string{module}
+				fmt.Printf("Step 2: Scanning only the module given with --module: %s\n\n", module)
+			} else {
+				fmt.Println("Step 2: Finding dependencies whose installed version is affected by an advisory...")
+				affected, err := analyzer.FindAffectedModules(repo, index)
+				if err != nil {
+					fmt.Printf("Failed to determine affected modules: %v\n", err)
+					os.Exit(1)
+				}
+				if len(affected) == 0 {
+					fmt.Println("No dependency in go.mod has an advisory affecting its installed version. Nothing to scan.")
+					if dryRun {
+						return
+					}
+					if err := sarif.GenerateSARIFReport(nil, output); err != nil {
+						fmt.Printf("Failed to generate SARIF report: %v\n", err)
+						os.Exit(1)
+					}
+					fmt.Printf("Wrote an empty SARIF report -> %s\n", output)
+					return
+				}
+				fmt.Printf("%d affected module(s); the rest of go.mod is skipped:\n", len(affected))
+				for _, a := range affected {
+					fmt.Printf("  - %s %s (%d advisor%s)\n", a.Module, a.Version, len(a.Advisories), plural(len(a.Advisories)))
+					modules = append(modules, a.Module)
+				}
+				fmt.Println()
+			}
+
+			fmt.Println("Step 3: Running Integrated Orchestrator (Version + SSA Reachability) per module...")
+			var findings []analyzer.UnifiedFinding
+			var failedModules []string
+			for i, m := range modules {
+				fmt.Printf("  [%d/%d] %s\n", i+1, len(modules), m)
+				moduleFindings, err := analyzer.RunIntegratedOrchestrator(repo, extractor, m, index)
+				if err != nil {
+					fmt.Printf("    FAILED: %v\n", err)
+					failedModules = append(failedModules, m)
+					continue
+				}
+				fmt.Printf("    %d finding(s)\n", len(moduleFindings))
+				findings = append(findings, moduleFindings...)
+			}
+			if len(failedModules) == len(modules) {
+				fmt.Println("Every module failed; no report written.")
 				os.Exit(1)
 			}
 
@@ -55,7 +104,25 @@ func main() {
 				fmt.Printf("Filtered findings from %d to %d using --filter-functions/--filter-osv.\n\n", before, len(findings))
 			}
 
-			fmt.Printf("Step 3: Initializing LLM Provider (%s / Mode: %s)...\n", provider, promptMode)
+			toTriage := 0
+			for _, f := range findings {
+				if f.NeedsLLMTriage {
+					toTriage++
+				}
+			}
+			fmt.Printf("%d finding(s) in total, %d need LLM triage.\n", len(findings), toTriage)
+			if dryRun {
+				fmt.Println("--dry-run: stopping before any LLM call; no report written.")
+				return
+			}
+			if maxLLMCalls > 0 && toTriage > maxLLMCalls {
+				fmt.Printf("Refusing to run: %d LLM calls needed, --max-llm-calls is %d. "+
+					"Narrow the scan with --module, --filter-functions or --filter-osv, or raise the limit.\n", toTriage, maxLLMCalls)
+				os.Exit(1)
+			}
+			fmt.Println()
+
+			fmt.Printf("Step 4: Initializing LLM Provider (%s / Mode: %s)...\n", provider, promptMode)
 			llmClient, err := llm.GetProvider(provider, model)
 			if err != nil {
 				fmt.Printf("Failed to initialize LLM provider: %v\n", err)
@@ -109,12 +176,16 @@ Source Code Snippet:
 				augmentedReports = append(augmentedReports, augmented)
 			}
 
-			fmt.Printf("\nStep 4: Generating SARIF Report -> %s\n", output)
+			fmt.Printf("\nStep 5: Generating SARIF Report -> %s\n", output)
 			if err := sarif.GenerateSARIFReport(augmentedReports, output); err != nil {
 				fmt.Printf("Failed to generate SARIF report: %v\n", err)
 				os.Exit(1)
 			}
 
+			if len(failedModules) > 0 {
+				fmt.Printf("Scan finished, but %d module(s) failed and are missing from the report: %v\n", len(failedModules), failedModules)
+				os.Exit(1)
+			}
 			fmt.Println("Scan completed successfully!")
 		},
 	}
@@ -122,17 +193,26 @@ Source Code Snippet:
 	// Bind flags
 	rootCmd.Flags().StringVar(&repo, "repo", "", "Path to target repository root (required)")
 	rootCmd.Flags().StringVar(&vulns, "vulns", "", "Path to directory containing OSV JSON records (required)")
-	rootCmd.Flags().StringVar(&module, "module", "", "Target Go module name to trace (required)")
+	rootCmd.Flags().StringVar(&module, "module", "", "Scan only this Go module (default: every go.mod dependency with an advisory affecting its installed version)")
 	rootCmd.Flags().StringVar(&extractor, "extractor", "pkg/static/extract_paths.go", "Path to extractor script")
 	rootCmd.Flags().StringVar(&provider, "provider", "openai", "LLM provider: openai, gemini, ollama")
 	rootCmd.Flags().StringVar(&model, "model", "", "Specific model name override")
 	rootCmd.Flags().StringVar(&promptMode, "prompt-mode", "few-shot", "Prompt strategy: zero-shot or few-shot")
 	rootCmd.Flags().StringVar(&filterFunctions, "filter-functions", "", "Comma-separated candidate function names to keep before LLM triage (empty = no filtering)")
 	rootCmd.Flags().StringVar(&filterOSV, "filter-osv", "", "Comma-separated OSV IDs to keep before LLM triage (empty = no filtering)")
+	rootCmd.Flags().IntVar(&maxLLMCalls, "max-llm-calls", 0, "Refuse to start if more than this many LLM calls would be needed (0 = no limit)")
+	rootCmd.Flags().BoolVar(&dryRun, "dry-run", false, "Do everything except the LLM calls: report which modules and how many findings would be triaged, then stop")
 	rootCmd.Flags().StringVar(&output, "output", "results.sarif", "Output path for SARIF v2.1.0 report")
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+func plural(n int) string {
+	if n == 1 {
+		return "y"
+	}
+	return "ies"
 }
