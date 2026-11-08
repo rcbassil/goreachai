@@ -135,7 +135,7 @@ func main() {
 
 			fmt.Println("\nExecuting Semantic Triage Loop...")
 			for _, finding := range findings {
-				augmented := sarif.AugmentedFinding{UnifiedFinding: finding}
+				augmented := sarif.AugmentedFinding{UnifiedFinding: finding, PromptMode: parsedPromptMode}
 
 				if !finding.NeedsLLMTriage {
 					augmentedReports = append(augmentedReports, augmented)
