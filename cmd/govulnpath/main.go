@@ -117,7 +117,7 @@ Source Code Snippet:
 	rootCmd.Flags().StringVar(&repo, "repo", "", "Path to target repository root (required)")
 	rootCmd.Flags().StringVar(&vulns, "vulns", "", "Path to directory containing OSV JSON records (required)")
 	rootCmd.Flags().StringVar(&module, "module", "", "Target Go module name to trace (required)")
-	rootCmd.Flags().StringVar(&extractor, "extractor", "cmd/extractor/extract_paths.go", "Path to extractor script")
+	rootCmd.Flags().StringVar(&extractor, "extractor", "pkg/static/extract_paths.go", "Path to extractor script")
 	rootCmd.Flags().StringVar(&provider, "provider", "openai", "LLM provider: openai, gemini, ollama")
 	rootCmd.Flags().StringVar(&model, "model", "", "Specific model name override")
 	rootCmd.Flags().StringVar(&promptMode, "prompt-mode", "few-shot", "Prompt strategy: zero-shot or few-shot")
