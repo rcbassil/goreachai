@@ -54,11 +54,9 @@ func main() {
 				os.Exit(1)
 			}
 
-			// Determine system prompt based on mode
-			var systemPrompt string
-			systemPrompt = llm.GetSystemPrompt(llm.PromptMode(promptMode))
-
 			var augmentedReports []sarif.AugmentedFinding
+
+			parsedPromptMode := llm.PromptMode(promptMode)
 
 			fmt.Println("\nExecuting Semantic Triage Loop...")
 			for _, finding := range findings {
@@ -82,7 +80,7 @@ Source Code Snippet:
 					finding.CandidateFunction.FunctionName, finding.CandidateFunction.FilePath,
 					finding.CandidateFunction.LineNumber, finding.CandidateFunction.SourceCode)
 
-				assessment, err := llmClient.Analyze(systemPrompt, userPrompt)
+				analysisResult, err := llmClient.Analyze(parsedPromptMode, userPrompt)
 				if err != nil {
 					fmt.Printf("LLM Triage failed for %s: %v\n", finding.VulnerabilityID, err)
 					augmented.LLMAssessment = &llm.Assessment{
@@ -92,11 +90,11 @@ Source Code Snippet:
 						AmbiguityResolved: false,
 					}
 				} else {
-					augmented.LLMAssessment = assessment
-					if assessment.IsTruePositive {
-						fmt.Printf("   [TRUE POSITIVE] %s (Confidence: %.2f)\n", finding.VulnerabilityID, assessment.ConfidenceScore)
+					augmented.LLMAssessment = analysisResult.Assessment
+					if analysisResult.Assessment.IsTruePositive {
+						fmt.Printf("   [TRUE POSITIVE] %s (Confidence: %.2f)\n", finding.VulnerabilityID, analysisResult.Assessment.ConfidenceScore)
 					} else {
-						fmt.Printf("   [FALSE POSITIVE ELIMINATED] %s (Confidence: %.2f)\n", finding.VulnerabilityID, assessment.ConfidenceScore)
+						fmt.Printf("   [FALSE POSITIVE ELIMINATED] %s (Confidence: %.2f)\n", finding.VulnerabilityID, analysisResult.Assessment.ConfidenceScore)
 					}
 				}
 

@@ -13,9 +13,17 @@ type Assessment struct {
 	Reasoning         string  `json:"reasoning"`
 }
 
+// AnalysisResult pairs the assessment with execution metadata for SARIF telemetry
+type AnalysisResult struct {
+	Assessment   *Assessment
+	PromptMode   PromptMode
+	Model        string
+	ProviderName string
+}
+
 // Provider interface abstracts multi-LLM backend support
 type Provider interface {
-	Analyze(systemPrompt, userPrompt string) (*Assessment, error)
+	Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error)
 }
 
 //go:embed prompts/zero_shot_system_prompt.txt

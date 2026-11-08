@@ -139,15 +139,14 @@ Source Code Snippet:
 			finding.CandidateFunction.LineNumber, finding.CandidateFunction.SourceCode)
 
 		// Map flag to type
-		mode := llm.ModeFewShot
+		promptMode := llm.ModeFewShot
 		if *promptModeFlag == "zero-shot" {
-			mode = llm.ModeZeroShot
+			promptMode = llm.ModeZeroShot
 		}
 
-		// Fetch the appropriate system prompt
-		systemPrompt := llm.GetSystemPrompt(mode)
-		// Pass systemPrompt to the LLM client inside the triage loop...
-		assessment, err := llmClient.Analyze(systemPrompt, userPrompt)
+		parsedPromptMode := llm.PromptMode(promptMode)
+
+		analysisResult, err := llmClient.Analyze(parsedPromptMode, userPrompt)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "LLM Triage failed for %s: %v\n", finding.VulnerabilityID, err)
 			augmented.LLMAssessment = &llm.Assessment{
@@ -157,11 +156,11 @@ Source Code Snippet:
 				AmbiguityResolved: false,
 			}
 		} else {
-			augmented.LLMAssessment = assessment
-			if assessment.IsTruePositive {
-				fmt.Fprintf(os.Stderr, "Verdict: TRUE POSITIVE (Confidence: %.2f)\n", assessment.ConfidenceScore)
+			augmented.LLMAssessment = analysisResult.Assessment
+			if analysisResult.Assessment.IsTruePositive {
+				fmt.Fprintf(os.Stderr, "Verdict: TRUE POSITIVE (Confidence: %.2f)\n", analysisResult.Assessment.ConfidenceScore)
 			} else {
-				fmt.Fprintf(os.Stderr, "Verdict: FALSE POSITIVE ELIMINATED (Confidence: %.2f)\n", assessment.ConfidenceScore)
+				fmt.Fprintf(os.Stderr, "Verdict: FALSE POSITIVE ELIMINATED (Confidence: %.2f)\n", analysisResult.Assessment.ConfidenceScore)
 			}
 		}
 

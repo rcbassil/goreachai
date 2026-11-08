@@ -30,11 +30,11 @@ type SARIFDriver struct {
 }
 
 type SARIFResult struct {
-	RuleID     string          `json:"ruleId"`
-	Level      string          `json:"level"` // "error", "warning", "note"
-	Message    SARIFMessage    `json:"message"`
-	Locations  []SARIFLocation `json:"locations"`
-	Properties map[string]any  `json:"properties,omitempty"`
+	RuleID     string           `json:"ruleId"`
+	Level      string           `json:"level"` // "error", "warning", "note"
+	Message    SARIFMessage     `json:"message"`
+	Locations  []SARIFLocation  `json:"locations"`
+	Properties ResultProperties `json:"properties,omitempty"`
 }
 
 type SARIFMessage struct {
@@ -43,6 +43,12 @@ type SARIFMessage struct {
 
 type SARIFLocation struct {
 	PhysicalLocation SARIFPhysicalLocation `json:"physicalLocation"`
+	LogicalLocations []LogicalLocation     `json:"logicalLocations,omitempty"`
+}
+
+type LogicalLocation struct {
+	Name string `json:"name"`
+	Kind string `json:"kind"`
 }
 
 type SARIFPhysicalLocation struct {
@@ -62,6 +68,18 @@ type SARIFRegion struct {
 type AugmentedFinding struct {
 	analyzer.UnifiedFinding
 	LLMAssessment *llm.Assessment `json:"llm_assessment,omitempty"`
+	PromptMode    llm.PromptMode  `json:"prompt_mode,omitempty"`
+}
+
+// ResultProperties represents custom properties attached to each SARIF result
+type ResultProperties struct {
+	PackageName      string  `json:"package_name"`
+	InstalledVersion string  `json:"installed_version"`
+	FunctionName     string  `json:"function_name,omitempty"`
+	IsTruePositive   bool    `json:"is_true_positive"`
+	ConfidenceScore  float64 `json:"confidence_score"`
+	LLMReasoning     string  `json:"llm_reasoning,omitempty"`
+	PromptMode       string  `json:"prompt_mode,omitempty"`
 }
 
 func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
@@ -131,13 +149,22 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 							StartLine: f.CandidateFunction.LineNumber,
 						},
 					},
+					LogicalLocations: []LogicalLocation{
+						{
+							Name: f.CandidateFunction.FunctionName,
+							Kind: "function",
+						},
+					},
 				},
 			},
-			Properties: map[string]any{
-				"package_name":      f.PackageName,
-				"installed_version": f.InstalledVersion,
-				"is_true_positive":  isTP,
-				"confidence_score":  getConfidence(f.LLMAssessment),
+			Properties: ResultProperties{
+				PackageName:      f.PackageName,
+				InstalledVersion: f.InstalledVersion,
+				FunctionName:     f.CandidateFunction.FunctionName,
+				IsTruePositive:   isTP,
+				ConfidenceScore:  getConfidence(f.LLMAssessment),
+				LLMReasoning:     getReasoning(f.LLMAssessment),
+				PromptMode:       string(f.PromptMode),
 			},
 		}
 
@@ -152,4 +179,11 @@ func getConfidence(assessment *llm.Assessment) float64 {
 		return 0.0
 	}
 	return assessment.ConfidenceScore
+}
+
+func getReasoning(assessment *llm.Assessment) string {
+	if assessment == nil {
+		return ""
+	}
+	return assessment.Reasoning
 }
