@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Govulnpath AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/govulnpath"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseFN5_HTMLRenderViaReflection invokes html.Render using reflection. Although there's no direct static call to html.Render, the function is clearly invoked when fn.Call is executed. The presence of this call in the function indicates that it is intended to be executed whenever CaseFN5_HTMLRenderViaReflection is called. As the analysis proves that html.Render will execute, the vulnerability is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFN5_HTMLRenderViaReflection",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseFN5_HTMLRenderViaReflection",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseFN5_HTMLRenderViaReflection invokes html.Render using reflection. Although there's no direct static call to html.Render, the function is clearly invoked when fn.Call is executed. The presence of this call in the function indicates that it is intended to be executed whenever CaseFN5_HTMLRenderViaReflection is called. As the analysis proves that html.Render will execute, the vulnerability is reachable."
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: html.Render is called within an if statement that checks a constant, EnableExperimentalHTMLRender, which is set to false. This condition is always false, meaning the block of code that includes the vulnerable call html.Render never executes. The call to html.Render is therefore unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 199
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFP9_HTMLRenderGuard",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseFP9_HTMLRenderGuard",
+            "is_true_positive": false,
+            "confidence_score": 0.97,
+            "llm_reasoning": "html.Render is called within an if statement that checks a constant, EnableExperimentalHTMLRender, which is set to false. This condition is always false, meaning the block of code that includes the vulnerable call html.Render never executes. The call to html.Render is therefore unreachable."
+          }
+        }
+      ]
+    }
+  ]
+}

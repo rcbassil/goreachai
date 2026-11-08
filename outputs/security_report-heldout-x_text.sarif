@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Govulnpath AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/govulnpath"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseFN11_NormViaSyncMap stores a closure that calls norm.NFC.String, which includes the potential for an infinite loop on invalid input, in the sync.Map. While the snippet does not show the key retrieval or the execution of this closure, storing it makes it accessible for later retrieval and execution, typical of sync.Map usage. Therefore, without explicit evidence that the closure is never retrieved and executed, the vulnerable call is considered reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fn/main.go"
+                },
+                "region": {
+                  "startLine": 60
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFN11_NormViaSyncMap$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseFN11_NormViaSyncMap$1",
+            "is_true_positive": true,
+            "confidence_score": 0.92,
+            "llm_reasoning": "The function CaseFN11_NormViaSyncMap stores a closure that calls norm.NFC.String, which includes the potential for an infinite loop on invalid input, in the sync.Map. While the snippet does not show the key retrieval or the execution of this closure, storing it makes it accessible for later retrieval and execution, typical of sync.Map usage. Therefore, without explicit evidence that the closure is never retrieved and executed, the vulnerable call is considered reachable."
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function pendingInputs() always returns nil, which means the loop in CaseFP15_NormEmptyLoop iterates over an empty slice. As a result, the loop body is never entered, and norm.NFC.String is never called. The reason for clearing the vulnerability is the dead loop due to constant nil return value from pendingInputs()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fp/main.go"
+                },
+                "region": {
+                  "startLine": 55
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseFP15_NormEmptyLoop",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseFP15_NormEmptyLoop",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The function pendingInputs() always returns nil, which means the loop in CaseFP15_NormEmptyLoop iterates over an empty slice. As a result, the loop body is never entered, and norm.NFC.String is never called. The reason for clearing the vulnerability is the dead loop due to constant nil return value from pendingInputs()."
+          }
+        }
+      ]
+    }
+  ]
+}

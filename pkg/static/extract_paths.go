@@ -165,6 +165,17 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 		}
 
 		if referencesTarget {
+			// Skip nodes with invalid source positions (compiler-generated or missing files)
+			if !pos.IsValid() || pos.Line <= 0 {
+				continue
+			}
+
+			// Ensure we only capture functions belonging to our target repository directory
+			rel := relativepath(rootDir, pos.Filename)
+			if strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) && !strings.HasPrefix(pos.Filename, rootDir) {
+				continue // Skip files outside the target repository root
+			}
+
 			isReachable := visited[node]
 
 			// Read source snippet if file exists

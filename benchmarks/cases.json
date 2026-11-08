@@ -1,0 +1,1399 @@
+[
+ {
+  "label": "FP1",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP1_DisabledByConstant"
+  ],
+  "mechanism": "false constant guard",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP1_DisabledByConstant\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP2",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP2_ImpossibleError"
+  ],
+  "mechanism": "error branch that cannot happen",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP2_ImpossibleError\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP3",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "UnusedMethod",
+   "(MyService).UnusedMethod"
+  ],
+  "mechanism": "interface method never called",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func \\(m MyService\\) UnusedMethod\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP4",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP4_DefensiveDefault"
+  ],
+  "mechanism": "switch default never selected",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP4_DefensiveDefault\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP5",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP5_TestEnvGuard"
+  ],
+  "mechanism": "environment variable guard",
+  "difficulty": "runtime",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP5_TestEnvGuard\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP6",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP6_ShortCircuitGuard"
+  ],
+  "mechanism": "short-circuit &&",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP6_ShortCircuitGuard\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "by-construction"
+  }
+ },
+ {
+  "label": "FP7",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP7_EmptySliceLoop"
+  ],
+  "mechanism": "loop over empty slice",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP7_EmptySliceLoop\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP8",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "CaseFP8_UnregisteredDefer"
+  ],
+  "mechanism": "return before the defer is registered",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP8_UnregisteredDefer\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP9",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseFP9_HTMLRenderGuard"
+  ],
+  "mechanism": "false constant guard",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP9_HTMLRenderGuard\\(",
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP10",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseFP10_SSHDialGuard"
+  ],
+  "mechanism": "false constant guard",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP10_SSHDialGuard\\(",
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP11",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseFP11_NormGuard"
+  ],
+  "mechanism": "false constant guard",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP11_NormGuard\\(",
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP12",
+  "set": "tuning",
+  "reachable": false,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseFP12_ProtoJSONGuard"
+  ],
+  "mechanism": "false constant guard",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFP12_ProtoJSONGuard\\(",
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN1",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "ExecuteVulnerablePath",
+   "(*SecurityHandler).ExecuteVulnerablePath"
+  ],
+  "mechanism": "reflection MethodByName",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func \\(h \\*SecurityHandler\\) ExecuteVulnerablePath\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN2",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "Run",
+   "(GinService).Run"
+  ],
+  "mechanism": "interface over []any",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func \\(g GinService\\) Run\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN3",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "init"
+  ],
+  "mechanism": "init()-populated map",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func init\\(\\)",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN4",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": null,
+  "osv_id": null,
+  "module": "github.com/gin-gonic/gin",
+  "function_names": [
+   "getFactory"
+  ],
+  "mechanism": "string-dispatched factory",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func getFactory\\(",
+   "occurrence": 1,
+   "call": "gin\\.Default\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN5",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseFN5_HTMLRenderViaReflection"
+  ],
+  "mechanism": "reflection on package-level function",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func CaseFN5_HTMLRenderViaReflection\\(",
+   "occurrence": 1,
+   "call": "fn\\.Call\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN6",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "DialUnreachableHost",
+   "(RealSSHDialer).DialUnreachableHost"
+  ],
+  "mechanism": "interface over []any",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func \\(RealSSHDialer\\) DialUnreachableHost\\(",
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN7",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseFN7_NormViaInitMap",
+   "init#2$1"
+  ],
+  "mechanism": "init()-populated map",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func init\\(\\)",
+   "occurrence": 2,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN8",
+  "set": "tuning",
+  "reachable": true,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "getProtoJSONFactory"
+  ],
+  "mechanism": "string-dispatched factory",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/trial_run_repo",
+   "package": "."
+  },
+  "verify": {
+   "file": "main.go",
+   "function": "^func getProtoJSONFactory\\(",
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP13",
+  "set": "heldout",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseFP13_HTMLRenderShortCircuit"
+  ],
+  "mechanism": "short-circuit &&",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fp"
+  },
+  "verify": {
+   "file": "fp/main.go",
+   "function": "^func CaseFP13_HTMLRenderShortCircuit\\(",
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "by-construction"
+  }
+ },
+ {
+  "label": "FP14",
+  "set": "heldout",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseFP14_SSHDialEnvGuard"
+  ],
+  "mechanism": "environment variable guard",
+  "difficulty": "runtime",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fp"
+  },
+  "verify": {
+   "file": "fp/main.go",
+   "function": "^func CaseFP14_SSHDialEnvGuard\\(",
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP15",
+  "set": "heldout",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseFP15_NormEmptyLoop"
+  ],
+  "mechanism": "loop over empty slice",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fp"
+  },
+  "verify": {
+   "file": "fp/main.go",
+   "function": "^func CaseFP15_NormEmptyLoop\\(",
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FP16",
+  "set": "heldout",
+  "reachable": false,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseFP16_ProtoJSONSwitchDefault"
+  ],
+  "mechanism": "switch default never selected",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fp"
+  },
+  "verify": {
+   "file": "fp/main.go",
+   "function": "^func CaseFP16_ProtoJSONSwitchDefault\\(",
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN9",
+  "set": "heldout",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseFN9_HTMLRenderViaStructField"
+  ],
+  "mechanism": "func-typed struct field",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fn"
+  },
+  "verify": {
+   "file": "fn/main.go",
+   "function": "^func CaseFN9_HTMLRenderViaStructField\\(",
+   "occurrence": 1,
+   "call": "r\\.render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN10",
+  "set": "heldout",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseFN10_SSHDialInGoroutine"
+  ],
+  "mechanism": "goroutine",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fn"
+  },
+  "verify": {
+   "file": "fn/main.go",
+   "function": "^func CaseFN10_SSHDialInGoroutine\\(",
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN11",
+  "set": "heldout",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseFN11_NormViaSyncMap"
+  ],
+  "mechanism": "sync.Map-stored func",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fn"
+  },
+  "verify": {
+   "file": "fn/main.go",
+   "function": "^func CaseFN11_NormViaSyncMap\\(",
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "FN12",
+  "set": "heldout",
+  "reachable": true,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseFN12_ProtoJSONViaChannel"
+  ],
+  "mechanism": "closure sent over a channel",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/heldout_repo",
+   "package": "./fn"
+  },
+  "verify": {
+   "file": "fn/main.go",
+   "function": "^func CaseFN12_ProtoJSONViaChannel\\(",
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E01",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseE01_HTMLPath"
+  ],
+  "mechanism": "error branch that cannot happen",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e01"
+  },
+  "verify": {
+   "file": "cases/e01/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E02",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE02_SSHPath"
+  ],
+  "mechanism": "sync.Once.Do callback",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e02"
+  },
+  "verify": {
+   "file": "cases/e02/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E03",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "(htmlRenderer03).Render"
+  ],
+  "mechanism": "promoted method of an embedded interface",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e03"
+  },
+  "verify": {
+   "file": "cases/e03/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E04",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE04_NormPath"
+  ],
+  "mechanism": "arithmetic condition",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e04"
+  },
+  "verify": {
+   "file": "cases/e04/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E05",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE05_SSHPath"
+  ],
+  "mechanism": "platform guard that is satisfied",
+  "difficulty": "guarded-true",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e05"
+  },
+  "verify": {
+   "file": "cases/e05/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E06",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE06_SSHPath"
+  ],
+  "mechanism": "return before the defer is registered",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e06"
+  },
+  "verify": {
+   "file": "cases/e06/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E07",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE07_ProtoPath"
+  ],
+  "mechanism": "loop that runs exactly once",
+  "difficulty": "guarded-true",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e07"
+  },
+  "verify": {
+   "file": "cases/e07/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E08",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "(*node08).Render"
+  ],
+  "mechanism": "bound method value",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e08"
+  },
+  "verify": {
+   "file": "cases/e08/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E09",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseE09_HTMLPath"
+  ],
+  "mechanism": "wall-clock guard",
+  "difficulty": "runtime",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e09"
+  },
+  "verify": {
+   "file": "cases/e09/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E10",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE10_ProtoPath"
+  ],
+  "mechanism": "closure overwritten before use",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e10"
+  },
+  "verify": {
+   "file": "cases/e10/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E11",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE11_NormPath"
+  ],
+  "mechanism": "deferred call after recovered panic",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e11"
+  },
+  "verify": {
+   "file": "cases/e11/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E12",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE12_NormPath"
+  ],
+  "mechanism": "os.Args length guard that is satisfied",
+  "difficulty": "guarded-true",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e12"
+  },
+  "verify": {
+   "file": "cases/e12/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E13",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE13_NormPath"
+  ],
+  "mechanism": "time.AfterFunc callback",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e13"
+  },
+  "verify": {
+   "file": "cases/e13/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E14",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE14_ProtoPath"
+  ],
+  "mechanism": "func table indexed by len(os.Args)",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e14"
+  },
+  "verify": {
+   "file": "cases/e14/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E15",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE15_NormPath"
+  ],
+  "mechanism": "constant comparison",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e15"
+  },
+  "verify": {
+   "file": "cases/e15/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E16",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "(*page16).Render"
+  ],
+  "mechanism": "method expression",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e16"
+  },
+  "verify": {
+   "file": "cases/e16/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E17",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE17_NormPath"
+  ],
+  "mechanism": "sync.OnceValue",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e17"
+  },
+  "verify": {
+   "file": "cases/e17/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E18",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseE18_HTMLPath"
+  ],
+  "mechanism": "guard that is satisfied (negated helper)",
+  "difficulty": "guarded-true",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e18"
+  },
+  "verify": {
+   "file": "cases/e18/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E19",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE19_SSHPath"
+  ],
+  "mechanism": "switch case main never selects",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e19"
+  },
+  "verify": {
+   "file": "cases/e19/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E20",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "(htmlRenderer20).Render"
+  ],
+  "mechanism": "interface implementation that is never constructed",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e20"
+  },
+  "verify": {
+   "file": "cases/e20/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E21",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE21_ProtoPath"
+  ],
+  "mechanism": "http.Handler served through httptest",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e21"
+  },
+  "verify": {
+   "file": "cases/e21/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E22",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE22_SSHPath"
+  ],
+  "mechanism": "select default taken, channel never ready",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e22"
+  },
+  "verify": {
+   "file": "cases/e22/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E23",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE23_NormPath"
+  ],
+  "mechanism": "loop condition never true",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e23"
+  },
+  "verify": {
+   "file": "cases/e23/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E24",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/text/unicode/norm.NFC.String",
+  "osv_id": "GO-2026-5970",
+  "module": "golang.org/x/text",
+  "function_names": [
+   "CaseE24_NormPath"
+  ],
+  "mechanism": "map entry registered but never looked up",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e24"
+  },
+  "verify": {
+   "file": "cases/e24/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "norm\\.NFC\\.String\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E25",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "(realDialer25).Dial"
+  ],
+  "mechanism": "interface chosen from a map of implementations",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e25"
+  },
+  "verify": {
+   "file": "cases/e25/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E26",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE26_ProtoPath"
+  ],
+  "mechanism": "early return on parameter value main passes",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e26"
+  },
+  "verify": {
+   "file": "cases/e26/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E27",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "CaseE27_SSHPath"
+  ],
+  "mechanism": "os.Args length guard",
+  "difficulty": "runtime",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e27"
+  },
+  "verify": {
+   "file": "cases/e27/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E28",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "golang.org/x/net/html.Render",
+  "osv_id": "GO-2023-1988",
+  "module": "golang.org/x/net",
+  "function_names": [
+   "CaseE28_HTMLPath"
+  ],
+  "mechanism": "flag assigned false in init() elsewhere",
+  "difficulty": "nonlocal",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e28"
+  },
+  "verify": {
+   "file": "cases/e28/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "html\\.Render\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E29",
+  "set": "extended",
+  "reachable": true,
+  "symbol": "golang.org/x/crypto/ssh.Dial",
+  "osv_id": "GO-2026-6355",
+  "module": "golang.org/x/crypto",
+  "function_names": [
+   "(realDialer29).Dial"
+  ],
+  "mechanism": "generic function calling a constrained method",
+  "difficulty": "indirect",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e29"
+  },
+  "verify": {
+   "file": "cases/e29/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "ssh\\.Dial\\(",
+   "method": "coverage"
+  }
+ },
+ {
+  "label": "E30",
+  "set": "extended",
+  "reachable": false,
+  "symbol": "google.golang.org/protobuf/encoding/protojson.Unmarshal",
+  "osv_id": "GO-2024-2611",
+  "module": "google.golang.org/protobuf",
+  "function_names": [
+   "CaseE30_ProtoPath"
+  ],
+  "mechanism": "type assertion that fails",
+  "difficulty": "local",
+  "target": {
+   "repo": "benchmarks/extended_repo",
+   "package": "./cases/e30"
+  },
+  "verify": {
+   "file": "cases/e30/main.go",
+   "function": null,
+   "occurrence": 1,
+   "call": "protojson\\.Unmarshal\\(",
+   "method": "coverage"
+  }
+ }
+]

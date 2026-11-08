@@ -1,0 +1,22 @@
+=== REFERENCE EXAMPLE 3: FALSE POSITIVE (PROVABLY NEVER EXECUTES) ===
+Vulnerability Metadata:
+- ID: GO-0000-0002
+- Package: example.com/lib/render
+- Summary: render.Draw can panic on oversized input
+
+Code Snippet:
+   20: const enableDraw = false
+   21:
+   22: func Show(in []byte) {
+ > 23:     if enableDraw {
+   24:         render.Draw(in)
+   25:     }
+   26: }
+
+Expected Assessment JSON:
+{
+  "is_true_positive": false,
+  "confidence_score": 0.97,
+  "ambiguity_resolved": true,
+  "reasoning": "render.Draw sits inside an if on the constant enableDraw, which is false. The condition can never be true, so render.Draw is never executed in any run. The reason for clearing it is the dead branch, not anything about the input."
+}

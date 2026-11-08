@@ -21,7 +21,8 @@ func NewOpenAIProvider(model string) *OpenAIProvider {
 	return &OpenAIProvider{Model: model, APIKey: os.Getenv("OPENAI_API_KEY")}
 }
 
-func (p *OpenAIProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, error) {
+func (p *OpenAIProvider) Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error) {
+	systemPrompt := GetSystemPrompt(promptMode)
 	url := "https://api.openai.com/v1/chat/completions"
 	payload := map[string]interface{}{
 		"model": p.Model,
@@ -31,8 +32,15 @@ func (p *OpenAIProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, 
 		},
 		"response_format": map[string]string{"type": "json_object"},
 	}
-	body, _ := json.Marshal(payload)
-	req, _ := http.NewRequest("POST", url, bytes.NewBuffer(body))
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal OpenAI payload: %w", err)
+	}
+
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(body))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create OpenAI request: %w", err)
+	}
 	req.Header.Set("Authorization", "Bearer "+p.APIKey)
 	req.Header.Set("Content-Type", "application/json")
 
@@ -62,7 +70,13 @@ func (p *OpenAIProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, 
 	if err := json.Unmarshal([]byte(cleaned), &assessment); err != nil {
 		return nil, fmt.Errorf("failed to parse assessment JSON: %w", err)
 	}
-	return &assessment, nil
+
+	return &AnalysisResult{
+		Assessment:   &assessment,
+		PromptMode:   promptMode,
+		Model:        p.Model,
+		ProviderName: "openai",
+	}, nil
 }
 
 // --- Gemini Client ---
@@ -78,7 +92,8 @@ func NewGeminiProvider(model string) *GeminiProvider {
 	return &GeminiProvider{Model: model, APIKey: os.Getenv("GEMINI_API_KEY")}
 }
 
-func (p *GeminiProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, error) {
+func (p *GeminiProvider) Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error) {
+	systemPrompt := GetSystemPrompt(promptMode)
 	url := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s", p.Model, p.APIKey)
 	combinedPrompt := fmt.Sprintf("%s\n\nUSER REQUEST:\n%s", systemPrompt, userPrompt)
 
@@ -120,7 +135,13 @@ func (p *GeminiProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, 
 	if err := json.Unmarshal([]byte(cleaned), &assessment); err != nil {
 		return nil, fmt.Errorf("failed to parse assessment JSON: %w", err)
 	}
-	return &assessment, nil
+
+	return &AnalysisResult{
+		Assessment:   &assessment,
+		PromptMode:   promptMode,
+		Model:        p.Model,
+		ProviderName: "gemini",
+	}, nil
 }
 
 // --- Ollama Client (Local / Offline) ---
@@ -136,7 +157,8 @@ func NewOllamaProvider(model string) *OllamaProvider {
 	return &OllamaProvider{Model: model, Endpoint: "http://localhost:11434/api/generate"}
 }
 
-func (p *OllamaProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, error) {
+func (p *OllamaProvider) Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error) {
+	systemPrompt := GetSystemPrompt(promptMode)
 	payload := map[string]interface{}{
 		"model":  p.Model,
 		"prompt": fmt.Sprintf("%s\n\n%s", systemPrompt, userPrompt),
@@ -162,7 +184,13 @@ func (p *OllamaProvider) Analyze(systemPrompt, userPrompt string) (*Assessment, 
 	if err := json.Unmarshal([]byte(cleaned), &assessment); err != nil {
 		return nil, fmt.Errorf("failed to parse assessment JSON: %w", err)
 	}
-	return &assessment, nil
+
+	return &AnalysisResult{
+		Assessment:   &assessment,
+		PromptMode:   promptMode,
+		Model:        p.Model,
+		ProviderName: "ollama",
+	}, nil
 }
 
 // Factory function
