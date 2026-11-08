@@ -106,11 +106,13 @@ func deduplicateFindings(findings []UnifiedFinding) []UnifiedFinding {
 
 	for _, f := range findings {
 		key := fmt.Sprintf("%s:%s:%d", f.VulnerabilityID, f.CandidateFunction.FilePath, f.CandidateFunction.LineNumber)
+		fmt.Printf("DEBUG KEY CHECK -> Key: %s | Seen before? %v\n", key, seen[key])
 		if !seen[key] {
 			seen[key] = true
 			unique = append(unique, f)
 		}
 	}
+	fmt.Printf("Deduplication summary: Raw findings = %d, Unique findings = %d\n", len(findings), len(unique))
 	return unique
 }
 
