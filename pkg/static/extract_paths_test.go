@@ -62,3 +62,11 @@ func TestConstBindingKeyIsOrderIndependent(t *testing.T) {
 		t.Fatal("empty binding must have the empty key")
 	}
 }
+
+func TestFoldCallRequiresDefersAndRecoverToBeAbsent(t *testing.T) {
+	// A call with no static callee (e.g. a function value) must stay unknown.
+	call := &ssa.Call{Call: ssa.CallCommon{Value: &ssa.Parameter{}}}
+	if got := evalConst(call, nil); got != nil {
+		t.Fatalf("dynamic call must be unknown, got %v", got)
+	}
+}

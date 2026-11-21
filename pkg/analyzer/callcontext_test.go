@@ -25,3 +25,13 @@ func TestCallContextShowsCallSiteAndArguments(t *testing.T) {
 		}
 	}
 }
+
+func TestFactsContext(t *testing.T) {
+	if got := (SSACandidate{}).FactsContext(); got != "" {
+		t.Fatalf("want empty, got %q", got)
+	}
+	got := SSACandidate{ConstantFacts: []string{"a.go:3 `if !x {`: always continues to a.go:4", "b"}}.FactsContext()
+	if !strings.HasPrefix(got, "- a.go:3") || !strings.Contains(got, "\n- b\n") {
+		t.Errorf("unexpected rendering:\n%s", got)
+	}
+}

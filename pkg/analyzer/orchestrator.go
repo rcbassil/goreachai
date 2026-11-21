@@ -26,6 +26,7 @@ type SSACandidate struct {
 	// constant argument values. ProvenUnreachable means constant propagation showed the
 	// vulnerable call can never execute, so no LLM call is needed.
 	CallPath          []CallFrame `json:"call_path,omitempty"`
+	ConstantFacts     []string    `json:"constant_facts,omitempty"`
 	ProvenUnreachable bool        `json:"proven_unreachable,omitempty"`
 	UnreachableReason string      `json:"unreachable_reason,omitempty"`
 }
@@ -38,6 +39,15 @@ type CallFrame struct {
 	CallSite string   `json:"call_site"`
 	Args     []string `json:"args,omitempty"`
 	Source   string   `json:"source_code,omitempty"`
+}
+
+// FactsContext renders ConstantFacts for the LLM prompt. It returns "" when there are none.
+func (c SSACandidate) FactsContext() string {
+	var sb strings.Builder
+	for _, f := range c.ConstantFacts {
+		fmt.Fprintf(&sb, "- %s\n", f)
+	}
+	return sb.String()
 }
 
 // CallContext renders CallPath for the LLM prompt. It returns "" when there is none.
@@ -144,7 +154,7 @@ func deduplicateFindings(findings []UnifiedFinding) []UnifiedFinding {
 
 	for _, f := range findings {
 		key := fmt.Sprintf("%s:%s:%d", f.VulnerabilityID, f.CandidateFunction.FilePath, f.CandidateFunction.LineNumber)
-		fmt.Printf("DEBUG KEY CHECK -> Key: %s | Seen before? %v\n", key, seen[key])
+		//fmt.Printf("DEBUG KEY CHECK -> Key: %s | Seen before? %v\n", key, seen[key])
 		if !seen[key] {
 			seen[key] = true
 			unique = append(unique, f)

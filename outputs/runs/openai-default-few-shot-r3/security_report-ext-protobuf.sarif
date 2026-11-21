@@ -1,0 +1,200 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseE14_ProtoPath constructs a slice named table with two elements: two no-argument functions. The second element in this slice makes a call to protojson.Unmarshal. The function called is selected based on the length of os.Args, via table[len(os.Args)]. However, len(os.Args) is at least 1 (since the program's name is always the first argument). Therefore, table[len(os.Args)] will always refer to an out-of-bounds element in the slice, since the slice only has indices 0 and 1. Since the call results in an out-of-bounds access, neither function in the table is executed, including the vulnerable call to protojson.Unmarshal. Consequently, the vulnerable symbol is never executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e14/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE14_ProtoPath$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseE14_ProtoPath$2",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseE14_ProtoPath constructs a slice named table with two elements: two no-argument functions. The second element in this slice makes a call to protojson.Unmarshal. The function called is selected based on the length of os.Args, via table[len(os.Args)]. However, len(os.Args) is at least 1 (since the program's name is always the first argument). Therefore, table[len(os.Args)] will always refer to an out-of-bounds element in the slice, since the slice only has indices 0 and 1. Since the call results in an out-of-bounds access, neither function in the table is executed, including the vulnerable call to protojson.Unmarshal. Consequently, the vulnerable symbol is never executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e26/main.go:9 `if mode == \"skip\" {`: the branch to cases/e26/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e26/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE26_ProtoPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseE26_ProtoPath",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e26/main.go:9 `if mode == \"skip\" {`: the branch to cases/e26/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The vulnerable call to protojson.Unmarshal is executed directly within the anonymously defined http.HandlerFunc on line 11. This handler is immediately used in an HTTP request simulation when h.ServeHTTP is called with a new HTTP request. Since protojson.Unmarshal is called without any guards or early returns and is part of the handler that is executed, the call to the vulnerable symbol is reachable whenever CaseE21_ProtoPath is invoked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e21/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE21_ProtoPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseE21_ProtoPath$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The vulnerable call to protojson.Unmarshal is executed directly within the anonymously defined http.HandlerFunc on line 11. This handler is immediately used in an HTTP request simulation when h.ServeHTTP is called with a new HTTP request. Since protojson.Unmarshal is called without any guards or early returns and is part of the handler that is executed, the call to the vulnerable symbol is reachable whenever CaseE21_ProtoPath is invoked.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseE07_ProtoPath is called directly from the main function, meaning it will be executed when the program runs. Inside CaseE07_ProtoPath, there is a for loop that iterates exactly once (i \u003c 1). During this iteration, protojson.Unmarshal is called with a JSON object and a pointer to structpb.Struct. The call is not guarded by any condition that could prevent its execution. Therefore, the vulnerable Unmarshal function is called in every execution of CaseE07_ProtoPath."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e07/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE07_ProtoPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseE07_ProtoPath",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The function CaseE07_ProtoPath is called directly from the main function, meaning it will be executed when the program runs. Inside CaseE07_ProtoPath, there is a for loop that iterates exactly once (i \u003c 1). During this iteration, protojson.Unmarshal is called with a JSON object and a pointer to structpb.Struct. The call is not guarded by any condition that could prevent its execution. Therefore, the vulnerable Unmarshal function is called in every execution of CaseE07_ProtoPath.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The protojson.Unmarshal call sits inside an if condition that checks whether the variable v is of type int. However, v is initialized as a string (\"text\") at line 9, so the type assertion v.(int) will never be true. The guard on line 10 is always false, thus the body of the if statement, including the vulnerable protojson.Unmarshal call, never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e30/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE30_ProtoPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseE30_ProtoPath",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The protojson.Unmarshal call sits inside an if condition that checks whether the variable v is of type int. However, v is initialized as a string (\"text\") at line 9, so the type assertion v.(int) will never be true. The guard on line 10 is always false, thus the body of the if statement, including the vulnerable protojson.Unmarshal call, never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

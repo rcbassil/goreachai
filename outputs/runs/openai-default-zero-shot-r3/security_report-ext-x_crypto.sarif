@@ -1,0 +1,306 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function CaseE27_SSHPath contains a call to ssh.Dial, which is part of the reported vulnerability. This function is directly invoked by the main function on line 14. Inside CaseE27_SSHPath, the call to ssh.Dial will execute if the length of os.Args is greater than 5. Since os.Args can have more than 5 arguments and there is no constant guard making this check always false, the vulnerable call can be executed under normal circumstances. The call path shows a direct sequence from the program's entry point (main) to the vulnerable function without any intervening conditions that prevent execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e27/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE27_SSHPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE27_SSHPath",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseE27_SSHPath contains a call to ssh.Dial, which is part of the reported vulnerability. This function is directly invoked by the main function on line 14. Inside CaseE27_SSHPath, the call to ssh.Dial will execute if the length of os.Args is greater than 5. Since os.Args can have more than 5 arguments and there is no constant guard making this check always false, the vulnerable call can be executed under normal circumstances. The call path shows a direct sequence from the program's entry point (main) to the vulnerable function without any intervening conditions that prevent execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable call to 'ssh.Dial' is reached and executed. The function 'CaseE02_SSHPath' is called by 'main', which is the program entry point. Inside 'CaseE02_SSHPath', a 'sync.Once' is used, which ensures that the anonymous function passed to 'once.Do' will execute exactly once. The vulnerable 'ssh.Dial' call is inside this function and is executed, irrespective of the parameters and the fact that it attempts to connect to a non-routable address. As the call path does not contain any guards or conditions that would prevent the execution of this line, the call to 'ssh.Dial' is reachable, making this a true positive finding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e02/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE02_SSHPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE02_SSHPath$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to 'ssh.Dial' is reached and executed. The function 'CaseE02_SSHPath' is called by 'main', which is the program entry point. Inside 'CaseE02_SSHPath', a 'sync.Once' is used, which ensures that the anonymous function passed to 'once.Do' will execute exactly once. The vulnerable 'ssh.Dial' call is inside this function and is executed, irrespective of the parameters and the fact that it attempts to connect to a non-routable address. As the call path does not contain any guards or conditions that would prevent the execution of this line, the call to 'ssh.Dial' is reachable, making this a true positive finding.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e19/main.go:16 `case legacy:`: the branch to cases/e19/main.go:17 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e19/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE19_SSHPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE19_SSHPath",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e19/main.go:16 `case legacy:`: the branch to cases/e19/main.go:17 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseE06_SSHPath: the branch to cases/e06/main.go:12 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e06/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE06_SSHPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE06_SSHPath$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseE06_SSHPath: the branch to cases/e06/main.go:12 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function `CaseE22_SSHPath` contains a non-blocking `select` statement with two cases: one that reads from a channel `ch` and another that is a `default` case, which does nothing. Since the channel `ch` is unbuffered and never populated, the `case \u003c-ch:` branch is never taken during normal execution. This means that the line invoking `ssh.Dial` is effectively dead code as the `select` will always default to the `default` case, which is an empty block. Therefore, the vulnerable call to `ssh.Dial` will never execute in the normal run of this program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e22/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE22_SSHPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE22_SSHPath",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function `CaseE22_SSHPath` contains a non-blocking `select` statement with two cases: one that reads from a channel `ch` and another that is a `default` case, which does nothing. Since the channel `ch` is unbuffered and never populated, the `case \u003c-ch:` branch is never taken during normal execution. This means that the line invoking `ssh.Dial` is effectively dead code as the `select` will always default to the `default` case, which is an empty block. Therefore, the vulnerable call to `ssh.Dial` will never execute in the normal run of this program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable function, `(realDialer25).Dial`, contains a call to `ssh.Dial`, which can potentially cause a Denial of Service if it deadlocks. The call path from the program entry point confirms the function is reached and executed. In the `main` function, `CaseE25_SSHPath` is called, which subsequently calls `impls[\"real\"].Dial()`. The map `impls` is clearly defined with `realDialer25` as its value under the key \"real\". Therefore, the function `(realDialer25).Dial` is invoked, executing the vulnerable `ssh.Dial` call. There are no guards or conditions that prevent this line from executing. The evidence points directly to the function being executed as part of the normal program flow, satisfying the conditions for reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e25/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realDialer25).Dial",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "(realDialer25).Dial",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function, `(realDialer25).Dial`, contains a call to `ssh.Dial`, which can potentially cause a Denial of Service if it deadlocks. The call path from the program entry point confirms the function is reached and executed. In the `main` function, `CaseE25_SSHPath` is called, which subsequently calls `impls[\"real\"].Dial()`. The map `impls` is clearly defined with `realDialer25` as its value under the key \"real\". Therefore, the function `(realDialer25).Dial` is invoked, executing the vulnerable `ssh.Dial` call. There are no guards or conditions that prevent this line from executing. The evidence points directly to the function being executed as part of the normal program flow, satisfying the conditions for reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function (realDialer29).Dial is directly invoked in the call path from the entry point. The entry point main function calls CaseE29_SSHPath, which in turn calls the run function with an instance of realDialer29. Inside the run function, the Dial method on the passed instance is called. This method contains the vulnerable call to ssh.Dial, therefore it can be executed. There's no visible condition that prevents this execution, and no constant guards or impossible paths that block it. The function, therefore, appears to be reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e29/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realDialer29).Dial",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "(realDialer29).Dial",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function (realDialer29).Dial is directly invoked in the call path from the entry point. The entry point main function calls CaseE29_SSHPath, which in turn calls the run function with an instance of realDialer29. Inside the run function, the Dial method on the passed instance is called. This method contains the vulnerable call to ssh.Dial, therefore it can be executed. There's no visible condition that prevents this execution, and no constant guards or impossible paths that block it. The function, therefore, appears to be reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable code in the function `CaseE05_SSHPath` is executed because the condition on line 9 `if runtime.GOOS != \"plan9\"` is always true based on the static analysis provided. The function `ssh.Dial` is called in line 10, as confirmed by the static analysis constant facts indicating that this line is always reached. The `main` function, which calls `CaseE05_SSHPath`, is executed as part of the normal program flow, verifying that the path to the vulnerable call is live. Therefore, the vulnerability is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e05/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE05_SSHPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.5.0",
+            "function_name": "CaseE05_SSHPath",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable code in the function `CaseE05_SSHPath` is executed because the condition on line 9 `if runtime.GOOS != \"plan9\"` is always true based on the static analysis provided. The function `ssh.Dial` is called in line 10, as confirmed by the static analysis constant facts indicating that this line is always reached. The `main` function, which calls `CaseE05_SSHPath`, is executed as part of the normal program flow, verifying that the path to the vulnerable call is live. Therefore, the vulnerability is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

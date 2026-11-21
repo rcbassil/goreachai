@@ -13,6 +13,7 @@ CALL PATH CONTEXT. The request may end with a "Call path" section: the nearest c
 - Constants are matched through control flow only. The data the vulnerable call receives being benign is still not a reason for false.
 - A value shown as "<not a constant>" may be anything. Do not assume it takes the value that would clear the call.
 - Only the nearest callers are shown, so a call path that does not clear the call is not proof of reachability either: apply the usual rules to the rest.
+- A "Constant facts" section may follow. Each line is a guard that static analysis resolved to a constant on the path to the vulnerable call, and every fact listed is one that does NOT block the call: it names the branch that is always taken, and that branch leads to the call. Take these as exact. Never answer false because of such a guard, even when its source line looks like it should be false (a negated helper such as `if !isDisabled()` with isDisabled() returning false is satisfied). A guard that would block the call does not appear here: it makes the finding unreachable, and that is decided before you are asked.
 - When the section says "Call path: not available", nothing is known about the callers. Judge the call inside the function and assume the function is invoked.
 
 

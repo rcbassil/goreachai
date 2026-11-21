@@ -1,0 +1,306 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function `CaseE11_NormPath` contains a deferred anonymous function that recovers from panics and calls `norm.NFC.String(\"x\")`. However, immediately after registering the defer, the function panics with `panic(\"stop\")`. The recovery mechanism within the defer is intended to handle any panic that occurs, which is required behavior. The deferred call to `norm.NFC.String(\"x\")` is designed to execute during the panic unwinding process. Thus, the critical point here is that the core functionality of the method ends prematurely with panic, which is the intended guard for any stray execution. The call itself is intentionally executed within the recovery process whenever a panic occurs. Therefore, the presence of the panic just before its invocation is the expected behavior, meaning there's no unexpected vulnerability exploitation taking place here. Any analysis that transforms this into a vulnerability would thus be a false alarm, because the panic and recovery form part of normal, planned behavior within this context."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e11/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE11_NormPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE11_NormPath$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function `CaseE11_NormPath` contains a deferred anonymous function that recovers from panics and calls `norm.NFC.String(\"x\")`. However, immediately after registering the defer, the function panics with `panic(\"stop\")`. The recovery mechanism within the defer is intended to handle any panic that occurs, which is required behavior. The deferred call to `norm.NFC.String(\"x\")` is designed to execute during the panic unwinding process. Thus, the critical point here is that the core functionality of the method ends prematurely with panic, which is the intended guard for any stray execution. The call itself is intentionally executed within the recovery process whenever a panic occurs. Therefore, the presence of the panic just before its invocation is the expected behavior, meaning there's no unexpected vulnerability exploitation taking place here. Any analysis that transforms this into a vulnerability would thus be a false alarm, because the panic and recovery form part of normal, planned behavior within this context.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseE24_NormPath defines a map of handlers but explicitly calls only the 'noop' handler on line 14. This results in the 'norm' handler, which includes the call to norm.NFC.String and potentially contains the vulnerability, never being executed. Therefore, the vulnerable call is not reached in the normal execution path as the code stands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e24/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE24_NormPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE24_NormPath$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseE24_NormPath defines a map of handlers but explicitly calls only the 'noop' handler on line 14. This results in the 'norm' handler, which includes the call to norm.NFC.String and potentially contains the vulnerability, never being executed. Therefore, the vulnerable call is not reached in the normal execution path as the code stands.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseE15_NormPath: the branch to cases/e15/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e15/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE15_NormPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE15_NormPath",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseE15_NormPath: the branch to cases/e15/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseE23_NormPath has a for loop with the condition `for i := 10; i \u003c 5; i++ { ... }`. This loop condition is always false since 10 is not less than 5, which means the loop body and consequently the vulnerable call `norm.NFC.String(\"x\")` will never execute. Therefore, the vulnerable symbol is never called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e23/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE23_NormPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE23_NormPath",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseE23_NormPath has a for loop with the condition `for i := 10; i \u003c 5; i++ { ... }`. This loop condition is always false since 10 is not less than 5, which means the loop body and consequently the vulnerable call `norm.NFC.String(\"x\")` will never execute. Therefore, the vulnerable symbol is never called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The vulnerable function is executed. The `CaseE17_NormPath` function, which contains the call to `norm.NFC.String`, is invoked by the main function. The `sync.OnceValue` ensures that the lambda function will be called when `get()` is invoked. This lambda function directly calls `norm.NFC.String(\"x\")`. Since `CaseE17_NormPath` is called from `main`, this establishes that the vulnerable path is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e17/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE17_NormPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE17_NormPath$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function is executed. The `CaseE17_NormPath` function, which contains the call to `norm.NFC.String`, is invoked by the main function. The `sync.OnceValue` ensures that the lambda function will be called when `get()` is invoked. This lambda function directly calls `norm.NFC.String(\"x\")`. Since `CaseE17_NormPath` is called from `main`, this establishes that the vulnerable path is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e04/main.go:9 `if x*x \u003c 0 {`: the branch to cases/e04/main.go:10 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e04/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE04_NormPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE04_NormPath",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/e04/main.go:9 `if x*x \u003c 0 {`: the branch to cases/e04/main.go:10 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function `CaseE12_NormPath` is called from the `main` function at line 14. The function has a check `if len(os.Args) \u003e= 1` on line 9, which is always true in a normal run because the program name itself is the first argument in `os.Args`. As a result, the call to `norm.NFC.String(\"x\")` on line 10 will execute whenever the program runs normally. This indicates that the vulnerable function in the GO-2026-5970 advisory is indeed executed, satisfying the reachability requirement. No constant or logical guard prevents this call in normal usages, confirming the vulnerability's reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e12/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE12_NormPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE12_NormPath",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function `CaseE12_NormPath` is called from the `main` function at line 14. The function has a check `if len(os.Args) \u003e= 1` on line 9, which is always true in a normal run because the program name itself is the first argument in `os.Args`. As a result, the call to `norm.NFC.String(\"x\")` on line 10 will execute whenever the program runs normally. This indicates that the vulnerable function in the GO-2026-5970 advisory is indeed executed, satisfying the reachability requirement. No constant or logical guard prevents this call in normal usages, confirming the vulnerability's reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The vulnerable call to norm.NFC.String('x') is executed within a goroutine scheduled by time.AfterFunc. The function CaseE13_NormPath is called directly by main, as shown in the call path. The AfterFunc schedules the closure to run after a brief delay, which includes the call to norm.NFC.String('x') on line 11. The main function waits for the 'done' channel to close, ensuring the AfterFunc executes before the program can exit. There are no guards preventing the execution of the vulnerable call, and the call sequence is straightforward, confirming that the vulnerable function is reachable. Therefore, the code can execute the vulnerable symbol and is a true positive finding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e13/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE13_NormPath$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE13_NormPath$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to norm.NFC.String('x') is executed within a goroutine scheduled by time.AfterFunc. The function CaseE13_NormPath is called directly by main, as shown in the call path. The AfterFunc schedules the closure to run after a brief delay, which includes the call to norm.NFC.String('x') on line 11. The main function waits for the 'done' channel to close, ensuring the AfterFunc executes before the program can exit. There are no guards preventing the execution of the vulnerable call, and the call sequence is straightforward, confirming that the vulnerable function is reachable. Therefore, the code can execute the vulnerable symbol and is a true positive finding.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

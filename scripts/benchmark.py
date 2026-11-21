@@ -9,6 +9,28 @@ not against either tool's own output, and not against the other tool.
     python3 scripts/benchmark.py verify          # check the ground truth by RUNNING every case
     python3 scripts/benchmark.py run --set extended   # run the hybrid pipeline (LLM calls, costs money)
 
+Comparing models and prompt modes. `run` with --provider / --model / --prompt-mode writes one
+directory of SARIF per configuration under outputs/runs/, and `compare` scores them side by
+side against govulncheck and the ground truth:
+
+    python3 scripts/benchmark.py run --set extended --model gpt-4o,gpt-4o-mini --prompt-mode zero-shot,few-shot
+    python3 scripts/benchmark.py run --set extended --model openai:gpt-4o,ollama:llama3 --prompt-mode few-shot
+    python3 scripts/benchmark.py run --set extended --prompt-mode few-shot --repeat 3   # run-to-run variance
+    python3 scripts/benchmark.py compare                          # every run under outputs/runs/
+    python3 scripts/benchmark.py compare --plots outputs/plots    # ...and write the charts (needs matplotlib)
+    python3 scripts/benchmark.py compare outputs/runs/a outputs/runs/b
+    python3 scripts/benchmark.py evaluate --dir outputs/runs/a    # full report for one run
+
+--model takes a comma-separated list; an entry is either a model name (used with --provider,
+default openai) or provider:model. --prompt-mode is a comma-separated list of zero-shot and
+few-shot. The run is the cross product of the two. Which provider, model and prompt mode
+produced a SARIF is read back from the report itself (runs[].properties), so a directory can
+be renamed freely.
+
+Findings that constant propagation proves unreachable (properties.static_proof) never reach
+the LLM. They count as the pipeline's own verdict and are reported separately, so a model
+comparison is not credited, or blamed, for cases it never saw.
+
 Ground truth lives in benchmarks/cases.json, one entry per case, in three sets:
 
   tuning    benchmarks/trial_run_repo   FP1-FP12, FN1-FN8. The LLM prompts were refined after
@@ -48,6 +70,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+RUNS_DIR = OUTPUTS_DIR / "runs"
 MANIFEST = PROJECT_ROOT / "benchmarks" / "cases.json"
 
 # set name -> (report title, SARIF filename infix). The pipeline writes one SARIF per module:
@@ -188,8 +211,8 @@ def run_govulncheck() -> Tuple[Set[str], Set[str]]:
 
 # --------------------------------------------------------------------------- hybrid (SARIF)
 
-def sarif_files() -> List[Path]:
-    return sorted(OUTPUTS_DIR.glob("security_report*.sarif"))
+def sarif_files(directory: Path = OUTPUTS_DIR) -> List[Path]:
+    return sorted(directory.glob("security_report*.sarif"))
 
 
 def result_function_names(result: dict) -> List[str]:
@@ -204,22 +227,57 @@ def result_function_names(result: dict) -> List[str]:
     return names
 
 
-def load_hybrid_verdicts(paths: List[Path]) -> Dict[str, bool]:
+def load_hybrid(paths: List[Path]) -> Tuple[Dict[str, bool], Set[str]]:
     """For each case with at least one matching SARIF result, whether any matching result has
-    properties.is_true_positive set. Only cases with a tracked symbol are considered."""
+    properties.is_true_positive set. Only cases with a tracked symbol are considered.
+
+    Also returns the cases decided by constant propagation alone: every matching result
+    carries properties.static_proof, so no LLM saw them."""
     verdicts: Dict[str, bool] = {}
+    judged_by_llm: Set[str] = set()
+    seen: Set[str] = set()
     for path in paths:
         sarif = json.loads(path.read_text(encoding="utf-8"))
         for run in sarif.get("runs") or []:
             for result in run.get("results") or []:
-                verdict = result.get("properties", {}).get("is_true_positive")
+                props = result.get("properties", {})
                 names = result_function_names(result)
                 for label, case in CASES.items():
                     if case["symbol"] is None or result.get("ruleId") != case["osv_id"]:
                         continue
                     if any(matches_case(n, case["function_names"]) for n in names):
-                        verdicts[label] = verdicts.get(label, False) or bool(verdict)
-    return verdicts
+                        seen.add(label)
+                        verdicts[label] = verdicts.get(label, False) or bool(props.get("is_true_positive"))
+                        if not props.get("static_proof"):
+                            judged_by_llm.add(label)
+    return verdicts, seen - judged_by_llm
+
+
+def run_metadata(paths: List[Path]) -> Dict[str, Optional[str]]:
+    """Provider, model and prompt mode the SARIFs were produced with, from runs[].properties
+    (falling back to the first result that names a model). None for reports written before
+    the model was recorded, or when no finding went to an LLM."""
+    meta: Dict[str, Optional[str]] = {"provider": None, "model": None, "prompt_mode": None}
+    models = set()
+    for path in paths:
+        for run in json.loads(path.read_text(encoding="utf-8")).get("runs") or []:
+            candidates = [run.get("properties", {})] + [r.get("properties", {}) for r in run.get("results") or []]
+            for props in candidates:
+                if props.get("llm_model"):
+                    models.add((props.get("llm_provider"), props["llm_model"], props.get("prompt_mode")))
+                    break
+    if len(models) == 1:
+        meta["provider"], meta["model"], meta["prompt_mode"] = next(iter(models))
+    elif models:
+        meta["model"] = "mixed: " + ", ".join(sorted(f"{p}/{m}" for p, m, _ in models))
+    return meta
+
+
+def describe_run(meta: Dict[str, Optional[str]]) -> str:
+    if not meta["model"]:
+        return "unknown model (report has no llm_model property)"
+    who = f"{meta['provider']}/{meta['model']}" if meta["provider"] else meta["model"]
+    return f"{who}, {meta['prompt_mode'] or 'unknown prompt mode'}"
 
 
 def sarif_name(set_name: str, module: str) -> str:
@@ -245,16 +303,29 @@ def mark_missing_as_not_flagged(verdicts: Dict[str, bool], sarifs: List[Path]) -
 
 # --------------------------------------------------------------------------- evaluate
 
-def cmd_evaluate(args) -> int:
-    sarifs = sarif_files()
+def evaluate_run(directory: Path) -> dict:
+    """Everything the scoring needs from one directory of SARIFs."""
+    sarifs = sarif_files(directory)
     if not sarifs:
-        raise SystemExit(f"No security_report*.sarif found in {OUTPUTS_DIR} - run the pipeline first.")
+        raise SystemExit(f"No security_report*.sarif found in {directory} - run the pipeline first.")
+    verdicts, static_only = load_hybrid(sarifs)
+    no_finding = mark_missing_as_not_flagged(verdicts, sarifs)
+    return {
+        "dir": directory, "sarifs": sarifs, "verdicts": verdicts, "no_finding": no_finding,
+        "covered": set(verdicts), "flagged": {l for l, v in verdicts.items() if v},
+        "static": static_only, "meta": run_metadata(sarifs),
+    }
+
+
+def cmd_evaluate(args) -> int:
+    directory = Path(args.dir) if args.dir else OUTPUTS_DIR
+    run = evaluate_run(directory)
+    sarifs, hybrid_hits, no_finding, static_only = run["sarifs"], run["verdicts"], run["no_finding"], run["static"]
 
     print("=" * 78)
     print(f"Running govulncheck on {len(targets())} targets (one per program, see module docstring)...")
     gv_covered, gv_flagged = run_govulncheck()
-    hybrid_hits = load_hybrid_verdicts(sarifs)
-    no_finding = mark_missing_as_not_flagged(hybrid_hits, sarifs)
+    print(f"Hybrid run: {describe_run(run['meta'])}  [{directory}]")
     if no_finding:
         print(f"Cases with no pipeline finding at all (scored as 'not flagged'): {sorted(no_finding)}")
     print("Hybrid verdicts read from: " + ", ".join(p.name for p in sarifs))
@@ -270,7 +341,7 @@ def cmd_evaluate(args) -> int:
     print(f"Cases the hybrid pipeline has an LLM verdict for: {sorted(hybrid_covered) or 'none'}")
 
     print("\nPer case:")
-    print(f"{'Case':6} {'Set':9} {'Truth':12} {'Symbol tracked?':17} {'govulncheck':18} {'Hybrid':10}")
+    print(f"{'Case':6} {'Set':9} {'Truth':12} {'Symbol tracked?':17} {'govulncheck':18} {'Hybrid':20}")
     for label, case in CASES.items():
         truth = "reachable" if case["reachable"] else "unreachable"
         tracked = "yes" if case["symbol"] else "no"
@@ -278,9 +349,15 @@ def cmd_evaluate(args) -> int:
         hv = "no data"
         if label in hybrid_hits:
             hv = "reachable" if hybrid_hits[label] else "unreachable"
-        print(f"{label:6} {case['set']:9} {truth:12} {tracked:17} {gv:18} {hv:10}")
+            if label in static_only:
+                hv += " (static)"
+        print(f"{label:6} {case['set']:9} {truth:12} {tracked:17} {gv:18} {hv:20}")
 
-    hybrid_flagged = {l for l, v in hybrid_hits.items() if v}
+    hybrid_flagged = run["flagged"]
+    if static_only:
+        wrong_static = sorted(l for l in static_only if CASES[l]["reachable"])
+        print(f"\nCleared by constant propagation without the LLM: {sorted(static_only)}")
+        print(f"  ...of those, wrongly (the case is reachable): {wrong_static or 'none'}")
 
     print("\n" + "=" * 78)
     print("SCORES (govulncheck), over the cases it actually evaluated:")
@@ -363,6 +440,106 @@ def cmd_evaluate(args) -> int:
     report("UNBIASED SET (held-out + extended: never used to tune the prompts) - the headline result",
            overlap & labels_in(*UNBIASED))
     report("ALL SHARED CASES", overlap)
+    return 0
+
+
+# --------------------------------------------------------------------------- compare
+
+def cmd_compare(args) -> int:
+    """Scores several runs (directories of SARIF) side by side, and against govulncheck, on the
+    cases every one of them has a verdict for - otherwise a run that covered more cases would
+    look better or worse for that reason alone."""
+    if args.dirs:
+        dirs = [Path(d) for d in args.dirs]
+    else:
+        dirs = sorted(d for d in RUNS_DIR.glob("*") if d.is_dir() and sarif_files(d)) if RUNS_DIR.is_dir() else []
+    if not dirs:
+        raise SystemExit(f"No runs to compare. Produce some with `run --model ... --prompt-mode ...` "
+                         f"(they land in {RUNS_DIR}), or pass directories.")
+
+    runs = []
+    for i, d in enumerate(dirs, 1):
+        r = evaluate_run(d)
+        r["id"] = f"R{i}"
+        runs.append(r)
+
+    print("=" * 78)
+    print(f"Running govulncheck on {len(targets())} targets...")
+    gv_covered, gv_flagged = run_govulncheck()
+    print("=" * 78)
+    print("\nRuns:")
+    for r in runs:
+        print(f"  {r['id']:4} {describe_run(r['meta'])}   [{r['dir']}]")
+
+    shared = gv_covered.intersection(*(r["covered"] for r in runs))
+    dropped = sorted((gv_covered & set.union(*(r["covered"] for r in runs))) - shared)
+    print(f"\nScored on the {len(shared)} cases that govulncheck and every run above have a verdict for.")
+    if dropped:
+        print(f"Left out because at least one run has none: {dropped}")
+    if not shared:
+        return 1
+
+    fmt = lambda v: "n/a" if v is None else f"{v:.2f}"
+    contenders = [("govulncheck", gv_flagged, set())] + [(f"{r['id']} {r['meta']['model'] or r['dir'].name}"
+                                                          + (f" ({r['meta']['prompt_mode']})" if r["meta"]["prompt_mode"] else ""),
+                                                          r["flagged"], r["static"]) for r in runs]
+    width = max(len(name) for name, _, _ in contenders)
+
+    def correct(flagged: Set[str], label: str) -> bool:
+        return (label in flagged) == CASES[label]["reachable"]
+
+    def table(title: str, subset: Set[str]) -> None:
+        neg = sum(1 for l in subset if not CASES[l]["reachable"])
+        pos = len(subset) - neg
+        print(f"\n  {title} ({len(subset)} cases: {pos} reachable, {neg} unreachable)")
+        if not subset:
+            print("    no cases")
+            return
+        print(f"  {'':{width}} {'TP':>3} {'FP':>3} {'FN':>3} {'Prec':>6} {'Recall':>7} {'Unreach. cleared':>17} {'Static':>7}")
+        for name, flagged, static in contenders:
+            sc = score(flagged & subset, CASES, subset)
+            cleared = neg - sc["fp"]
+            print(f"  {name:{width}} {sc['tp']:>3} {sc['fp']:>3} {sc['fn']:>3} {fmt(sc['precision']):>6} "
+                  f"{fmt(sc['recall']):>7} {f'{cleared}/{neg}':>17} {len(static & subset):>7}")
+
+    print("\n" + "=" * 78)
+    print("SCORES  (Static = cases cleared by constant propagation alone, no LLM involved)")
+    table("UNBIASED SET (held-out + extended) - the headline result", shared & labels_in(*UNBIASED))
+    for name, (title, _) in SETS.items():
+        table(title, shared & labels_in(name))
+    table("ALL SHARED CASES", shared)
+
+    wrong = sorted((l for l in shared if any(not correct(f, l) for _, f, _ in contenders)),
+                   key=lambda l: (len(l), l))
+    print("\n" + "=" * 78)
+    if not wrong:
+        print("Every contender is right on every shared case.")
+        if args.plots:
+            for path in make_plots(Path(args.plots), runs, gv_flagged, shared):
+                print(f"wrote {path}")
+        return 0
+    print("Cases where at least one contender is wrong")
+    print("  ok = correct, MISS = reachable but not flagged, FALSE+ = unreachable but flagged; (s) = static proof\n")
+    heads = ["govulncheck"] + [r["id"] for r in runs]
+    print(f"  {'Case':5} {'Truth':12} " + " ".join(f"{h:>11}" for h in heads) + "  Mechanism")
+    for l in wrong:
+        cells = []
+        for _, flagged, static in contenders:
+            if correct(flagged, l):
+                cell = "ok"
+            else:
+                cell = "MISS" if CASES[l]["reachable"] else "FALSE+"
+            cells.append(cell + (" (s)" if l in static else ""))
+        truth = "reachable" if CASES[l]["reachable"] else "unreachable"
+        print(f"  {l:5} {truth:12} " + " ".join(f"{c:>11}" for c in cells) + f"  {CASES[l]['mechanism']}")
+
+    disagree = sorted(l for l in shared if len({l in r["flagged"] for r in runs}) > 1)
+    if len(runs) > 1:
+        print(f"\nCases the runs disagree on: {disagree or 'none'}")
+    if args.plots:
+        print()
+        for path in make_plots(Path(args.plots), runs, gv_flagged, shared):
+            print(f"wrote {path}")
     return 0
 
 
@@ -451,36 +628,420 @@ def cmd_verify(args) -> int:
 
 # --------------------------------------------------------------------------- run
 
+API_KEYS = {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "ollama": None}
+PROMPT_MODES = ("zero-shot", "few-shot")
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-") or "default"
+
+
+def run_configs(args) -> List[dict]:
+    """The (provider, model, prompt mode, repeat) combinations `run` should execute. Empty
+    when none of --provider/--model/--prompt-mode was given: the old single run that writes
+    flat into outputs/ with whatever goreachai defaults (and any pass-through flags) say."""
+    if not (args.provider or args.model or args.prompt_mode):
+        return []
+    default_provider = args.provider or "openai"
+    models = [m for m in (args.model or "").split(",") if m.strip()] or [""]
+    modes = [m.strip() for m in (args.prompt_mode or "few-shot").split(",") if m.strip()]
+    for mode in modes:
+        if mode not in PROMPT_MODES:
+            raise SystemExit(f"--prompt-mode: {mode!r} is not one of {', '.join(PROMPT_MODES)}")
+    configs = []
+    for entry in models:
+        # "provider:model", but only when the prefix is a provider: ollama tags are
+        # themselves "name:tag" (llama3:8b).
+        head, sep, tail = entry.strip().partition(":")
+        provider, model = (head, tail) if sep and head in API_KEYS else (default_provider, entry.strip())
+        if provider not in API_KEYS:
+            raise SystemExit(f"--provider {provider!r} is not one of {', '.join(API_KEYS)}")
+        for mode in modes:
+            for rep in range(1, args.repeat + 1):
+                tag = f"{provider}-{model or 'default'}-{mode}" + (f"-r{rep}" if args.repeat > 1 else "")
+                configs.append({"provider": provider, "model": model, "mode": mode, "tag": slug(tag)})
+    return configs
+
+
 def cmd_run(args) -> int:
     """Runs cmd/goreachai once per (set, module), filtered to just that module's scorable cases
-    so only one LLM call per case is made. Writes outputs/security_report-<infix><short>.sarif."""
-    if not args.dry_run and "--provider" not in args.extra and not os.environ.get("OPENAI_API_KEY"):
-        raise SystemExit("OPENAI_API_KEY is not set (or pass --provider gemini|ollama).")
+    so only one LLM call per case is made. Without --provider/--model/--prompt-mode it writes
+    outputs/security_report-<infix><short>.sarif. With them it runs every combination and
+    writes each to its own directory, outputs/runs/<provider>-<model>-<mode>/, which `compare`
+    then reads."""
+    configs = run_configs(args)
+    if not configs:
+        configs = [{"provider": None, "model": None, "mode": None, "tag": None}]
+        if not args.dry_run and "--provider" not in args.extra and not os.environ.get("OPENAI_API_KEY"):
+            raise SystemExit("OPENAI_API_KEY is not set (or pass --provider gemini|ollama).")
+    elif not args.dry_run:
+        for provider in sorted({c["provider"] for c in configs}):
+            key = API_KEYS[provider]
+            if key and not os.environ.get(key):
+                raise SystemExit(f"{key} is not set (needed for provider {provider}).")
+
     wanted = list(SETS) if args.set == "all" else [args.set]
-    for set_name in wanted:
-        for module in MODULE_SHORT:
-            mine = [c for c in CASES.values() if c["set"] == set_name and c["module"] == module and c["symbol"]]
-            if not mine:
-                continue
-            repos = {c["target"]["repo"] for c in mine}
-            names = [n for c in mine for n in c["function_names"]]
-            # closures are reported as <name>$1, <name>$2...; include those variants
-            names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
-            out = f"outputs/{sarif_name(set_name, module)}"
-            cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
-                   "--vulns", "./data/vulndb/ID", "--module", module,
-                   "--extractor", "pkg/static/extract_paths.go",
-                   "--filter-functions", ",".join(dict.fromkeys(names)),
-                   "--filter-osv", ",".join(sorted({c["osv_id"] for c in mine})),
-                   "--output", out, *args.extra]
-            print(f"=== [{set_name}] {module}: {len(mine)} cases -> {out}", flush=True)
-            if args.dry_run:
-                print("   ", " ".join(cmd))
-                continue
-            subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
+    for cfg in configs:
+        out_dir = Path("outputs") / "runs" / cfg["tag"] if cfg["tag"] else Path("outputs")
+        if cfg["tag"]:
+            print(f"\n##### {cfg['provider']} / {cfg['model'] or 'default model'} / {cfg['mode']}  ->  {out_dir}", flush=True)
+            if not args.dry_run:
+                (PROJECT_ROOT / out_dir).mkdir(parents=True, exist_ok=True)
+        for set_name in wanted:
+            for module in MODULE_SHORT:
+                mine = [c for c in CASES.values() if c["set"] == set_name and c["module"] == module and c["symbol"]]
+                if not mine:
+                    continue
+                repos = {c["target"]["repo"] for c in mine}
+                names = [n for c in mine for n in c["function_names"]]
+                # closures are reported as <name>$1, <name>$2...; include those variants
+                names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
+                out = out_dir / sarif_name(set_name, module)
+                if args.resume and (PROJECT_ROOT / out).exists():
+                    print(f"=== [{set_name}] {module}: {out} exists, skipping (--resume)", flush=True)
+                    continue
+                cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
+                       "--vulns", "./data/vulndb/ID", "--module", module,
+                       "--extractor", "pkg/static/extract_paths.go",
+                       "--filter-functions", ",".join(dict.fromkeys(names)),
+                       "--filter-osv", ",".join(sorted({c["osv_id"] for c in mine})),
+                       "--output", str(out)]
+                if cfg["tag"]:
+                    cmd += ["--provider", cfg["provider"], "--prompt-mode", cfg["mode"]]
+                    if cfg["model"]:
+                        cmd += ["--model", cfg["model"]]
+                cmd += args.extra
+                print(f"=== [{set_name}] {module}: {len(mine)} cases -> {out}", flush=True)
+                if args.dry_run:
+                    print("   ", " ".join(cmd))
+                    continue
+                subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
     if not args.dry_run:
-        print("\nDone. Score it with: python3 scripts/benchmark.py")
+        if any(c["tag"] for c in configs):
+            print("\nDone. Compare the runs with: python3 scripts/benchmark.py compare")
+        else:
+            print("\nDone. Score it with: python3 scripts/benchmark.py")
     return 0
+
+
+# --------------------------------------------------------------------------- plots
+
+# Palette: the validated categorical order (blue, orange, aqua, ...; first three pass the
+# all-pairs colour-blind gates) with the neutral/status tokens. A configuration (model +
+# prompt mode) keeps its colour AND its marker shape in every chart, and anything past the
+# first three also relies on direct labels, since colour alone no longer separates it.
+INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8984"
+SURFACE, GRID = "#fcfcfb", "#e6e5e1"
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+MARKERS = ["o", "s", "^", "D", "P", "X", "v", "*"]
+GOVULNCHECK = "#6f6e69"                 # the baseline is not a configuration: neutral, not a series colour
+OK_CELL, MISS_CELL, FALSEPOS_CELL = "#e6e5e1", "#d03b3b", "#ec835a"   # recessive "correct"; status critical / serious
+STATIC_FILL, LLM_FILL = "#184f95", "#86b6ef"                          # blue ramp steps 600 / 250: who cleared it
+MAX_CONFIGS = len(SERIES)
+
+
+def _pyplot():
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        raise SystemExit("--plots needs matplotlib: run `uv sync` (it is a project dependency) or `pip install matplotlib`.")
+    plt.rcParams.update({
+        "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+        "text.color": INK, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
+        "axes.edgecolor": GRID, "font.size": 10, "axes.titlesize": 12,
+    })
+    return plt
+
+
+def _head(fig, title: str, subtitle: str) -> None:
+    """Title and subtitle at a fixed distance from the top edge, so tall figures do not drift."""
+    h = fig.get_figheight()
+    fig.text(0.015, 1 - 0.15 / h, title, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)
+    fig.text(0.015, 1 - 0.5 / h, subtitle, ha="left", va="top", fontsize=9.5, color=INK2)
+
+
+def _clean(ax, grid_axis: str = "x") -> None:
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(length=0)
+    ax.set_axisbelow(True)
+    ax.grid(axis=grid_axis, color=GRID, linewidth=0.8)
+
+
+def _save(plt, fig, out_dir: Path, name: str) -> List[Path]:
+    paths = []
+    for ext in ("png", "svg"):
+        path = out_dir / f"{name}.{ext}"
+        fig.savefig(path, dpi=200)
+        paths.append(path)
+    plt.close(fig)
+    return paths
+
+
+def _configs(runs: List[dict]) -> List[dict]:
+    """Group runs that share a model and prompt mode (the repeats of one configuration), in the
+    order they first appear, and give each its colour and marker."""
+    groups: Dict[Tuple[str, str], dict] = {}
+    for r in runs:
+        m = r["meta"]
+        key = (m["model"] or r["dir"].name, m["prompt_mode"] or "")
+        g = groups.setdefault(key, {"label": " ".join(p for p in key if p), "runs": []})
+        g["runs"].append(r)
+    configs = list(groups.values())
+    if len(configs) > MAX_CONFIGS:
+        print(f"Plots: {len(configs)} configurations, only the first {MAX_CONFIGS} are drawn.")
+        configs = configs[:MAX_CONFIGS]
+    for i, c in enumerate(configs):
+        c["color"], c["marker"] = SERIES[i], MARKERS[i]
+    return configs
+
+
+def plot_precision_recall(plt, out_dir, configs, gv_flagged, subset, scope):
+    """One dot per run, a ring at each configuration's mean: shows both the gap to govulncheck
+    and how much of any gap between configurations is just run-to-run noise."""
+    from matplotlib.lines import Line2D
+    pts = []   # (recall, precision, color, marker, label)
+    g = score(gv_flagged & subset, CASES, subset)
+    pts.append((g["recall"], g["precision"], GOVULNCHECK, "o", "govulncheck"))
+    for c in configs:
+        c["scores"] = [score(r["flagged"] & subset, CASES, subset) for r in c["runs"]]
+        for s in c["scores"]:
+            pts.append((s["recall"], s["precision"], c["color"], c["marker"], c["label"]))
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    fig, ax = plt.subplots(figsize=(7.6, 5.6))
+    fig.subplots_adjust(top=0.84, left=0.1, right=0.97, bottom=0.12)
+    _clean(ax, "both")
+    lo_x, lo_y = max(0.0, min(xs) - 0.1), max(0.0, min(ys) - 0.1)
+    ax.set_xlim(lo_x, 1.03)
+    ax.set_ylim(lo_y, 1.03)
+    ax.set_xlabel("Recall: reachable cases found")
+    ax.set_ylabel("Precision: flagged cases that are reachable")
+
+    stacked: Dict[Tuple[float, float, str], int] = {}
+    for x, y, color, marker, label in pts:
+        stacked[(round(x, 4), round(y, 4), label)] = stacked.get((round(x, 4), round(y, 4), label), 0) + 1
+    drawn = set()
+    for x, y, color, marker, label in pts:
+        k = (round(x, 4), round(y, 4), label)
+        if k in drawn:
+            continue
+        drawn.add(k)
+        ax.scatter([x], [y], s=95, color=color, marker=marker, edgecolors=SURFACE, linewidths=2, zorder=3)
+        if stacked[k] > 1:   # several runs landed on exactly the same point
+            ax.annotate(f"×{stacked[k]}", (x, y), xytext=(8, -12), textcoords="offset points", fontsize=8.5, color=INK2)
+    for c in configs:
+        if len(c["scores"]) > 1:
+            mx = sum(s["recall"] for s in c["scores"]) / len(c["scores"])
+            my = sum(s["precision"] for s in c["scores"]) / len(c["scores"])
+            ax.scatter([mx], [my], s=330, facecolors="none", edgecolors=c["color"], linewidths=1.6, marker="o", zorder=2)
+    ax.annotate("govulncheck", (g["recall"], g["precision"]), xytext=(-8, 10), textcoords="offset points",
+                ha="right", fontsize=9.5, color=INK2)
+    handles = [Line2D([], [], marker="o", color="none", markerfacecolor=GOVULNCHECK, markeredgecolor=SURFACE,
+                      markersize=9, label="govulncheck")]
+    handles += [Line2D([], [], marker=c["marker"], color="none", markerfacecolor=c["color"], markeredgecolor=SURFACE,
+                       markersize=9, label=f"{c['label']} (n={len(c['runs'])})") for c in configs]
+    if any(len(c["runs"]) > 1 for c in configs):
+        handles.append(Line2D([], [], marker="o", color="none", markerfacecolor="none", markeredgecolor=INK2,
+                              markersize=14, label="mean of a configuration's runs"))
+    ax.legend(handles=handles, loc="lower left", frameon=False, fontsize=9, labelcolor=INK2)
+    _head(fig, "Precision against recall", f"{scope}. One dot per run; top right is best.")
+    return _save(plt, fig, out_dir, "1_precision_recall")
+
+
+def plot_case_heatmap(plt, out_dir, configs, gv_flagged, subset, scope):
+    """Every case against every contender. Correct cells recede; the two kinds of error carry
+    the colour, and a dot marks a verdict made by constant propagation with no LLM involved."""
+    from matplotlib.patches import Rectangle
+    cols = [("govulncheck", gv_flagged, set(), GOVULNCHECK)]
+    for c in configs:
+        for i, r in enumerate(c["runs"], 1):
+            cols.append((f"{r['id']}", r["flagged"], r["static"], c["color"]))
+
+    def wrong(flagged, l):
+        return (l in flagged) != CASES[l]["reachable"]
+
+    def errors(l):
+        return sum(wrong(f, l) for _, f, _, _ in cols[1:])
+
+    blocks = []
+    for reachable, title in ((True, "Reachable: should be flagged"), (False, "Unreachable: should be cleared")):
+        ls = sorted((l for l in subset if CASES[l]["reachable"] == reachable), key=lambda l: (-errors(l), len(l), l))
+        blocks.append((title, ls))
+    n_rows = sum(len(ls) for _, ls in blocks) + len(blocks)
+    fig_h = 2.3 + 0.27 * n_rows
+    fig, ax = plt.subplots(figsize=(9.0, fig_h))
+    fig.subplots_adjust(top=1 - 1.25 / fig_h, left=0.4, right=0.98, bottom=0.75 / fig_h)
+    ax.set_xlim(0, len(cols))
+    ax.set_ylim(n_rows, -0.4)
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+    ax.set_yticks([])
+    ax.xaxis.tick_top()
+    ax.set_xticks([i + 0.5 for i in range(len(cols))])
+    ax.set_xticklabels([c[0] for c in cols], fontsize=8.5)
+    ax.tick_params(length=0, pad=2)
+
+    # a coloured band over each configuration's columns, named, so R1..R6 are not anonymous
+    bands = [("govulncheck", GOVULNCHECK, 0, 1)]
+    col = 1
+    for c in configs:
+        bands.append((c["label"], c["color"], col, col + len(c["runs"])))
+        col += len(c["runs"])
+    for label, color, a, b in bands:
+        ax.plot([a + 0.04, b - 0.04], [-1.15, -1.15], color=color, linewidth=3, solid_capstyle="butt", clip_on=False)
+        if label != "govulncheck":
+            ax.text((a + b) / 2, -1.45, label, ha="center", va="bottom", fontsize=8.5, color=INK2, clip_on=False)
+
+    import textwrap
+    row = 0
+    for title, ls in blocks:
+        ax.text(-0.02, row + 0.5, title, transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=9, fontweight="bold", color=INK)
+        row += 1
+        for l in ls:
+            mech = textwrap.shorten(CASES[l]["mechanism"], width=42, placeholder="...")
+            ax.text(-0.02, row + 0.5, f"{l}  {mech}", transform=ax.get_yaxis_transform(),
+                    ha="right", va="center", fontsize=8.3, color=INK2)
+            for j, (_, flagged, static, _) in enumerate(cols):
+                bad = wrong(flagged, l)
+                color = (MISS_CELL if CASES[l]["reachable"] else FALSEPOS_CELL) if bad else OK_CELL
+                ax.add_patch(Rectangle((j + 0.04, row + 0.06), 0.92, 0.88, facecolor=color, edgecolor="none"))
+                if bad:
+                    ax.text(j + 0.5, row + 0.52, "MISS" if CASES[l]["reachable"] else "FP", ha="center", va="center",
+                            fontsize=7.5, fontweight="bold", color="white" if CASES[l]["reachable"] else INK)
+                elif l in static:
+                    ax.scatter([j + 0.5], [row + 0.5], s=14, color=STATIC_FILL, zorder=3)
+            row += 1
+    handles = [Rectangle((0, 0), 1, 1, facecolor=OK_CELL, label="correct"),
+               Rectangle((0, 0), 1, 1, facecolor=MISS_CELL, label="MISS: reachable, not flagged"),
+               Rectangle((0, 0), 1, 1, facecolor=FALSEPOS_CELL, label="FP: unreachable, flagged")]
+    from matplotlib.lines import Line2D
+    handles.append(Line2D([], [], marker="o", color="none", markerfacecolor=STATIC_FILL, markersize=5,
+                          label="cleared by constant propagation, no LLM"))
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.015, 0.004), ncol=2, frameon=False, fontsize=8.3,
+               labelcolor=INK2, columnspacing=1.4)
+    _head(fig, "Where each contender is right and wrong", f"{scope}. Sorted by how many runs get the case wrong.")
+    return _save(plt, fig, out_dir, "2_case_heatmap")
+
+
+def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope):
+    """For the unreachable cases only: how each contender disposed of them. Separates what the
+    free, deterministic stage cleared from what depended on the model."""
+    neg = {l for l in subset if not CASES[l]["reachable"]}
+    bars = [("govulncheck", {"gv": len(neg - gv_flagged), "fp": len(neg & gv_flagged)})]
+    colors_of_label = [GOVULNCHECK]
+    for c in configs:
+        for r in c["runs"]:
+            wrong = neg & r["flagged"]
+            static = (neg - wrong) & r["static"]
+            bars.append((f"{r['id']}  {c['label']}", {"static": len(static), "llm": len(neg - wrong) - len(static),
+                                                      "fp": len(wrong)}))
+            colors_of_label.append(c["color"])
+    fig_h = 1.9 + 0.42 * len(bars)
+    fig, ax = plt.subplots(figsize=(8.4, fig_h))
+    fig.subplots_adjust(top=1 - 1.3 / fig_h, left=0.27, right=0.97, bottom=0.12)
+    _clean(ax, "x")
+    order = [("static", STATIC_FILL, "Cleared by constant propagation (no LLM)", "white"),
+             ("llm", LLM_FILL, "Cleared by the LLM", INK),
+             ("gv", GOVULNCHECK, "Cleared by govulncheck", "white"),
+             ("fp", FALSEPOS_CELL, "Wrongly flagged as reachable", INK)]
+    for y, (name, parts) in enumerate(bars):
+        left = 0
+        for key, color, _, text_color in order:
+            n = parts.get(key, 0)
+            if n:
+                ax.barh(y, n, left=left, height=0.62, color=color, edgecolor=SURFACE, linewidth=2)
+                ax.text(left + n / 2, y, str(n), ha="center", va="center", fontsize=8.5, color=text_color)
+                left += n
+    ax.set_yticks(range(len(bars)))
+    ax.set_yticklabels([b[0] for b in bars], fontsize=8.8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, len(neg))
+    ax.set_xticks(range(0, len(neg) + 1, 5 if len(neg) > 10 else 1))
+    ax.set_xlabel(f"Unreachable cases (out of {len(neg)})")
+    from matplotlib.patches import Patch
+    used = {k for _, p in bars for k in p if p[k]}
+    ax.legend(handles=[Patch(facecolor=c, label=lab) for k, c, lab, _ in order if k in used], frameon=False,
+              fontsize=8.5, labelcolor=INK2, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2)
+    _head(fig, "How the unreachable cases were cleared", f"{scope}. Dark blue is deterministic and identical for every model.")
+    return _save(plt, fig, out_dir, "3_verdict_sources")
+
+
+def plot_category_accuracy(plt, out_dir, configs, gv_flagged, subset, scope):
+    """Share of cases each contender gets right, by kind of case. For a configuration with
+    repeats the bar is the mean and the whisker spans its best and worst run."""
+    cats: Dict[str, List[str]] = {}
+    for l in sorted(subset):
+        c = CASES[l]
+        cats.setdefault(f"{'reachable' if c['reachable'] else 'unreachable'} / {c['difficulty']}", []).append(l)
+    names = sorted(cats)
+    entities = [("govulncheck", GOVULNCHECK, [gv_flagged])] + [(c["label"], c["color"], [r["flagged"] for r in c["runs"]])
+                                                              for c in configs]
+
+    def rate(flagged, ls):
+        return sum((l in flagged) == CASES[l]["reachable"] for l in ls) / len(ls)
+
+    k = len(entities)
+    height = 0.8 / k
+    fig_h = 1.9 + 0.52 * len(names) * max(1, k * 0.55)
+    fig, ax = plt.subplots(figsize=(8.4, fig_h))
+    fig.subplots_adjust(top=1 - 1.3 / fig_h, left=0.27, right=0.97, bottom=0.1)
+    _clean(ax, "x")
+    for i, name in enumerate(names):
+        for j, (label, color, flags) in enumerate(entities):
+            rs = [rate(f, cats[name]) for f in flags]
+            y = i - 0.4 + height * (j + 0.5)
+            mean = sum(rs) / len(rs)
+            ax.barh(y, mean, height=height * 0.86, color=color, edgecolor=SURFACE, linewidth=1.5)
+            if mean == 0:   # a zero-length bar is indistinguishable from a missing one
+                ax.text(0.008, y, "0%", ha="left", va="center", fontsize=8.5, color=INK2)
+            if len(rs) > 1 and max(rs) != min(rs):
+                ax.plot([min(rs), max(rs)], [y, y], color=INK, linewidth=1.3, solid_capstyle="butt", zorder=4)
+                for e in (min(rs), max(rs)):
+                    ax.plot([e, e], [y - height * 0.22, y + height * 0.22], color=INK, linewidth=1.3, zorder=4)
+    ax.set_yticks(range(len(names)))
+    ax.set_yticklabels([f"{n}  (n={len(cats[n])})" for n in names], fontsize=8.8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.0)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_xlabel("Cases judged correctly")
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(facecolor=c, label=n) for n, c, _ in entities], frameon=False, fontsize=8.5,
+              labelcolor=INK2, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=min(k, 3))
+    sub = f"{scope}. Whisker: best and worst run of a configuration." if any(len(c["runs"]) > 1 for c in configs) else f"{scope}."
+    _head(fig, "Accuracy by kind of case", sub)
+    return _save(plt, fig, out_dir, "4_category_accuracy")
+
+
+def write_summary_csv(path: Path, configs, gv_flagged, subset) -> None:
+    rows = [("contender", "run", "tp", "fp", "fn", "precision", "recall", "cleared_by_constant_propagation")]
+    g = score(gv_flagged & subset, CASES, subset)
+    rows.append(("govulncheck", "", g["tp"], g["fp"], g["fn"], g["precision"], g["recall"], 0))
+    for c in configs:
+        for r in c["runs"]:
+            s = score(r["flagged"] & subset, CASES, subset)
+            rows.append((c["label"], r["id"], s["tp"], s["fp"], s["fn"], s["precision"], s["recall"],
+                         len(r["static"] & subset)))
+    path.write_text("\n".join(",".join("" if v is None else str(v) for v in row) for row in rows) + "\n")
+
+
+def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], shared: Set[str]) -> List[Path]:
+    """The four charts of `compare --plots`, as PNG and SVG, plus summary.csv as the table view."""
+    plt = _pyplot()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subset = shared & labels_in(*UNBIASED) or shared
+    scope = (f"{len(subset)} cases never used to tune the prompts" if shared & labels_in(*UNBIASED)
+             else f"{len(subset)} shared cases")
+    configs = _configs(runs)
+    written: List[Path] = []
+    for fn in (plot_precision_recall, plot_case_heatmap, plot_verdict_sources, plot_category_accuracy):
+        written += fn(plt, out_dir, configs, gv_flagged, subset, scope)
+    write_summary_csv(out_dir / "summary.csv", configs, gv_flagged, subset)
+    return written + [out_dir / "summary.csv"]
 
 
 # --------------------------------------------------------------------------- cli
@@ -488,15 +1049,27 @@ def cmd_run(args) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("evaluate", help="score govulncheck and the hybrid against ground truth (default)")
+    ev = sub.add_parser("evaluate", help="score govulncheck and the hybrid against ground truth (default)")
+    ev.add_argument("--dir", help="directory of SARIF reports to score (default: outputs/)")
+    cmp_ = sub.add_parser("compare", help="score several runs (models / prompt modes) side by side")
+    cmp_.add_argument("dirs", nargs="*", help="run directories (default: every directory under outputs/runs/)")
+    cmp_.add_argument("--plots", metavar="DIR", help="also write four charts (PNG + SVG) and summary.csv to DIR")
     sub.add_parser("verify", help="check the ground truth in cases.json by running every case")
     run = sub.add_parser("run", help="run the hybrid pipeline (paid LLM calls) to produce SARIF reports")
     run.add_argument("--set", choices=[*SETS, "all"], default="extended")
     run.add_argument("--dry-run", action="store_true", help="print the commands without running them")
-    # anything not recognised after `run` (e.g. --prompt-mode zero-shot) is passed to goreachai
+    run.add_argument("--provider", help="default provider for --model entries without one: openai, gemini, ollama")
+    run.add_argument("--model", help="comma-separated models, each `name` or `provider:name` (default: the provider's default)")
+    run.add_argument("--prompt-mode", help="comma-separated: zero-shot, few-shot (default few-shot when any of these flags is used)")
+    run.add_argument("--repeat", type=int, default=1, help="run each configuration this many times, to measure run-to-run variance")
+    run.add_argument("--resume", action="store_true", help="skip a module whose SARIF already exists in the run directory")
+    # anything not recognised after `run` (e.g. --max-llm-calls 50) is passed to goreachai
     args, unknown = parser.parse_known_args(sys.argv[1:] or ["evaluate"])
     args.extra = unknown
-    return {"evaluate": cmd_evaluate, "verify": cmd_verify, "run": cmd_run}[args.command or "evaluate"](args)
+    if args.command in (None, "evaluate"):
+        args.dir = getattr(args, "dir", None)
+    return {"evaluate": cmd_evaluate, "compare": cmd_compare, "verify": cmd_verify,
+            "run": cmd_run}[args.command or "evaluate"](args)
 
 
 if __name__ == "__main__":

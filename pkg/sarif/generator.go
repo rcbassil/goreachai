@@ -15,8 +15,17 @@ type SARIFReport struct {
 }
 
 type SARIFRun struct {
-	Tool    SARIFTool     `json:"tool"`
-	Results []SARIFResult `json:"results"`
+	Tool       SARIFTool     `json:"tool"`
+	Results    []SARIFResult `json:"results"`
+	Properties RunProperties `json:"properties,omitempty"`
+}
+
+// RunProperties records how the triage was run, so reports from different runs can be
+// compared. Empty when no finding went to an LLM.
+type RunProperties struct {
+	LLMProvider string `json:"llm_provider,omitempty"`
+	LLMModel    string `json:"llm_model,omitempty"`
+	PromptMode  string `json:"prompt_mode,omitempty"`
 }
 
 type SARIFTool struct {
@@ -69,6 +78,8 @@ type AugmentedFinding struct {
 	analyzer.UnifiedFinding
 	LLMAssessment *llm.Assessment `json:"llm_assessment,omitempty"`
 	PromptMode    llm.PromptMode  `json:"prompt_mode,omitempty"`
+	LLMProvider   string          `json:"llm_provider,omitempty"`
+	LLMModel      string          `json:"llm_model,omitempty"`
 }
 
 // ResultProperties represents custom properties attached to each SARIF result
@@ -81,6 +92,8 @@ type ResultProperties struct {
 	LLMReasoning     string  `json:"llm_reasoning,omitempty"`
 	StaticProof      string  `json:"static_proof,omitempty"` // set when constant propagation cleared the finding without the LLM
 	PromptMode       string  `json:"prompt_mode,omitempty"`
+	LLMProvider      string  `json:"llm_provider,omitempty"`
+	LLMModel         string  `json:"llm_model,omitempty"`
 }
 
 func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
@@ -96,7 +109,8 @@ func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
 						InformationUri: "https://github.com/rcbassil/goreachai",
 					},
 				},
-				Results: convertResults(findings),
+				Results:    convertResults(findings),
+				Properties: runProperties(findings),
 			},
 		},
 	}
@@ -174,6 +188,8 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 				ConfidenceScore:  getConfidence(f.LLMAssessment),
 				LLMReasoning:     getReasoning(f.LLMAssessment),
 				PromptMode:       string(f.PromptMode),
+				LLMProvider:      f.LLMProvider,
+				LLMModel:         f.LLMModel,
 				StaticProof:      f.CandidateFunction.UnreachableReason,
 			},
 		}
@@ -182,6 +198,17 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 	}
 
 	return results
+}
+
+// runProperties takes the provider and model from the first finding an LLM judged. A
+// report is written by one run, which uses one provider and model.
+func runProperties(findings []AugmentedFinding) RunProperties {
+	for _, f := range findings {
+		if f.LLMModel != "" {
+			return RunProperties{LLMProvider: f.LLMProvider, LLMModel: f.LLMModel, PromptMode: string(f.PromptMode)}
+		}
+	}
+	return RunProperties{}
 }
 
 func getConfidence(assessment *llm.Assessment) float64 {

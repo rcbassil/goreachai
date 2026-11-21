@@ -35,10 +35,11 @@ data/vulndb/ID (OSV)          target repo (go.mod)
         3. per affected module: extract candidates (pkg/static/extract_paths.go)
              - SSA + CHA call graph, DFS from main()
              - candidate = function whose body mentions the module
-             - constant propagation from main()/init(): a candidate whose
-               vulnerable call sits behind a guard the passed constants
-               always close is cleared here, with no LLM call
-             - call path (callers, call-site lines, constant arguments)
+             - constant propagation over an RTA walk from main()/init(): a
+               candidate whose vulnerable call sits behind a guard the passed
+               constants always close is cleared here, with no LLM call
+             - for the rest: call path (callers, call-site lines, constant
+               arguments) and constant facts (guards known to be satisfied)
              needs_llm_triage = vulnerable version AND statically reachable
                                 AND not proven unreachable
                       |
@@ -55,6 +56,7 @@ data/vulndb/ID (OSV)          target repo (go.mod)
 - **Candidates** are found by `pkg/static/extract_paths.go`, run as a subprocess. It builds SSA for the target, builds a CHA call graph, and marks every function reachable from `main()`. A function is a candidate if any instruction in it mentions the target module.
 - **Constant propagation and call paths.** The same extractor then walks the program from `main()` and the package `init`s over an RTA call graph (CHA links every function value to every function with the same signature, which is too coarse to prove anything), carrying the constant arguments each call passes and folding `if` conditions that depend only on constants and bound parameters. Two results come out of it per candidate:
   - **Proof of unreachability.** If no state of the walk reaches the block that holds the vulnerable call (a `switch` case the passed constant never selects, `if mode == "skip" { return }` called with `"skip"`, a `const` flag that is false), the finding is cleared with `proven_unreachable` and a reason, and no LLM call is spent. It is kept in the SARIF as a `note` with a `static_proof` property. Anything it cannot fold to a constant leaves both branches open, and if the walk hits its size cap no proof is made. Reflection and assembly are not modelled.
+  - **Constant facts.** Calls to a function that returns the same constant on every executable path (`func isDisabled() bool { return 10 > 100 }`) are folded too, up to three calls deep, and never through a function that defers or recovers. For a candidate that stays open, the guards on the way to the call that resolved to a constant are sent to the LLM as exact facts, worded by where the guard leads (`always continues to <the guarded line>`), not as a truth value for the source expression, because SSA swaps the branches of `if !x`.
   - **Call path.** For every candidate that is still open, the nearest three in-repo callers (oldest first) are sent to the LLM: each caller's source, the line where it calls the next function, and the arguments passed (`mode = "skip" (string)`, or `<not a constant>`).
 - **Triage** sends the advisory summary, the candidate's source and its call path to an LLM and gets back `is_true_positive`, `confidence_score`, `ambiguity_resolved` and `reasoning`. The prompts ask a **reachability** question (does the vulnerable call run?), not an exploitability one. This is deliberate: an earlier prompt let the model clear calls because the input "looked benign", which is not a reason the call is unreachable. See [pkg/llm/prompts](pkg/llm/prompts).
 - **Output** is SARIF. A finding the LLM clears, or constant propagation proves unreachable, is kept as a `note`-level result, for an audit trail. A finding that is not statically reachable is dropped from the report entirely.
@@ -65,7 +67,7 @@ data/vulndb/ID (OSV)          target repo (go.mod)
 
 - Go 1.27.1 or newer (see `go.mod`)
 - [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck), for the benchmark: `go install golang.org/x/vuln/cmd/govulncheck@latest`, with `$(go env GOPATH)/bin` on your `PATH`
-- Python 3.9+ (standard library only), for the benchmark script
+- Python 3.12+ and the packages in `pyproject.toml` (`uv sync`), for the benchmark script. `matplotlib` is only used by `benchmark.py compare --plots`.
 - An LLM provider: `OPENAI_API_KEY` (default), `GEMINI_API_KEY`, or a local [Ollama](https://ollama.com) server
 - Network access if you use a hosted provider
 
@@ -82,11 +84,11 @@ go run ./cmd/goreachai \
   --dry-run
 ```
 
-`--dry-run` stops before any LLM call and reports how much a real run would cost. On the bundled `trial_run_repo` it finds 6 affected modules and 131 findings that would need triage. When you are happy with that number, drop `--dry-run` (optionally add `--max-llm-calls 150` as a safety limit):
+`--dry-run` stops before any LLM call and reports how much a real run would cost. On the bundled `trial_run_repo` it finds 6 affected modules and 265 findings: 78 would be sent to the LLM, and 92 are cleared by constant propagation without one. When you are happy with that number, drop `--dry-run` (optionally add `--max-llm-calls 100` as a safety limit):
 
 ```bash
 go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
-  --max-llm-calls 150 --output outputs/security_report.sarif
+  --max-llm-calls 100 --output outputs/security_report.sarif
 ```
 
 To scan one dependency, or to narrow to specific functions or advisories (which is how the benchmark keeps to one call per case):
@@ -99,7 +101,7 @@ go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/
   --output outputs/security_report.sarif
 ```
 
-> **Cost.** Every candidate that survives matching gets a paid LLM call, and a broad module can have a lot of them. Run `--dry-run` first, and use `--max-llm-calls` and the filters to bound the spend. If nothing in `go.mod` is affected, the tool writes an empty (but valid) SARIF report and exits without calling a model.
+> **Cost.** Every candidate that survives matching gets a paid LLM call, and a broad module can have a lot of them. Findings that constant propagation proves unreachable cost nothing. Run `--dry-run` first, and use `--max-llm-calls` and the filters to bound the spend. If nothing in `go.mod` is affected, the tool writes an empty (but valid) SARIF report and exits without calling a model.
 
 ## CLI reference
 
@@ -114,17 +116,26 @@ go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/
 | `--filter-functions` | none                          | Comma-separated candidate function names to keep before triage.                                                                                                                                 |
 | `--filter-osv`       | none                          | Comma-separated advisory IDs to keep before triage. If both filters are set, a candidate must match both.                                                                                       |
 | `--provider`         | `openai`                      | `openai`, `gemini` or `ollama`.                                                                                                                                                                 |
-| `--model`            | provider default              | Override the model (defaults: `gpt-4o`, `gemini-2.5-pro`).                                                                                                                                      |
+| `--model`            | provider default              | Override the model (defaults: `gpt-4o`, `gemini-2.5-pro`, `deepseek-coder:v2`).                                                                                                                                      |
 | `--prompt-mode`      | `few-shot`                    | `zero-shot` or `few-shot`.                                                                                                                                                                      |
 | `--max-llm-calls`    | `0` (no limit)                | Refuse to start if more than this many LLM calls would be needed. Checked before any call is made.                                                                                              |
-| `--dry-run`          | off                           | Do everything except the LLM calls and the report: list the affected modules and how many findings would be triaged, then stop.                                                                 |
+| `--dry-run`          | off                           | Do everything except the LLM calls and the report: list the affected modules, how many findings would be triaged and how many constant propagation already cleared, then stop.                                                                 |
 | `--output`           | `results.sarif`               | Where to write the SARIF report (one report covering all scanned modules).                                                                                                                      |
 
 Function names are the extractor's: methods look like `(*SecurityHandler).ExecuteVulnerablePath`, and closures are suffixed `$1`, `$1$1` and so on, sometimes where the vulnerable call actually lives.
 
 ### SARIF output
 
-Each result carries the advisory in `ruleId`, the function in `logicalLocations`, and the verdict in `properties`: `is_true_positive`, `confidence_score`, `llm_reasoning`, `package_name`, `installed_version`, `function_name`. Results the LLM judges unreachable are `level: note`; the rest are `level: error`.
+Each result carries the advisory in `ruleId`, the function in `logicalLocations`, and the verdict in `properties`:
+
+| Property | Meaning |
+| -------- | ------- |
+| `is_true_positive`, `confidence_score`, `llm_reasoning` | The verdict and the model's reasoning. Confidence is 0 and `is_true_positive` false for a finding constant propagation cleared. |
+| `static_proof` | Set when constant propagation proved the vulnerable call can never execute, with the guard and the constants that close it. No LLM was involved, so the `llm_*` properties are empty. |
+| `llm_provider`, `llm_model`, `prompt_mode` | Which model and prompt mode judged the finding, so reports from different runs can be compared. |
+| `package_name`, `installed_version`, `function_name` | What and where. |
+
+A finding the LLM judges unreachable, or that carries a `static_proof`, is `level: note`; the rest are `level: error`. The run itself also records `llm_provider`, `llm_model` and `prompt_mode` in `runs[0].properties` (left out when no finding went to an LLM). Reports written before the model was recorded have none of these fields.
 
 ## Benchmark
 
@@ -154,57 +165,89 @@ govulncheck reports **one call stack per vulnerable symbol**. If two cases that 
 python3 scripts/benchmark.py verify                   # confirm the ground truth by running every case (free)
 python3 scripts/benchmark.py run --set extended       # run the hybrid pipeline; paid LLM calls
 python3 scripts/benchmark.py                          # score govulncheck and the hybrid
+
+# Compare models and prompt modes (each combination is its own run under outputs/runs/)
+python3 scripts/benchmark.py run --set extended --model gpt-4o,gpt-4o-mini --prompt-mode zero-shot,few-shot
+python3 scripts/benchmark.py run --set extended --model openai:gpt-4o,ollama:llama3:8b --prompt-mode few-shot --repeat 3
+python3 scripts/benchmark.py compare                  # every run side by side, against govulncheck and ground truth
+python3 scripts/benchmark.py evaluate --dir outputs/runs/<run>   # full report for a single run
+python3 scripts/benchmark.py compare --plots outputs/plots   # also write the four charts (matplotlib, installed by `uv sync`)
 ```
 
 - **`verify`** builds each program with `go build -cover`, runs it, and checks that the line holding the vulnerable call executed exactly when the manifest says the case is reachable. All 56 checkable cases match. FP6 and FP13 are skipped because their call sits inside an `&&` condition, which line coverage cannot distinguish; they are true by construction.
-- **`run`** takes `--set tuning|heldout|extended|all`, `--dry-run` to print the commands, and passes any other flag (for example `--prompt-mode zero-shot`) through to `goreachai`. It writes `outputs/security_report-<set>-<module>.sarif`, one report per module, with the filters set so one LLM call is made per case.
+- **`run`** takes `--set tuning|heldout|extended|all`, `--dry-run` to print the commands, and passes any other flag (for example `--max-llm-calls 50`) through to `goreachai`. With none of the options below it writes `outputs/security_report-<set>-<module>.sarif`, one report per module, with the filters set so one LLM call is made per case. With `--provider`, `--model` or `--prompt-mode` it runs the cross product of those, and writes each combination to `outputs/runs/<provider>-<model>-<mode>/`:
+  - `--model` is a comma-separated list. An entry is a model name (used with `--provider`, default `openai`) or `provider:model`, so `openai:gpt-4o,ollama:llama3:8b` is valid. Leave it out to use the provider's default model.
+  - `--prompt-mode` is a comma-separated list of `zero-shot` and `few-shot` (default `few-shot`).
+  - `--repeat N` runs each combination N times (`-r1`, `-r2`, ...), to see how much of a difference between two configurations is just run-to-run variance. `--resume` skips modules whose SARIF already exists, so an interrupted run can continue.
+- **`compare`** scores every run under `outputs/runs/` (or the directories you pass) next to govulncheck. It uses only the cases govulncheck and every run have a verdict for, so a run that covered more cases isn't favoured. It prints precision and recall per set, how many unreachable cases each run cleared, how many of those were cleared by constant propagation alone (no LLM involved, so identical across models), and a case-by-case table of where any contender is wrong. Provider, model and prompt mode come from the SARIF itself; reports from before the model was recorded show as "unknown model".
+  - **`--plots DIR`** also writes four charts (PNG and SVG) and a `summary.csv` with the same numbers as a table. It needs matplotlib, which is a project dependency (`uv sync`). The charts use the same cases as the tables above, the ones never used to tune the prompts:
+    1. `1_precision_recall`: one dot per run and a ring at each configuration's mean, so the gap to govulncheck and the run-to-run spread are both visible.
+    2. `2_case_heatmap`: every case against every contender, with errors coloured (`MISS` reachable but not flagged, `FP` unreachable but flagged) and a dot where constant propagation decided without the LLM.
+    3. `3_verdict_sources`: for the unreachable cases, how many each contender cleared by constant propagation, by the LLM, or by govulncheck, and how many it wrongly flagged.
+    4. `4_category_accuracy`: share of cases judged correctly by kind of case, with a whisker from the best to the worst run of a configuration.
 - **Scoring** takes about two minutes, because it runs govulncheck on 33 programs. It prints per-case verdicts, precision and recall per set, and a breakdown by difficulty.
 
 A scorable case whose module was run but that has **no finding at all** in its SARIF (the extractor emitted no candidate for it) is scored as _not flagged_ and listed explicitly, since that is what the pipeline told the user.
 
 ## Results
 
-One run per case with the default settings (`gpt-4o`, `few-shot`). LLM output varies between runs, so treat small differences as noise.
+All runs use `gpt-4o`. LLM output varies from run to run, so the extended set was run six times (three `few-shot`, three `zero-shot`) and the spread is reported, not one number. Regenerate everything below with:
 
-**The result to quote is the unbiased set: the 38 held-out and extended cases the prompts were never tuned on.**
+```bash
+python3 scripts/benchmark.py run --set extended --prompt-mode zero-shot,few-shot --repeat 3
+python3 scripts/benchmark.py compare --plots outputs/plots
+```
 
-| Unbiased set (38 cases)                   | govulncheck | Hybrid   |
-| ----------------------------------------- | ----------- | -------- |
-| Unreachable cases wrongly flagged (of 19) | 17          | **3**    |
-| Reachable cases found (of 19)             | **18**      | 16       |
-| Precision                                 | 0.51        | **0.84** |
-| Recall                                    | **0.95**    | 0.84     |
+**The result to quote is the extended set (30 cases, 15 reachable and 15 unreachable), which the prompts were never tuned on.**
 
-Per set (TP / FP / FN):
+| Extended set, 6 runs                        | govulncheck | Hybrid, few-shot (3 runs) | Hybrid, zero-shot (3 runs) |
+| ------------------------------------------- | ----------- | ------------------------- | -------------------------- |
+| Unreachable cases wrongly flagged (of 15)   | 13          | 0-1                       | 1 in every run             |
+| Reachable cases found (of 15)               | **14**      | 12-14                     | 13-14                      |
+| Precision                                   | 0.52        | **0.92-1.00** (mean 0.95) | 0.93 in every run          |
+| Recall                                      | **0.93**    | 0.80-0.93 (mean 0.87)     | 0.87-0.93 (mean 0.91)      |
+| Cleared by constant propagation, no LLM     | 0           | 5                         | 5                          |
 
-| Set                             | govulncheck | Hybrid     |
-| ------------------------------- | ----------- | ---------- |
-| Tuning (8 scorable; optimistic) | 0 / 4 / 4   | 4 / 0 / 0  |
-| Held-out (8)                    | 4 / 4 / 0   | 4 / 0 / 0  |
-| Extended (30)                   | 14 / 13 / 1 | 12 / 3 / 3 |
+![Precision against recall, one dot per run](outputs/plots/1_precision_recall.png)
 
 **What this shows**
 
-- The LLM step removes most of govulncheck's false positives: 17 of 19 unreachable cases flagged by govulncheck drop to 3.
-- It is **not** better on recall on the unbiased set: it finds 16 of 19 reachable cases against govulncheck's 18 of 19. The hybrid's gain is precision, and it pays for it with a few missed true positives.
-- On the tuning set the hybrid found reachable calls govulncheck misses (reflection, `init()` maps, factories). That gap does not carry over to the held-out and extended mechanisms, which govulncheck traces correctly.
+- **Precision is the gain.** govulncheck flags 13 of the 15 unreachable cases. The hybrid flags 0 or 1 of them, and it clears all of them in the best run.
+- **Recall is not better than govulncheck.** The hybrid finds 12-14 of the 15 reachable cases, and govulncheck finds 14. govulncheck misses only E13; the hybrid misses E11, E14 and sometimes E12.
+- **Few-shot and zero-shot are indistinguishable at this sample size.** Each configuration's own runs span 0.80-0.93 recall, which is as wide as the gap between the two. One case is worth about 0.07 of recall.
+- **Part of the gain does not depend on the model.** Constant propagation clears 5 of the unreachable cases (E04, E06, E15, E19, E26) before any LLM call, and gets them right in every run. See the third chart, `outputs/plots/3_verdict_sources.png`.
 
-**Where the hybrid is wrong** (extended set)
+**Earlier single run on all three sets** (`gpt-4o`, `few-shot`, before the constant facts and the closure call-path fix). It is the only run that covers the tuning and held-out sets.
 
-| Case     | Cause                                                                                                                        |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| E19, E26 | The deciding fact is in `main()` (which argument it passes). The model sees one function and cannot know.                    |
-| E24      | The line that proves the map entry is never used is outside the snippet the model sees.                                      |
-| E12      | The model clears a reachable call because the input is "static" - the exploitability mistake the prompt is meant to prevent. |
-| E18      | A plain logic error: the model reads `!isDisabled()` as false when `isDisabled()` returns false.                             |
-| E29      | The extractor emits no candidate for a generic instantiation, so the LLM never sees it.                                      |
+| Set                             | govulncheck (TP / FP / FN) | Hybrid     |
+| ------------------------------- | -------------------------- | ---------- |
+| Tuning (8 scorable; optimistic) | 0 / 4 / 4                  | 4 / 0 / 0  |
+| Held-out (8)                    | 4 / 4 / 0                  | 4 / 0 / 0  |
+| Extended (30)                   | 14 / 13 / 1                | 12 / 1 / 3 |
+| Unbiased (held-out + extended)  | 18 / 17 / 1 (P 0.51, R 0.95) | 16 / 1 / 3 (P 0.94, R 0.84) |
+
+On the tuning set the hybrid found reachable calls govulncheck misses (reflection, `init()` maps, factories). That gap did not carry over to the held-out and extended mechanisms, which govulncheck traces correctly. The tuning and held-out sets have not been re-run since the last analysis changes.
+
+**Where the hybrid is still wrong** (extended set, 6 runs)
+
+![Every case against every run](outputs/plots/2_case_heatmap.png)
+
+| Case | Truth       | Wrong in | Cause                                                                                                                                                 |
+| ---- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E11  | reachable   | 5 of 6   | The model says the panic comes before the defer, so the deferred call never runs. The defer is registered first and does run.                          |
+| E14  | reachable   | 4 of 6   | The model reads `table[len(os.Args)]` as out of range. In a normal run `len(os.Args)` is 1, a valid index.                                              |
+| E27  | unreachable | 5 of 6   | The model treats `len(os.Args) > 5` as a normal situation. It is also arguably the tool being conservative: it depends on what counts as a normal run. |
+| E12  | reachable   | 1 of 6   | The verdict flips between runs.                                                                                                                       |
+
+Every other extended case is right in all six runs. Cases that were wrong in the first run are now fixed: E19 and E26 (the deciding fact is in `main()`, which constant propagation now sees), E18 (`!isDisabled()` with `isDisabled()` returning false, now a constant fact in the prompt), E24, E29, E02, E05 and E13 (a misleading call path and the closure path fix).
 
 **Caveats on validity**
 
-- The prompts were revised twice after reading results on the tuning set, so its 1.00 scores say little. The held-out and extended sets were not used for tuning; if you tune on them, write a new set.
-- 38 cases and one run each is a small sample. A single flipped verdict moves recall by about 5 points.
-- All cases are called from `main()`. A function that nothing calls is not scored: the SARIF generator drops statically unreachable findings.
-- The held-out and extended cases were written by the same author as the prompts, with different mechanisms but not blind.
+- **Small sample.** The extended set has 30 cases and each configuration ran three times. A single flipped verdict moves recall by about 7 points.
+- **One model.** Every run is `gpt-4o`. The Gemini and Ollama clients exist but have not been benchmarked.
+- **The static clears flatter the pipeline.** Five of the 15 unreachable cases use exactly the pattern constant propagation targets (a literal constant, an argument `main()` passes). Real code has fewer of these, so the 5 is a measure of capability, not of what to expect in a typical repository.
+- **Not blind.** The prompts were revised after reading results on the tuning set, so its 1.00 scores say little. The held-out and extended cases were written by the same author as the prompts, with different mechanisms but not independently. If you tune on them, write a new set.
+- **Statically unreachable findings are not scored.** All cases are called from `main()`, because the SARIF generator drops functions that nothing calls.
 
 ## Repository layout
 
@@ -214,17 +257,18 @@ cmd/test_ingestor/          exercises pkg/vulndb on its own
 cmd/test_parser/            exercises pkg/osv on its own
 pkg/osv/                    OSV types, parser, SemVer range matcher
 pkg/vulndb/                 in-memory advisory index keyed by ecosystem:package
-pkg/analyzer/               go.mod parsing, runs the extractor, version + reachability match, FilterFindings
-pkg/static/extract_paths.go SSA/CHA candidate extractor (prints JSON)
+pkg/analyzer/               go.mod parsing, runs the extractor, version + reachability match, FilterFindings, call-path rendering
+pkg/static/extract_paths.go SSA candidate extractor: CHA reachability, RTA constant propagation, call paths (prints JSON)
 pkg/llm/                    Provider interface; OpenAI, Gemini and Ollama clients; prompts and examples
-pkg/sarif/                  SARIF 2.1.0 report generator
+pkg/sarif/                  SARIF 2.1.0 report generator (records provider, model and prompt mode)
 data/vulndb/ID/             vendored vuln.go.dev OSV database
 benchmarks/cases.json       ground truth for all benchmark cases
 benchmarks/trial_run_repo/  tuning set (28 labelled cases, 20 of them in cases.json)
 benchmarks/heldout_repo/    held-out set (fp/ and fn/ packages)
 benchmarks/extended_repo/   extended set (cases/e01 ... cases/e30, one package each)
-scripts/benchmark.py        verify / run / score the benchmark
-outputs/                    SARIF reports written by the pipeline and read by the benchmark
+scripts/benchmark.py        verify / run / evaluate / compare the benchmark, and draw the charts
+outputs/runs/               one directory of SARIF reports per benchmark run (model x prompt mode x repeat)
+outputs/plots/              charts and summary.csv written by `benchmark.py compare --plots`
 ```
 
 ## Known limitations
@@ -232,8 +276,9 @@ outputs/                    SARIF reports written by the pipeline and read by th
 - **Modules are scanned one after another.** Each affected module gets its own extractor run, which reloads and rebuilds the target's SSA, so a repository with many affected modules is slow. A module whose extractor run fails is reported and skipped, the rest of the report is still written, and the exit code is non-zero.
 - **Module selection trusts `go.mod`.** It reads `require` lines only: `replace` directives are ignored, and pseudo-versions or other non-semver versions are treated as not affected.
 - **The LLM sees a bounded call path, not the whole program.** It gets the advisory, the candidate's source and up to three callers with their constant arguments. It still has no repo-wide search and no values that are not constants, and where no call path is available the prompts tell it to assume the function is invoked. That default keeps false positives on registry-style cases such as E24 (a map entry registered but never looked up), where proving the absence needs a search for readers of the map.
-- **Extractor gaps.** Reachability is a DFS over a CHA call graph, so some functions never become candidates (generic instantiations, methods of types that are never constructed). Candidate matching is a substring check on SSA instruction text across the whole loaded program, which is why broad modules match thousands of candidates. The snippet reader is a plain brace counter capped at 120 lines. The `call_chain` field is never populated.
+- **Extractor gaps.** The reachable-from-`main()` check is a DFS over a CHA call graph, so some functions never become candidates (for example methods of types that are never constructed). Candidate matching is a substring check on SSA instruction text across the whole loaded program, which is why broad modules match thousands of candidates. The snippet reader is a plain brace counter capped at 120 lines.
+- **Constant propagation only knows constants.** It folds literals, `const`s, arguments `main()` passes and calls to functions that always return the same constant. It knows nothing about `os.Args`, the environment, the clock or global state, so guards on those stay open and go to the LLM (E14 and E27 in the benchmark). It does not model a deferred call that runs after a panic (E11). It follows calls through an RTA call graph, which still lets any function value reach every function of the same signature whose address is taken, so a closure stored in a map (E24) can look reachable from an unrelated call. Reflection and assembly are not modelled. It makes no proof when the walk passes 200,000 states, and it stops tracking constants for a function after 16 distinct argument sets. Where it does prove a call unreachable, a mistake here is silent: the LLM never sees the finding.
 - **`--repo` is one module root.** A folder holding several `go.mod` files (like `benchmarks/`) needs one run per module.
 - **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`. Check for that before trusting a clean report.
-- **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach is silent, not reported as cleared.
+- **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach from `main()` is silent, not reported as cleared. A finding that constant propagation proves unreachable is different: it is kept as a `note` with its `static_proof`.
 - **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory tracks. The reported results all use OpenAI; the Gemini and Ollama clients exist but were not used for them.

@@ -161,6 +161,8 @@ func main() {
 					}
 				} else {
 					augmented.LLMAssessment = analysisResult.Assessment
+					augmented.LLMProvider = analysisResult.ProviderName
+					augmented.LLMModel = analysisResult.Model
 					if analysisResult.Assessment.IsTruePositive {
 						fmt.Printf("   [TRUE POSITIVE] %s (Confidence: %.2f)\n", finding.VulnerabilityID, analysisResult.Assessment.ConfidenceScore)
 					} else {
@@ -233,6 +235,9 @@ Source Code Snippet:
 		prompt += "\nCall path from the program entry point to this function (nearest callers last):\n" + ctx
 	} else {
 		prompt += "\nCall path: not available for this function.\n"
+	}
+	if facts := c.FactsContext(); facts != "" {
+		prompt += "\nConstant facts (resolved by static analysis; exact, not a guess):\n" + facts
 	}
 	return prompt
 }
