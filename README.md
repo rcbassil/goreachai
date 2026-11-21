@@ -22,6 +22,10 @@ The result is a SARIF 2.1.0 report. This repository also contains a benchmark th
 
 ## How it works
 
+![Architecture of the goreachai CLI](docs/architecture.svg)
+
+The diagram shows the CLI's components and data flow; `docs/architecture.drawio` is the editable source. The same pipeline, step by step:
+
 ```
 data/vulndb/ID (OSV)          target repo (go.mod)
         |                           |
