@@ -20,3 +20,31 @@ Expected Assessment JSON:
   "ambiguity_resolved": true,
   "reasoning": "render.Draw sits inside an if on the constant enableDraw, which is false. The condition can never be true, so render.Draw is never executed in any run. The reason for clearing it is the dead branch, not anything about the input."
 }
+
+
+=== REFERENCE EXAMPLE 5: FALSE POSITIVE (CALL PATH MAKES THE GUARD ALWAYS FALSE) ===
+Vulnerability Metadata:
+- ID: GO-0000-0004
+- Package: example.com/lib/codec
+- Summary: codec.Decode can panic on truncated input
+
+Code Snippet:
+   18: func Handle(mode string, in []byte) {
+   19:     if mode == "skip" {
+   20:         return
+   21:     }
+ > 22:     codec.Decode(in)
+   23: }
+
+Call path from the program entry point to this function (nearest callers last):
+[1] main (cmd/app/main.go) calls the next function at line 9:
+    call: Handle("skip", data)
+    arguments passed: mode = "skip" (string); in = <not a constant>
+
+Expected Assessment JSON:
+{
+  "is_true_positive": false,
+  "confidence_score": 0.95,
+  "ambiguity_resolved": true,
+  "reasoning": "The only caller on the path, main at line 9, passes mode = \"skip\". Handle returns at line 20 when mode == \"skip\", before codec.Decode on line 22. With the constant the caller passes, the call is never executed. The reason is the early return, not the content of the input."
+}

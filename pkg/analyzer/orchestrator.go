@@ -21,6 +21,54 @@ type SSACandidate struct {
 	SourceCode      string `json:"source_code"`
 	TargetSymbol    string `json:"target_symbol"`
 	StaticReachable bool   `json:"static_reachable"`
+
+	// CallPath is the nearest in-repo callers, oldest first, with call-site lines and
+	// constant argument values. ProvenUnreachable means constant propagation showed the
+	// vulnerable call can never execute, so no LLM call is needed.
+	CallPath          []CallFrame `json:"call_path,omitempty"`
+	ConstantFacts     []string    `json:"constant_facts,omitempty"`
+	ProvenUnreachable bool        `json:"proven_unreachable,omitempty"`
+	UnreachableReason string      `json:"unreachable_reason,omitempty"`
+}
+
+// CallFrame is one caller on the path from a program entry point to a candidate.
+type CallFrame struct {
+	Function string   `json:"function"`
+	FilePath string   `json:"file_path"`
+	CallLine int      `json:"call_line"`
+	CallSite string   `json:"call_site"`
+	Args     []string `json:"args,omitempty"`
+	Source   string   `json:"source_code,omitempty"`
+}
+
+// FactsContext renders ConstantFacts for the LLM prompt. It returns "" when there are none.
+func (c SSACandidate) FactsContext() string {
+	var sb strings.Builder
+	for _, f := range c.ConstantFacts {
+		fmt.Fprintf(&sb, "- %s\n", f)
+	}
+	return sb.String()
+}
+
+// CallContext renders CallPath for the LLM prompt. It returns "" when there is none.
+func (c SSACandidate) CallContext() string {
+	if len(c.CallPath) == 0 {
+		return ""
+	}
+	var sb strings.Builder
+	for i, f := range c.CallPath {
+		fmt.Fprintf(&sb, "[%d] %s (%s) calls the next function at line %d:\n", i+1, f.Function, f.FilePath, f.CallLine)
+		if f.CallSite != "" {
+			fmt.Fprintf(&sb, "    call: %s\n", f.CallSite)
+		}
+		if len(f.Args) > 0 {
+			fmt.Fprintf(&sb, "    arguments passed: %s\n", strings.Join(f.Args, "; "))
+		}
+		if f.Source != "" {
+			fmt.Fprintf(&sb, "    source of %s:\n%s\n", f.Function, f.Source)
+		}
+	}
+	return sb.String()
 }
 
 // SSAResult represents the raw payload from extract_paths.go
@@ -106,7 +154,7 @@ func deduplicateFindings(findings []UnifiedFinding) []UnifiedFinding {
 
 	for _, f := range findings {
 		key := fmt.Sprintf("%s:%s:%d", f.VulnerabilityID, f.CandidateFunction.FilePath, f.CandidateFunction.LineNumber)
-		fmt.Printf("DEBUG KEY CHECK -> Key: %s | Seen before? %v\n", key, seen[key])
+		//fmt.Printf("DEBUG KEY CHECK -> Key: %s | Seen before? %v\n", key, seen[key])
 		if !seen[key] {
 			seen[key] = true
 			unique = append(unique, f)
@@ -153,8 +201,10 @@ func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string,
 					// Decision Engine:
 					// - If version is NOT vulnerable, it's safe (skip).
 					// - If version IS vulnerable, but static analysis says unreachable, it's a false positive.
-					// - If both are true, it needs LLM semantic verification.
-					needsTriage := isVulnerableVersion && cand.StaticReachable
+					// - If constant propagation proved the call can never execute, it is
+					//   cleared without the LLM.
+					// - Otherwise it needs LLM semantic verification.
+					needsTriage := isVulnerableVersion && cand.StaticReachable && !cand.ProvenUnreachable
 
 					findings = append(findings, UnifiedFinding{
 						PackageName:       cand.TargetSymbol,

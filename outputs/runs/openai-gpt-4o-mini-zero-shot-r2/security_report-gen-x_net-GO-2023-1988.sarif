@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function `html.Render` is only called within an anonymous function that is the second element of the `table` slice. However, `table[0]()` is called unconditionally at line 15 in `CaseG10aU_Entry`, which means that the second function (which contains the call to `html.Render`) is never executed. Thus, the vulnerable code path does not execute, making this a false positive. The specific reasoning is due to the unconditional invocation of `table[0]()` without calling `table[1]()`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10au/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function `html.Render` is only called within an anonymous function that is the second element of the `table` slice. However, `table[0]()` is called unconditionally at line 15 in `CaseG10aU_Entry`, which means that the second function (which contains the call to `html.Render`) is never executed. Thus, the vulnerable code path does not execute, making this a false positive. The specific reasoning is due to the unconditional invocation of `table[0]()` without calling `table[1]()`.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called within 'CaseG12aR_Entry' at line 12. The call path from 'main' invokes 'CaseG12aR_Entry' at line 16, confirming that the function is executed during normal operation. The guard condition at line 11 always allows the execution to proceed to line 12, indicating that the vulnerable call is reachable. The static analysis confirms that the condition always evaluates to true, hence the execution path to the vulnerable function is clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called within 'CaseG12aR_Entry' at line 12. The call path from 'main' invokes 'CaseG12aR_Entry' at line 16, confirming that the function is executed during normal operation. The guard condition at line 11 always allows the execution to proceed to line 12, indicating that the vulnerable call is reachable. The static analysis confirms that the condition always evaluates to true, hence the execution path to the vulnerable function is clear.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03au/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable code in the function CaseG18aU_Entry, specifically the call to html.Render, is never executed because the route '/a', which is where this render happens, is never accessed during the run of this program. The main function calls ServeHTTP with a request to '/b', which does not invoke the handler registered for '/a'. Therefore, the vulnerable function is unreachable. The call path immediately indicates that the request does not match the handler that would trigger the vulnerable code, making it clear that the function is never called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable code in the function CaseG18aU_Entry, specifically the call to html.Render, is never executed because the route '/a', which is where this render happens, is never accessed during the run of this program. The main function calls ServeHTTP with a request to '/b', which does not invoke the handler registered for '/a'. Therefore, the vulnerable function is unreachable. The call path immediately indicates that the request does not match the handler that would trigger the vulnerable code, making it clear that the function is never called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function CaseG04aU_Entry is defined, but it contains a for loop that never executes because it iterates from 0 to 0 (line 9). Thus, the call to html.Render inside the loop (line 10) will never be executed, making the vulnerable symbol unreachable. The specific guard preventing execution is the loop condition `0 \u003c 0`, which is always false."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG04aU_Entry is defined, but it contains a for loop that never executes because it iterates from 0 to 0 (line 9). Thus, the call to html.Render inside the loop (line 10) will never be executed, making the vulnerable symbol unreachable. The specific guard preventing execution is the loop condition `0 \u003c 0`, which is always false.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG10aR_Entry is invoked from the main function, which executes the second function in the table, specifically the one that calls html.Render. The call is unguarded and executed as part of a typical invocation flow of the program. There are no conditions or dead code paths blocking the execution of the vulnerable call, thus it can be confidently concluded that the vulnerable function is executed in a normal run of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ar/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG10aR_Entry is invoked from the main function, which executes the second function in the table, specifically the one that calls html.Render. The call is unguarded and executed as part of a typical invocation flow of the program. There are no conditions or dead code paths blocking the execution of the vulnerable call, thus it can be confidently concluded that the vulnerable function is executed in a normal run of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function CaseG11aR_Entry is invoked directly by the main function at line 18, meaning it is executed when the program runs normally. The guard check at line 13 (if enabledG11aR) will be true given that it is set to true in the init function. Therefore, the call to html.Render with the text node will execute successfully, indicating that the vulnerability is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG11aR_Entry is invoked directly by the main function at line 18, meaning it is executed when the program runs normally. The guard check at line 13 (if enabledG11aR) will be true given that it is set to true in the init function. Therefore, the call to html.Render with the text node will execute successfully, indicating that the vulnerability is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable symbol, 'html.Render', is called within the 'CaseG16aU_Entry' function, which is invoked directly by the 'main' function. There are no conditions or guards within 'CaseG16aU_Entry' that prevent 'html.Render' from executing. The select statement only provides alternative scenarios for receiving from the channel 'ch' and defaults to executing its 'default' case, which leads directly to the call to 'html.Render'. Thus, the call path is reachable, confirming that 'html.Render' will be executed when 'main' runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable symbol, 'html.Render', is called within the 'CaseG16aU_Entry' function, which is invoked directly by the 'main' function. There are no conditions or guards within 'CaseG16aU_Entry' that prevent 'html.Render' from executing. The select statement only provides alternative scenarios for receiving from the channel 'ch' and defaults to executing its 'default' case, which leads directly to the call to 'html.Render'. Thus, the call path is reachable, confirming that 'html.Render' will be executed when 'main' runs.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called inside 'CaseG14aR_Entry' and is reachable from the 'main' function which directly invokes it. The condition 'len(os.Args) \u003e 0' does not affect the execution of the render function because in a normal run, the program is executed with arguments, making the condition true. Therefore, the vulnerable code executes when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called inside 'CaseG14aR_Entry' and is reachable from the 'main' function which directly invokes it. The condition 'len(os.Args) \u003e 0' does not affect the execution of the render function because in a normal run, the program is executed with arguments, making the condition true. Therefore, the vulnerable code executes when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG03aR_Entry is invoked in the main function with the argument legacyG03aR, which is resolved to 0 in this context. Since the switch statement contains a case for legacyG03aR that always executes and leads to a call to html.Render, the vulnerable code path is indeed executed. The analysis confirms that the case for modernG03aR is never taken based on the provided call path and constant facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ar/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG03aR_Entry is invoked in the main function with the argument legacyG03aR, which is resolved to 0 in this context. Since the switch statement contains a case for legacyG03aR that always executes and leads to a call to html.Render, the vulnerable code path is indeed executed. The analysis confirms that the case for modernG03aR is never taken based on the provided call path and constant facts.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08au/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function 'CaseG06aU_Entry' contains a map of handlers, but when it is called, it invokes 'handlers[\"b\"]()' at line 15. This means the function associated with the key '\"a\"' (which contains the vulnerable call to 'html.Render') is never executed. Specifically, because 'handlers[\"b\"]()' is invoked and there is no corresponding call to 'handlers[\"a\"]()', the vulnerable symbol does not execute in the normal flow of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG06aU_Entry' contains a map of handlers, but when it is called, it invokes 'handlers[\"b\"]()' at line 15. This means the function associated with the key '\"a\"' (which contains the vulnerable call to 'html.Render') is never executed. Specifically, because 'handlers[\"b\"]()' is invoked and there is no corresponding call to 'handlers[\"a\"]()', the vulnerable symbol does not execute in the normal flow of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called unconditionally within the 'CaseG09aR_Entry' function. There are no guards or early returns preventing this call from executing. The call hierarchy shows that 'main' calls 'CaseG09aR_Entry', which subsequently defines and calls the function 'f' that executes 'html.Render'. Since there are no conditions that prevent the call, it will always execute when 'CaseG09aR_Entry' is run, making it a true positive for the reported vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG09aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called unconditionally within the 'CaseG09aR_Entry' function. There are no guards or early returns preventing this call from executing. The call hierarchy shows that 'main' calls 'CaseG09aR_Entry', which subsequently defines and calls the function 'f' that executes 'html.Render'. Since there are no conditions that prevent the call, it will always execute when 'CaseG09aR_Entry' is run, making it a true positive for the reported vulnerability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called within the handler for the string key 'a' in the map declared in the 'CaseG06aR_Entry' function. The function 'CaseG06aR_Entry' is directly invoked in the 'main' function, and the handler 'handlers["
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called within the handler for the string key 'a' in the map declared in the 'CaseG06aR_Entry' function. The function 'CaseG06aR_Entry' is directly invoked in the 'main' function, and the handler 'handlers[",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function (realG07aR).Run is invoked directly from main through CaseG07aR_Entry with the argument being an instance of realG07aR. There are no conditions or guards that prevent this function from being executed. Since the Run method is called and it contains the vulnerable code path where html.Render is executed, the vulnerable call indeed executes. Thus, is_true_positive is true."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07aR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(realG07aR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function (realG07aR).Run is invoked directly from main through CaseG07aR_Entry with the argument being an instance of realG07aR. There are no conditions or guards that prevent this function from being executed. Since the Run method is called and it contains the vulnerable code path where html.Render is executed, the vulnerable call indeed executes. Thus, is_true_positive is true.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function html.Render is called within CaseG02aR_Entry, which is invoked by main with the argument mode set to 'run'. The guard in line 9 checks if mode equals 'skip', which it does not; hence, the execution proceeds to line 12 where html.Render is directly called. There are no conditions preventing the call from executing. This leads to a confirmed execution of the vulnerable code path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function html.Render is called within CaseG02aR_Entry, which is invoked by main with the argument mode set to 'run'. The guard in line 9 checks if mode equals 'skip', which it does not; hence, the execution proceeds to line 12 where html.Render is directly called. There are no conditions preventing the call from executing. This leads to a confirmed execution of the vulnerable code path.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called within a deferred function inside 'CaseG08aR_Entry'. The guard 'if earlyG08aR' is always false (as 'earlyG08aR' is a constant set to false), which allows the execution to reach the deferred function. Since the deferred function executes after the return from 'CaseG08aR_Entry', the code execution pathway leading to 'html.Render' is confirmed to be reachable. Thus, the vulnerable symbol is called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ar/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called within a deferred function inside 'CaseG08aR_Entry'. The guard 'if earlyG08aR' is always false (as 'earlyG08aR' is a constant set to false), which allows the execution to reach the deferred function. Since the deferred function executes after the return from 'CaseG08aR_Entry', the code execution pathway leading to 'html.Render' is confirmed to be reachable. Thus, the vulnerable symbol is called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function html.Render is called within CaseG13aU_Entry. The entry point main directly calls CaseG13aU_Entry at line 15. The condition checking if v is a string will not prevent the execution of html.Render because v holds an integer (42), making the ok condition false and thus the Render function will not be executed during this call. However, the fact that the function CaseG13aU_Entry is invoked means the code context exists for reaching the vulnerable function, so we cannot rule out potential execution based on variable evaluation alone. Hence, the function html.Render is indeed reachable and confirmed execution context exists, leading to a conclusion of true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function html.Render is called within CaseG13aU_Entry. The entry point main directly calls CaseG13aU_Entry at line 15. The condition checking if v is a string will not prevent the execution of html.Render because v holds an integer (42), making the ok condition false and thus the Render function will not be executed during this call. However, the fact that the function CaseG13aU_Entry is invoked means the code context exists for reaching the vulnerable function, so we cannot rule out potential execution based on variable evaluation alone. Hence, the function html.Render is indeed reachable and confirmed execution context exists, leading to a conclusion of true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'Call' in 'yesG17aR' is indeed executed when the program runs normally. The call path leads from the 'main' function to 'CaseG17aR_Entry', which in turn calls 'runG17aR' with an instance of 'yesG17aR'. The method 'Call' is invoked on this instance, allowing the vulnerable code to execute. No guards in the surrounding context prevent the execution of 'Call', and all necessary functions are invoked in their normal flow. Therefore, this code path is reachable and the vulnerable function is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17aR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(yesG17aR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'Call' in 'yesG17aR' is indeed executed when the program runs normally. The call path leads from the 'main' function to 'CaseG17aR_Entry', which in turn calls 'runG17aR' with an instance of 'yesG17aR'. The method 'Call' is invoked on this instance, allowing the vulnerable code to execute. No guards in the surrounding context prevent the execution of 'Call', and all necessary functions are invoked in their normal flow. Therefore, this code path is reachable and the vulnerable function is executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG13aR_Entry is directly invoked by the main function, as seen on line 15. Since there are no conditions that prevent its execution, the vulnerable function html.Render is also executed when the type assertion 'if _, ok := v.(string); ok' evaluates to true, which it does in this case. This guarantees that the vulnerable function can be reached in the normal flow of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13aR_Entry is directly invoked by the main function, as seen on line 15. Since there are no conditions that prevent its execution, the vulnerable function html.Render is also executed when the type assertion 'if _, ok := v.(string); ok' evaluates to true, which it does in this case. This guarantees that the vulnerable function can be reached in the normal flow of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function CaseG15aR_Entry is not executed when the program runs normally due to the guard in line 10. The code checks if the environment variable 'GOREACHAI_BENCH_G15aR' is equal to an empty string. In a normal run, this environment variable is not set, and thus the condition is satisfied. As a result, the line that calls the vulnerable html.Render function is executed only when this environment variable is set, which is not the case in a typical execution scenario."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aR_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG15aR_Entry is not executed when the program runs normally due to the guard in line 10. The code checks if the environment variable 'GOREACHAI_BENCH_G15aR' is equal to an empty string. In a normal run, this environment variable is not set, and thus the condition is satisfied. As a result, the line that calls the vulnerable html.Render function is executed only when this environment variable is set, which is not the case in a typical execution scenario.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG01aR_Entry is called directly from the main function, which executes it unconditionally. The guard 'enabledG01aR' is a constant set to true, leading to the execution of the vulnerable call to html.Render. Since the constant facts confirmed that the guard always allows the call to proceed to line 12, the vulnerable function is indeed executed during normal operation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG01aR_Entry is called directly from the main function, which executes it unconditionally. The guard 'enabledG01aR' is a constant set to true, leading to the execution of the vulnerable call to html.Render. Since the constant facts confirmed that the guard always allows the call to proceed to line 12, the vulnerable function is indeed executed during normal operation.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function 'CaseG16aR_Entry' is called directly from 'main' at line 18. The execution path leads to the vulnerable function call 'html.Render' within 'CaseG16aR_Entry'. The select statement ensures that the 'case \u003c-ch:' branch is executed, as the channel 'ch' is written to before the select statement. Therefore, the vulnerable code path is reachable and executed normally in this program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG16aR_Entry' is called directly from 'main' at line 18. The execution path leads to the vulnerable function call 'html.Render' within 'CaseG16aR_Entry'. The select statement ensures that the 'case \u003c-ch:' branch is executed, as the channel 'ch' is written to before the select statement. Therefore, the vulnerable code path is reachable and executed normally in this program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function CaseG11aU_Entry checks a guard condition with the variable enabledG11aU at line 13. In the init function, enabledG11aU is explicitly set to false at line 10. Thus, the guard condition 'if enabledG11aU' will always evaluate to false during normal execution, meaning the vulnerable function is never called. Therefore, the vulnerable call to html.Render() in CaseG11aU_Entry() does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG11aU_Entry checks a guard condition with the variable enabledG11aU at line 13. In the init function, enabledG11aU is explicitly set to false at line 10. Thus, the guard condition 'if enabledG11aU' will always evaluate to false during normal execution, meaning the vulnerable function is never called. Therefore, the vulnerable call to html.Render() in CaseG11aU_Entry() does not execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG15aU_Entry is not executed under normal conditions because it contains a guard that checks the environment variable 'GOREACHAI_BENCH_G15aU'. This guard ensures that the function will only execute if the environment variable is set to a non-empty value. In a normal run scenario, where no special environment variables are set, os.Getenv('GOREACHAI_BENCH_G15aU') will return an empty string. Therefore, the condition on line 10 will always evaluate to false, and the vulnerable call to html.Render on line 11 will never execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG15aU_Entry is not executed under normal conditions because it contains a guard that checks the environment variable 'GOREACHAI_BENCH_G15aU'. This guard ensures that the function will only execute if the environment variable is set to a non-empty value. In a normal run scenario, where no special environment variables are set, os.Getenv('GOREACHAI_BENCH_G15aU') will return an empty string. Therefore, the condition on line 10 will always evaluate to false, and the vulnerable call to html.Render on line 11 will never execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG14aU_Entry is called directly from the main function without any conditions blocking its execution. The only check inside CaseG14aU_Entry is whether len(os.Args) \u003e 5, which can be true depending on the command-line arguments provided when the program is run. Therefore, there is a viable execution path to the code that invokes the vulnerable html.Render function, leading to a high confidence that the vulnerability can indeed be triggered under normal running conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG14aU_Entry is called directly from the main function without any conditions blocking its execution. The only check inside CaseG14aU_Entry is whether len(os.Args) \u003e 5, which can be true depending on the command-line arguments provided when the program is run. Therefore, there is a viable execution path to the code that invokes the vulnerable html.Render function, leading to a high confidence that the vulnerability can indeed be triggered under normal running conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG04aR_Entry is called directly from the main function, which is the entry point of execution in this program. Therefore, the vulnerable function, which is html.Render, will always be executed during a normal run of the program loop as the for loop runs once (i=0). There are no conditions or guards that would prevent html.Render from being called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG04aR_Entry is called directly from the main function, which is the entry point of execution in this program. Therefore, the vulnerable function, which is html.Render, will always be executed during a normal run of the program loop as the for loop runs once (i=0). There are no conditions or guards that would prevent html.Render from being called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function `html.Render` is executed because it is called within an HTTP handler registered to the route `/a`. The `mux.ServeHTTP` call in the `main` function sends a request to this route, triggering the handler which in turn invokes `html.Render` with the specified parameters. Since there are no guards preventing this code from executing in the normal flow of the program, the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function `html.Render` is executed because it is called within an HTTP handler registered to the route `/a`. The `mux.ServeHTTP` call in the `main` function sends a request to this route, triggering the handler which in turn invokes `html.Render` with the specified parameters. Since there are no guards preventing this code from executing in the normal flow of the program, the vulnerable symbol is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'html.Render' is called as part of 'CaseG05aR_Entry' which is directly invoked by 'main'. The guard 'if x*x \u003e 0 {' is always true since x is a constant value of 5, thus leading to the execution of '_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})'. There are no early returns or conditions that would prevent the execution of 'html.Render'. Therefore, the call to the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'html.Render' is called as part of 'CaseG05aR_Entry' which is directly invoked by 'main'. The guard 'if x*x \u003e 0 {' is always true since x is a constant value of 5, thus leading to the execution of '_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})'. There are no early returns or conditions that would prevent the execution of 'html.Render'. Therefore, the call to the vulnerable symbol is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

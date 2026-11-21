@@ -1,0 +1,6 @@
+scope,cases,contender,run,tp,fp,fn,tn,precision,recall,cleared_by_constant_propagation,silent
+generated,396,govulncheck,,198,165,0,33,0.5454545454545454,1.0,0,0
+generated,396,gpt-4o-mini few-shot,R1,192,38,6,160,0.8347826086956521,0.9696969696969697,66,33
+generated,396,gpt-4o-mini few-shot,R2,191,41,7,157,0.8232758620689655,0.9646464646464646,66,33
+generated,396,gpt-4o-mini zero-shot,R3,192,36,6,162,0.8421052631578947,0.9696969696969697,66,33
+generated,396,gpt-4o-mini zero-shot,R4,191,33,7,165,0.8526785714285714,0.9646464646464646,66,33

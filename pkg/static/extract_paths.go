@@ -5,13 +5,17 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"go/constant"
 	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"golang.org/x/tools/go/callgraph"
 	"golang.org/x/tools/go/callgraph/cha"
+	"golang.org/x/tools/go/callgraph/rta"
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/go/ssa"
 	"golang.org/x/tools/go/ssa/ssautil"
@@ -25,6 +29,14 @@ type SSACandidate struct {
 	SourceCode      string `json:"source_code"`
 	TargetSymbol    string `json:"target_symbol"`
 	StaticReachable bool   `json:"static_reachable"`
+
+	// CallPath lists the nearest in-repo callers, with call-site lines and constant
+	// arguments. ProvenUnreachable is set when constant propagation shows the
+	// vulnerable call can never execute (UnreachableReason says why).
+	CallPath          []CallFrame `json:"call_path,omitempty"`
+	ConstantFacts     []string    `json:"constant_facts,omitempty"`
+	ProvenUnreachable bool        `json:"proven_unreachable,omitempty"`
+	UnreachableReason string      `json:"unreachable_reason,omitempty"`
 }
 
 type SSAResult struct {
@@ -66,16 +78,21 @@ func main() {
 	}
 
 	// 2. Build SSA program representation
-	prog, _ := ssautil.AllPackages(pkgs, 0)
+	prog, _ := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
 	prog.Build()
 
 	// 3. Build Call Graph using Class Hierarchy Analysis (CHA)
 	cg := cha.CallGraph(prog)
 
-	// 4. Trace reachability from main entries to target module symbols
-	candidates := extractReachability(prog, cg, absDir, *moduleFlag)
+	// 4. Walk the program from its entry points with constant arguments, to get call
+	// paths and constant-propagation proofs of unreachability
+	an := newAnalysis(prog, absDir, *moduleFlag)
+	an.run()
 
-	// 5. Output JSON payload
+	// 5. Trace reachability from main entries to target module symbols
+	candidates := extractReachability(prog, cg, absDir, *moduleFlag, an)
+
+	// 6. Output JSON payload
 	result := SSAResult{
 		TargetDir:  absDir,
 		Candidates: candidates,
@@ -90,7 +107,7 @@ func main() {
 	fmt.Println(string(outJSON))
 }
 
-func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string, targetModule string) []SSACandidate {
+func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string, targetModule string, an *analysis) []SSACandidate {
 	var candidates []SSACandidate
 	visited := make(map[*callgraph.Node]bool)
 
@@ -184,14 +201,22 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 				sourceSnippet = readSourceLine(pos.Filename, pos.Line)
 			}
 
-			candidates = append(candidates, SSACandidate{
+			cand := SSACandidate{
 				FunctionName:    fnName,
 				FilePath:        relativepath(rootDir, pos.Filename),
 				LineNumber:      pos.Line,
 				SourceCode:      sourceSnippet,
 				TargetSymbol:    targetModule,
 				StaticReachable: isReachable,
-			})
+			}
+			if w := an.witness[node.Func]; w != nil {
+				cand.CallPath = an.callPathFor(node.Func, w)
+				cand.ConstantFacts = an.facts(w)
+			} else if isReachable && an.enabled && an.complete {
+				cand.ProvenUnreachable = true
+				cand.UnreachableReason = an.proofReason(node.Func)
+			}
+			candidates = append(candidates, cand)
 		}
 	}
 
@@ -279,4 +304,831 @@ func relativepath(base, full string) string {
 		return full
 	}
 	return rel
+}
+
+// ---------------------------------------------------------------------------
+// Call-path context and constant propagation
+//
+// The CHA walk above only says "some path from main() reaches this function". It
+// ignores the values on that path, so a guard like `if mode == "skip" { return }`
+// in the candidate looks passable even when main() calls it with "skip". The analysis
+// below walks the program from the entry points the way the runtime would, carrying
+// the constant arguments each call passes and pruning `if` branches whose condition
+// folds to a constant. It gives two things per candidate:
+//
+//   - a call path (shortest chain of callers, with call-site lines and the constant
+//     argument values) that the LLM is shown as context, and
+//   - a proof of unreachability when no state of the walk can reach the block that
+//     holds the vulnerable call. That verdict is deterministic, so the LLM is skipped.
+//
+// It is deliberately conservative: an argument or condition it cannot fold as a
+// constant leaves both branches open, and when the walk hits a size cap it makes no
+// proof at all. Reflection and assembly are not modelled (same gap as the CHA walk).
+// ---------------------------------------------------------------------------
+
+const (
+	maxCallFrames    = 3      // caller frames (nearest to the candidate) sent as context
+	maxStatesPerFunc = 16     // distinct constant bindings tracked per function before widening to "unknown"
+	maxTotalStates   = 200000 // hard cap on the walk; beyond it no unreachability is claimed
+	maxReasonFolds   = 3
+)
+
+// CallFrame is one caller on the path from an entry point to a candidate.
+type CallFrame struct {
+	Function string   `json:"function"`
+	FilePath string   `json:"file_path"`
+	CallLine int      `json:"call_line"`
+	CallSite string   `json:"call_site"`
+	Args     []string `json:"args,omitempty"`
+	Source   string   `json:"source_code,omitempty"`
+}
+
+// constBinding maps a parameter index to the constant a caller passes for it.
+type constBinding map[int]constant.Value
+
+func (b constBinding) key() string {
+	if len(b) == 0 {
+		return ""
+	}
+	idx := make([]int, 0, len(b))
+	for i := range b {
+		idx = append(idx, i)
+	}
+	sort.Ints(idx)
+	var sb strings.Builder
+	for _, i := range idx {
+		fmt.Fprintf(&sb, "%d=%s;", i, b[i].ExactString())
+	}
+	return sb.String()
+}
+
+// state is one function visited with one set of constant arguments.
+type state struct {
+	fn      *ssa.Function
+	binding constBinding
+	parent  *state
+	site    ssa.CallInstruction      // call in parent that led here
+	args    []string                 // rendered arguments of that call
+	reach   map[*ssa.BasicBlock]bool // nil: nothing was pruned, every block is reachable
+	folds   []fold                   // each branch resolved to a constant, with a readable description
+}
+
+type targetInfo struct {
+	matched bool
+	blocks  map[*ssa.BasicBlock]bool // blocks holding an instruction that mentions the target
+}
+
+type analysis struct {
+	prog    *ssa.Program
+	rootDir string
+	target  string
+
+	cg  *callgraph.Graph   // RTA call graph of the program being walked
+	cgs []*callgraph.Graph // the RTA call graph of every program walked
+
+	enabled  bool // a main package exists, so "reachable from main" is meaningful
+	complete bool // the walk finished without hitting maxTotalStates
+
+	witness  map[*ssa.Function]*state   // first state in which the candidate's target block is reachable
+	first    map[*ssa.Function]*state   // first state in which each function was visited
+	pruned   map[*ssa.Function][]*state // states where at least one branch was folded
+	visited  map[*ssa.Function]bool
+	targets  map[*ssa.Function]*targetInfo
+	bySite   map[*ssa.Function]map[ssa.CallInstruction][]*callgraph.Edge
+	srcLines map[string][]string
+}
+
+func newAnalysis(prog *ssa.Program, rootDir, target string) *analysis {
+	return &analysis{
+		prog: prog, rootDir: rootDir, target: target,
+		witness:  map[*ssa.Function]*state{},
+		first:    map[*ssa.Function]*state{},
+		pruned:   map[*ssa.Function][]*state{},
+		visited:  map[*ssa.Function]bool{},
+		targets:  map[*ssa.Function]*targetInfo{},
+		bySite:   map[*ssa.Function]map[ssa.CallInstruction][]*callgraph.Edge{},
+		srcLines: map[string][]string{},
+	}
+}
+
+// inRoot reports whether fn is defined in a file under the scanned repository.
+func (a *analysis) inRoot(fn *ssa.Function) bool {
+	if fn == nil {
+		return false
+	}
+	pos := a.prog.Fset.Position(fn.Pos())
+	if !pos.IsValid() || pos.Line <= 0 {
+		return false
+	}
+	rel := relativepath(a.rootDir, pos.Filename)
+	return !(strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) && !strings.HasPrefix(pos.Filename, a.rootDir))
+}
+
+// targetOf finds where fn mentions the target module (cached).
+func (a *analysis) targetOf(fn *ssa.Function) *targetInfo {
+	if ti, ok := a.targets[fn]; ok {
+		return ti
+	}
+	ti := &targetInfo{blocks: map[*ssa.BasicBlock]bool{}}
+	for _, b := range fn.Blocks {
+		for _, ins := range b.Instrs {
+			if strings.Contains(ins.String(), a.target) {
+				ti.matched = true
+				ti.blocks[b] = true
+				break
+			}
+		}
+	}
+	if !ti.matched {
+		for _, fv := range fn.FreeVars {
+			if strings.Contains(fv.Type().String(), a.target) {
+				ti.matched = true
+				break
+			}
+		}
+	}
+	a.targets[fn] = ti
+	return ti
+}
+
+// program is one executable: a main package with every package it imports. A repository
+// with several main packages (the benchmark has one per case) is several programs, and
+// the code of one never runs in another.
+type program struct {
+	roots []*ssa.Function // main.main plus the init of every package in the program
+}
+
+// candidatePackages are the packages that hold a function mentioning the target module.
+func (a *analysis) candidatePackages() map[*ssa.Package]bool {
+	pkgs := map[*ssa.Package]bool{}
+	for fn := range ssautil.AllFunctions(a.prog) {
+		if fn.Pkg != nil && a.inRoot(fn) && a.targetOf(fn).matched {
+			pkgs[fn.Pkg] = true
+		}
+	}
+	return pkgs
+}
+
+// importClosure is pkg and everything it imports, directly or not.
+func (a *analysis) importClosure(pkg *ssa.Package) []*ssa.Package {
+	seen := map[*ssa.Package]bool{pkg: true}
+	out := []*ssa.Package{pkg}
+	for i := 0; i < len(out); i++ {
+		for _, imp := range out[i].Pkg.Imports() {
+			if ip := a.prog.ImportedPackage(imp.Path()); ip != nil && !seen[ip] {
+				seen[ip] = true
+				out = append(out, ip)
+			}
+		}
+	}
+	return out
+}
+
+// programs returns the programs worth analysing: those with a main package that contains,
+// or imports, a package holding a candidate. A nil result means there is no main package at
+// all, so "reachable from main" is meaningless and nothing is proven.
+func (a *analysis) programs() (progs []program, haveMain bool) {
+	var mains []*ssa.Package
+	for _, pkg := range a.prog.AllPackages() {
+		if pkg.Pkg.Name() == "main" && pkg.Func("main") != nil {
+			mains = append(mains, pkg)
+		}
+	}
+	if len(mains) == 0 {
+		return nil, false
+	}
+	sort.Slice(mains, func(i, j int) bool { return mains[i].Pkg.Path() < mains[j].Pkg.Path() })
+	cands := a.candidatePackages()
+	for _, m := range mains {
+		closure := a.importClosure(m)
+		relevant := false
+		for _, p := range closure {
+			relevant = relevant || cands[p]
+		}
+		if !relevant {
+			continue
+		}
+		roots := []*ssa.Function{m.Func("main")}
+		for _, p := range closure {
+			if f := p.Func("init"); f != nil {
+				roots = append(roots, f)
+			}
+		}
+		sort.Slice(roots, func(i, j int) bool { return roots[i].String() < roots[j].String() })
+		progs = append(progs, program{roots: roots})
+	}
+	return progs, true
+}
+
+// run analyses every program that can reach a candidate, one after another. Within a
+// program it is a breadth-first walk over (function, constant arguments) states, so the
+// first state to reach a candidate also gives its shortest call path.
+func (a *analysis) run() {
+	progs, haveMain := a.programs()
+	if !haveMain {
+		return
+	}
+	a.enabled, a.complete = true, true
+	for _, p := range progs {
+		a.walk(p)
+	}
+}
+
+func (a *analysis) walk(p program) {
+	// CHA links every dynamic call to every function with a matching signature, which
+	// drags in unrelated callees (the runtime's func(string) hook "calls" any
+	// func(string) in the program) and makes proofs impossible. RTA only counts
+	// functions whose address is taken and interface types that are instantiated in code
+	// that is itself reachable from the roots.
+	a.cg = rta.Analyze(p.roots, true).CallGraph
+	a.cgs = append(a.cgs, a.cg)
+	a.bySite = map[*ssa.Function]map[ssa.CallInstruction][]*callgraph.Edge{}
+
+	var queue []*state
+	seen := map[string]bool{}
+	perFn := map[*ssa.Function]int{}
+	push := func(fn *ssa.Function, b constBinding, parent *state, site ssa.CallInstruction, args []string) {
+		if fn == nil || len(fn.Blocks) == 0 {
+			return
+		}
+		if len(b) > 0 && perFn[fn] >= maxStatesPerFunc {
+			b = nil // widen: too many distinct constants, treat the arguments as unknown
+			args = nil
+		}
+		key := fmt.Sprintf("%p|%s", fn, b.key())
+		if seen[key] {
+			return
+		}
+		if len(seen) >= maxTotalStates {
+			a.complete = false
+			return
+		}
+		seen[key] = true
+		perFn[fn]++
+		queue = append(queue, &state{fn: fn, binding: b, parent: parent, site: site, args: args})
+	}
+	for _, r := range p.roots {
+		push(r, nil, nil, nil, nil)
+	}
+	for i := 0; i < len(queue); i++ {
+		a.expand(queue[i], push)
+		queue[i] = nil // keep the parent chain alive through state.parent only
+	}
+}
+
+func chainHas(s *state, fn *ssa.Function) bool {
+	for ; s != nil; s = s.parent {
+		if s.fn == fn {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *analysis) expand(s *state, push func(*ssa.Function, constBinding, *state, ssa.CallInstruction, []string)) {
+	fn := s.fn
+	env := map[ssa.Value]constant.Value{}
+	for i, p := range fn.Params {
+		if c, ok := s.binding[i]; ok {
+			env[p] = c
+		}
+	}
+	s.reach, s.folds = a.reachableBlocks(fn, env, s.binding)
+	a.visited[fn] = true
+	if len(s.folds) > 0 {
+		a.pruned[fn] = append(a.pruned[fn], s)
+	}
+
+	if a.first[fn] == nil {
+		a.first[fn] = s
+	}
+
+	if a.witness[fn] == nil && a.inRoot(fn) {
+		if ti := a.targetOf(fn); ti.matched {
+			hit := len(ti.blocks) == 0 || s.reach == nil
+			for b := range ti.blocks {
+				if s.reach[b] {
+					hit = true
+				}
+			}
+			if hit {
+				a.witness[fn] = s
+			}
+		}
+	}
+
+	node := a.cg.Nodes[fn]
+	if node == nil {
+		return
+	}
+	sites, ok := a.bySite[fn]
+	if !ok {
+		sites = map[ssa.CallInstruction][]*callgraph.Edge{}
+		for _, e := range node.Out {
+			if e.Site != nil {
+				sites[e.Site] = append(sites[e.Site], e)
+			}
+		}
+		a.bySite[fn] = sites
+	}
+	for _, blk := range fn.Blocks {
+		if s.reach != nil && !s.reach[blk] {
+			continue
+		}
+		for _, ins := range blk.Instrs {
+			ci, ok := ins.(ssa.CallInstruction)
+			if !ok {
+				continue
+			}
+			for _, e := range sites[ci] {
+				b, desc := bindArgs(ci.Common(), e.Callee.Func, env)
+				push(e.Callee.Func, b, s, ci, desc)
+			}
+		}
+	}
+	for _, e := range node.Out {
+		if e.Site == nil { // synthetic edge: follow it with no argument knowledge
+			push(e.Callee.Func, nil, s, nil, nil)
+		}
+	}
+}
+
+// fold records one branch the analysis resolved to a constant.
+type fold struct {
+	text   string          // "the branch to X is never taken": for the proof reason
+	always string          // "this guard always continues to X": for the prompt's facts
+	taken  *ssa.BasicBlock // the successor that is always followed
+}
+
+// reachableUnder returns the blocks of fn executable under env, calling onFold for every
+// `if` whose condition folds to a constant (val is that constant).
+func reachableUnder(fn *ssa.Function, env map[ssa.Value]constant.Value, depth int,
+	onFold func(b *ssa.BasicBlock, ifi *ssa.If, val bool)) map[*ssa.BasicBlock]bool {
+	seen := map[*ssa.BasicBlock]bool{}
+	if len(fn.Blocks) == 0 {
+		return seen
+	}
+	work := []*ssa.BasicBlock{fn.Blocks[0]}
+	if fn.Recover != nil {
+		work = append(work, fn.Recover) // entered by a recovered panic, not by a branch
+	}
+	for len(work) > 0 {
+		b := work[len(work)-1]
+		work = work[:len(work)-1]
+		if seen[b] {
+			continue
+		}
+		seen[b] = true
+		succs := b.Succs
+		if n := len(b.Instrs); n > 0 {
+			if ifi, ok := b.Instrs[n-1].(*ssa.If); ok && len(b.Succs) == 2 {
+				if c := evalConstDepth(ifi.Cond, env, depth); c != nil && c.Kind() == constant.Bool {
+					val := constant.BoolVal(c)
+					if val {
+						succs = b.Succs[:1]
+					} else {
+						succs = b.Succs[1:]
+					}
+					if onFold != nil {
+						onFold(b, ifi, val)
+					}
+				}
+			}
+		}
+		work = append(work, succs...)
+	}
+	return seen
+}
+
+// reachableBlocks returns the blocks executable under env. A nil map means no branch
+// was folded, i.e. every block is reachable.
+func (a *analysis) reachableBlocks(fn *ssa.Function, env map[ssa.Value]constant.Value, bnd constBinding) (map[*ssa.BasicBlock]bool, []fold) {
+	if len(fn.Blocks) == 0 {
+		return nil, nil
+	}
+	var folds []fold
+	seen := reachableUnder(fn, env, 0, func(b *ssa.BasicBlock, ifi *ssa.If, val bool) {
+		taken, notTaken := b.Succs[1], b.Succs[0]
+		if val {
+			taken, notTaken = b.Succs[0], b.Succs[1]
+		}
+		never, always := a.describeFold(fn, b, ifi, taken, notTaken, bnd)
+		folds = append(folds, fold{text: never, always: always, taken: taken})
+	})
+	if len(folds) == 0 {
+		return nil, nil
+	}
+	return seen, folds
+}
+
+// evalConst folds v to a constant if it depends only on constants and bound
+// parameters. It returns nil when v is unknown, which keeps both branches open.
+func evalConst(v ssa.Value, env map[ssa.Value]constant.Value) constant.Value {
+	return evalConstDepth(v, env, 0)
+}
+
+// maxFoldDepth bounds how many calls deep a call to a constant-returning function is
+// followed, which also stops recursion.
+const maxFoldDepth = 3
+
+func evalConstDepth(v ssa.Value, env map[ssa.Value]constant.Value, depth int) (out constant.Value) {
+	defer func() {
+		if recover() != nil {
+			out = nil
+		}
+	}()
+	switch x := v.(type) {
+	case *ssa.Const:
+		return basicConst(x.Value)
+	case *ssa.Parameter:
+		return env[x]
+	case *ssa.ChangeType:
+		return evalConstDepth(x.X, env, depth)
+	case *ssa.UnOp:
+		xv := evalConstDepth(x.X, env, depth)
+		if xv == nil {
+			return nil
+		}
+		switch x.Op {
+		case token.NOT:
+			if xv.Kind() == constant.Bool {
+				return constant.MakeBool(!constant.BoolVal(xv))
+			}
+		case token.SUB, token.XOR:
+			return basicConst(constant.UnaryOp(x.Op, xv, 0))
+		}
+	case *ssa.Call:
+		return foldCall(x, env, depth)
+	case *ssa.BinOp:
+		xv, yv := evalConstDepth(x.X, env, depth), evalConstDepth(x.Y, env, depth)
+		if xv == nil || yv == nil {
+			return nil
+		}
+		switch x.Op {
+		case token.EQL, token.NEQ, token.LSS, token.LEQ, token.GTR, token.GEQ:
+			return constant.MakeBool(constant.Compare(xv, x.Op, yv))
+		case token.ADD, token.SUB, token.MUL, token.AND, token.OR, token.XOR, token.AND_NOT:
+			return basicConst(constant.BinaryOp(xv, x.Op, yv))
+		}
+	}
+	return nil
+}
+
+// foldCall folds a call to a statically known function whose result is the same constant
+// on every path that can execute under the constant arguments given, e.g.
+// `func isDisabled() bool { return 10 > 100 }`. Calls it cannot resolve this way, and any
+// function that defers or recovers (a deferred closure can rewrite a named result), stay
+// unknown.
+func foldCall(call *ssa.Call, env map[ssa.Value]constant.Value, depth int) constant.Value {
+	if depth >= maxFoldDepth || call.Call.IsInvoke() {
+		return nil
+	}
+	callee := call.Call.StaticCallee()
+	if callee == nil || len(callee.Blocks) == 0 || callee.Recover != nil || len(callee.Params) != len(call.Call.Args) {
+		return nil
+	}
+	cenv := map[ssa.Value]constant.Value{}
+	for i, p := range callee.Params {
+		if c := evalConstDepth(call.Call.Args[i], env, depth+1); c != nil {
+			cenv[p] = c
+		}
+	}
+	for _, b := range callee.Blocks {
+		for _, ins := range b.Instrs {
+			if _, ok := ins.(*ssa.Defer); ok {
+				return nil
+			}
+		}
+	}
+	reach := reachableUnder(callee, cenv, depth+1, nil)
+	var result constant.Value
+	for b := range reach {
+		if len(b.Instrs) == 0 {
+			continue
+		}
+		ret, ok := b.Instrs[len(b.Instrs)-1].(*ssa.Return)
+		if !ok {
+			continue
+		}
+		if len(ret.Results) != 1 {
+			return nil
+		}
+		c := evalConstDepth(ret.Results[0], cenv, depth+1)
+		if c == nil || (result != nil && !constant.Compare(result, token.EQL, c)) {
+			return nil
+		}
+		result = c
+	}
+	return result
+}
+
+// basicConst keeps only the kinds the folder understands.
+func basicConst(v constant.Value) constant.Value {
+	if v == nil {
+		return nil
+	}
+	switch v.Kind() {
+	case constant.Bool, constant.String, constant.Int, constant.Float:
+		return v
+	}
+	return nil
+}
+
+// bindArgs maps a call's constant arguments onto the callee's parameters and renders
+// every argument for the prompt. An argument/parameter count mismatch (bound-method
+// wrappers and the like) yields no binding rather than a wrong one.
+func bindArgs(common *ssa.CallCommon, callee *ssa.Function, env map[ssa.Value]constant.Value) (constBinding, []string) {
+	offset := 0
+	if common.IsInvoke() {
+		offset = 1 // the receiver is callee.Params[0] but not in Args
+	}
+	aligned := len(common.Args)+offset == len(callee.Params)
+	var b constBinding
+	var desc []string
+	for i, arg := range common.Args {
+		name := fmt.Sprintf("arg%d", i)
+		if aligned {
+			name = callee.Params[i+offset].Name()
+		}
+		c := evalConst(arg, env)
+		switch {
+		case c != nil:
+			if aligned {
+				if b == nil {
+					b = constBinding{}
+				}
+				b[i+offset] = c
+			}
+			desc = append(desc, fmt.Sprintf("%s = %s (%s)", name, c.ExactString(), typeName(arg.Type())))
+		case isNilConst(arg):
+			desc = append(desc, fmt.Sprintf("%s = nil", name))
+		default:
+			desc = append(desc, fmt.Sprintf("%s = <not a constant>", name))
+		}
+	}
+	return b, desc
+}
+
+func isNilConst(v ssa.Value) bool {
+	c, ok := v.(*ssa.Const)
+	return ok && c.IsNil()
+}
+
+func typeName(t types.Type) string {
+	return types.TypeString(t, func(p *types.Package) string { return p.Name() })
+}
+
+func (a *analysis) srcLine(pos token.Position) string {
+	lines, ok := a.srcLines[pos.Filename]
+	if !ok {
+		if data, err := os.ReadFile(pos.Filename); err == nil {
+			lines = strings.Split(string(data), "\n")
+		}
+		a.srcLines[pos.Filename] = lines
+	}
+	if pos.Line < 1 || pos.Line > len(lines) {
+		return ""
+	}
+	return strings.TrimSpace(lines[pos.Line-1])
+}
+
+func describeBinding(fn *ssa.Function, b constBinding) string {
+	var parts []string
+	for i, p := range fn.Params {
+		if c, ok := b[i]; ok {
+			parts = append(parts, fmt.Sprintf("%s = %s", p.Name(), c.ExactString()))
+		}
+	}
+	if len(parts) == 0 {
+		return "a constant condition"
+	}
+	return "the arguments are " + strings.Join(parts, ", ")
+}
+
+// firstPos is the position of the first statement in b (following a straight-line chain
+// of blocks when b itself has none), or NoPos.
+func firstPos(b *ssa.BasicBlock) token.Pos {
+	for depth := 0; b != nil && depth < 4; depth++ {
+		for _, ins := range b.Instrs {
+			if pos := ins.Pos(); pos.IsValid() {
+				return pos
+			}
+		}
+		if len(b.Succs) != 1 {
+			return token.NoPos
+		}
+		b = b.Succs[0]
+	}
+	return token.NoPos
+}
+
+// place renders "file:line `source`" for pos.
+func (a *analysis) place(pos token.Pos) string {
+	if !pos.IsValid() {
+		return ""
+	}
+	p := a.prog.Fset.Position(pos)
+	return fmt.Sprintf("%s:%d `%s`", relativepath(a.rootDir, p.Filename), p.Line, a.srcLine(p))
+}
+
+// describeFold words a folded branch without claiming a truth value for the source
+// condition: SSA swaps the successors of `if !x`, so "the condition is false" would be
+// the wrong way round for a negated guard. It names the two sides by the code they lead
+// to instead. never is for a proof ("the branch to X is never taken"), always for a fact
+// handed to the LLM ("this guard always continues to X").
+func (a *analysis) describeFold(fn *ssa.Function, b *ssa.BasicBlock, ifi *ssa.If, taken, notTaken *ssa.BasicBlock, bnd constBinding) (never, always string) {
+	pos := token.NoPos
+	if ins, ok := ifi.Cond.(ssa.Instruction); ok {
+		pos = ins.Pos()
+	}
+	for i := len(b.Instrs) - 1; i >= 0 && !pos.IsValid(); i-- {
+		pos = b.Instrs[i].Pos()
+	}
+	at := a.place(pos)
+	if at == "" {
+		at = "in " + fn.Name()
+	}
+	why := describeBinding(fn, bnd)
+	if to := a.place(firstPos(notTaken)); to != "" {
+		never = fmt.Sprintf("%s: the branch to %s is never taken because %s", at, to, why)
+	} else {
+		never = fmt.Sprintf("%s: one branch is never taken because %s", at, why)
+	}
+	if to := a.place(firstPos(taken)); to != "" {
+		always = fmt.Sprintf("%s: always continues to %s (the other branch is never taken) because %s", at, to, why)
+	} else {
+		always = fmt.Sprintf("%s: always takes the same branch, toward the vulnerable call, because %s", at, why)
+	}
+	return never, always
+}
+
+// callPathFor is callPath with a fix for closures. RTA lets any call through a function
+// value reach every address-taken function of the same signature, so the shortest chain
+// to a closure is often an unrelated `table[i]()` somewhere else in the repo. When the
+// chain does not pass through the function that creates the closure, show the chain to
+// that function instead, ending with the line that creates the closure. Only the display
+// changes: a closure can escape its parent, so the unreachability proof never requires it.
+func (a *analysis) callPathFor(fn *ssa.Function, w *state) []CallFrame {
+	parent := fn.Parent()
+	if parent == nil || chainHas(w, parent) || !a.inRoot(parent) {
+		return a.callPath(w)
+	}
+	ps := a.first[parent]
+	if ps == nil {
+		return a.callPath(w)
+	}
+	frames := a.callPath(ps)
+	defPos := a.prog.Fset.Position(fn.Pos())
+	parentPos := a.prog.Fset.Position(parent.Pos())
+	name := parent.String()
+	if parent.Pkg != nil {
+		name = parent.RelString(parent.Pkg.Pkg)
+	}
+	frames = append(frames, CallFrame{
+		Function: name,
+		FilePath: relativepath(a.rootDir, parentPos.Filename),
+		CallLine: defPos.Line,
+		CallSite: a.srcLine(defPos),
+		Source:   readSourceLine(parentPos.Filename, parentPos.Line),
+	})
+	if len(frames) > maxCallFrames {
+		frames = frames[len(frames)-maxCallFrames:]
+	}
+	return frames
+}
+
+// callPath renders the nearest in-repo callers on the witness chain, oldest first.
+func (a *analysis) callPath(w *state) []CallFrame {
+	var chain []*state
+	for s := w; s != nil; s = s.parent {
+		chain = append(chain, s)
+	}
+	// chain is candidate -> ... -> entry; frame i is chain[i+1] calling chain[i].
+	var frames []CallFrame
+	for i := 0; i+1 < len(chain); i++ {
+		child, caller := chain[i], chain[i+1]
+		if child.site == nil || !a.inRoot(caller.fn) {
+			continue
+		}
+		callPos := a.prog.Fset.Position(child.site.Pos())
+		fnPos := a.prog.Fset.Position(caller.fn.Pos())
+		name := caller.fn.String()
+		if caller.fn.Pkg != nil {
+			name = caller.fn.RelString(caller.fn.Pkg.Pkg)
+		}
+		frames = append([]CallFrame{{
+			Function: name,
+			FilePath: relativepath(a.rootDir, fnPos.Filename),
+			CallLine: callPos.Line,
+			CallSite: a.srcLine(callPos),
+			Args:     child.args,
+			Source:   readSourceLine(fnPos.Filename, fnPos.Line),
+		}}, frames...)
+		if len(frames) == maxCallFrames {
+			break
+		}
+	}
+	return frames
+}
+
+const maxFacts = 4
+
+// cfgReaches reports whether any block in targets is reachable from `from` by following
+// successors (ignoring constants).
+func cfgReaches(from *ssa.BasicBlock, targets map[*ssa.BasicBlock]bool) bool {
+	seen := map[*ssa.BasicBlock]bool{}
+	work := []*ssa.BasicBlock{from}
+	for len(work) > 0 {
+		b := work[len(work)-1]
+		work = work[:len(work)-1]
+		if seen[b] {
+			continue
+		}
+		seen[b] = true
+		if targets[b] {
+			return true
+		}
+		work = append(work, b.Succs...)
+	}
+	return false
+}
+
+// facts lists the constant-resolved branches that stand between the entry point and the
+// vulnerable call on the witness path: in the candidate itself (a guard the call sits
+// behind) and in each caller (a guard around the call to the next frame). They are exact
+// statements about the code, given to the LLM so it does not have to re-derive them (and
+// get a negated helper or a satisfied guard backwards).
+func (a *analysis) facts(w *state) []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(s *state, targets map[*ssa.BasicBlock]bool) {
+		for _, f := range s.folds {
+			if f.taken != nil && len(targets) > 0 && cfgReaches(f.taken, targets) && !seen[f.always] {
+				seen[f.always] = true
+				out = append(out, f.always+"; so this guard does not block the path to the vulnerable call")
+			}
+		}
+	}
+	if ti := a.targetOf(w.fn); ti.matched {
+		add(w, ti.blocks)
+	}
+	for c := w; c.parent != nil; c = c.parent {
+		if c.site != nil && a.inRoot(c.parent.fn) {
+			add(c.parent, map[*ssa.BasicBlock]bool{c.site.Block(): true})
+		}
+	}
+	if len(out) > maxFacts {
+		out = out[:maxFacts]
+	}
+	return out
+}
+
+// nodeOf finds fn in the call graph of whichever program contains it.
+func (a *analysis) nodeOf(fn *ssa.Function) *callgraph.Node {
+	for _, cg := range a.cgs {
+		if n := cg.Nodes[fn]; n != nil {
+			return n
+		}
+	}
+	return nil
+}
+
+// proofReason explains why no state reaches the candidate's vulnerable call.
+func (a *analysis) proofReason(fn *ssa.Function) string {
+	var folds []string
+	for _, s := range a.pruned[fn] {
+		for _, f := range s.folds {
+			folds = append(folds, f.text)
+		}
+	}
+	lead := "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: "
+	if len(folds) == 0 {
+		if node := a.nodeOf(fn); node != nil {
+			for _, e := range node.In {
+				if e.Site == nil || e.Caller.Func == nil {
+					continue
+				}
+				caller := e.Caller.Func
+				if !a.visited[caller] {
+					continue // an unreachable caller says nothing about the guard
+				}
+				for _, s := range a.pruned[caller] {
+					if s.reach != nil && !s.reach[e.Site.Block()] {
+						for _, f := range s.folds {
+							folds = append(folds, f.text)
+						}
+						break
+					}
+				}
+			}
+		}
+		lead = "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: "
+	}
+	if len(folds) == 0 {
+		return "Constant propagation from the program entry points finds no executable path to the vulnerable call."
+	}
+	if len(folds) > maxReasonFolds {
+		folds = folds[:maxReasonFolds]
+	}
+	return lead + strings.Join(folds, "; ") + "."
 }

@@ -1,0 +1,274 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseE28_HTMLPath() is defined but will not execute the vulnerable code path because the variable renderEnabled is set to false at line 11 and blocks the execution of the if statement at line 15. Therefore, the vulnerable symbol is never called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e28/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE28_HTMLPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE28_HTMLPath",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseE28_HTMLPath() is defined but will not execute the vulnerable code path because the variable renderEnabled is set to false at line 11 and blocks the execution of the if statement at line 15. Therefore, the vulnerable symbol is never called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function (*page16).Render is directly invoked by CaseE16_HTMLPath, which is called from the main function. There are no conditions that prevent the Render method from being executed. The Render method constructs a bytes.Buffer and calls html.Render with a new html.Node. Since this path is established clearly with direct function calls, the vulnerable function is indeed executed. There are no guards or conditions that would prevent this code from executing in the normal run of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e16/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(*page16).Render",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "(*page16).Render",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function (*page16).Render is directly invoked by CaseE16_HTMLPath, which is called from the main function. There are no conditions that prevent the Render method from being executed. The Render method constructs a bytes.Buffer and calls html.Render with a new html.Node. Since this path is established clearly with direct function calls, the vulnerable function is indeed executed. There are no guards or conditions that would prevent this code from executing in the normal run of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function Render of htmlRenderer03 is clearly invoked in the call path. The start point is the main function, which calls CaseE03_HTMLPath at line 24. CaseE03_HTMLPath creates an instance of a wrapper struct that incorporates an instance of htmlRenderer03 and calls its Render method at line 21. Therefore, the vulnerable function Render executes when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e03/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(htmlRenderer03).Render",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "(htmlRenderer03).Render",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function Render of htmlRenderer03 is clearly invoked in the call path. The start point is the main function, which calls CaseE03_HTMLPath at line 24. CaseE03_HTMLPath creates an instance of a wrapper struct that incorporates an instance of htmlRenderer03 and calls its Render method at line 21. Therefore, the vulnerable function Render executes when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseE01_HTMLPath is directly called from the main function, which is the entry point of the program. Therefore, the vulnerable symbol is reachable and will execute during normal program execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e01/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE01_HTMLPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE01_HTMLPath",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseE01_HTMLPath is directly called from the main function, which is the entry point of the program. Therefore, the vulnerable symbol is reachable and will execute during normal program execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function CaseE09_HTMLPath is guarded by a condition that checks if the current year is less than 2000 (line 10: 'if time.Now().Year() \u003c 2000'). Given that the review of the year can be easily assessed based on the actual current date, it is evident that this condition will always evaluate to false in any normal run after the year 1999. Thus, the body of the function, including the call to the vulnerable symbol html.Render(), will never execute. The specific guard that prevents execution is the year check in line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e09/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE09_HTMLPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE09_HTMLPath",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseE09_HTMLPath is guarded by a condition that checks if the current year is less than 2000 (line 10: 'if time.Now().Year() \u003c 2000'). Given that the review of the year can be easily assessed based on the actual current date, it is evident that this condition will always evaluate to false in any normal run after the year 1999. Thus, the body of the function, including the call to the vulnerable symbol html.Render(), will never execute. The specific guard that prevents execution is the year check in line 10.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function 'CaseE18_HTMLPath' is invoked directly in 'main', and the guard in line 11, 'if !isDisabled()', always evaluates to true because 'isDisabled' returns false (10 \u003e 100 is false). Therefore, the code reaches the point where the vulnerable function is executed, specifically on the line where 'html.Render' is called. Since the call path and constant facts confirm this execution flow, the vulnerable function is indeed reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e18/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseE18_HTMLPath",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "CaseE18_HTMLPath",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseE18_HTMLPath' is invoked directly in 'main', and the guard in line 11, 'if !isDisabled()', always evaluates to true because 'isDisabled' returns false (10 \u003e 100 is false). Therefore, the code reaches the point where the vulnerable function is executed, specifically on the line where 'html.Render' is called. Since the call path and constant facts confirm this execution flow, the vulnerable function is indeed reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function (*node08).Render is invoked directly within the CaseE08_HTMLPath function. The call path shows that the Render method is called through a bound method reference, which executes successfully without any conditions preventing it. The vulnerability in question is reachable, as the source code demonstrates that this function is invoked as intended without any dead code or unreachable conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/e08/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(*node08).Render",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.7.0",
+            "function_name": "(*node08).Render",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function (*node08).Render is invoked directly within the CaseE08_HTMLPath function. The call path shows that the Render method is called through a bound method reference, which executes successfully without any conditions preventing it. The vulnerability in question is reachable, as the source code demonstrates that this function is invoked as intended without any dead code or unreachable conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}
