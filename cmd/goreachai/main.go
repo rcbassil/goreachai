@@ -27,7 +27,7 @@ func main() {
 	var dryRun bool
 
 	var rootCmd = &cobra.Command{
-		Use:   "govulnpath",
+		Use:   "goreachai",
 		Short: "Hybrid Go Vulnerability AI Engine (Static Analysis + Multi-Provider LLM)",
 		Run: func(cmd *cobra.Command, args []string) {
 			if repo == "" || vulns == "" {

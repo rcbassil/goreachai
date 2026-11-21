@@ -1,7 +1,7 @@
 """
 scripts/benchmark.py - the one script for the benchmark.
 
-Compares govulncheck against the hybrid pipeline (cmd/govulnpath: SSA reachability +
+Compares govulncheck against the hybrid pipeline (cmd/goreachai: SSA reachability +
 version matching + LLM triage) on precision and recall against hand-known ground truth -
 not against either tool's own output, and not against the other tool.
 
@@ -452,7 +452,7 @@ def cmd_verify(args) -> int:
 # --------------------------------------------------------------------------- run
 
 def cmd_run(args) -> int:
-    """Runs cmd/govulnpath once per (set, module), filtered to just that module's scorable cases
+    """Runs cmd/goreachai once per (set, module), filtered to just that module's scorable cases
     so only one LLM call per case is made. Writes outputs/security_report-<infix><short>.sarif."""
     if not args.dry_run and "--provider" not in args.extra and not os.environ.get("OPENAI_API_KEY"):
         raise SystemExit("OPENAI_API_KEY is not set (or pass --provider gemini|ollama).")
@@ -467,7 +467,7 @@ def cmd_run(args) -> int:
             # closures are reported as <name>$1, <name>$2...; include those variants
             names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
             out = f"outputs/{sarif_name(set_name, module)}"
-            cmd = ["go", "run", "./cmd/govulnpath", "--repo", f"./{repos.pop()}",
+            cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
                    "--vulns", "./data/vulndb/ID", "--module", module,
                    "--extractor", "pkg/static/extract_paths.go",
                    "--filter-functions", ",".join(dict.fromkeys(names)),
@@ -493,7 +493,7 @@ def main() -> int:
     run = sub.add_parser("run", help="run the hybrid pipeline (paid LLM calls) to produce SARIF reports")
     run.add_argument("--set", choices=[*SETS, "all"], default="extended")
     run.add_argument("--dry-run", action="store_true", help="print the commands without running them")
-    # anything not recognised after `run` (e.g. --prompt-mode zero-shot) is passed to govulnpath
+    # anything not recognised after `run` (e.g. --prompt-mode zero-shot) is passed to goreachai
     args, unknown = parser.parse_known_args(sys.argv[1:] or ["evaluate"])
     args.extra = unknown
     return {"evaluate": cmd_evaluate, "verify": cmd_verify, "run": cmd_run}[args.command or "evaluate"](args)

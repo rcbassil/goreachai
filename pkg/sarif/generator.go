@@ -90,9 +90,9 @@ func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
 			{
 				Tool: SARIFTool{
 					Driver: SARIFDriver{
-						Name:           "Govulnpath AI",
+						Name:           "Goreachai AI",
 						Version:        "1.0.0",
-						InformationUri: "https://github.com/rcbassil/govulnpath",
+						InformationUri: "https://github.com/rcbassil/goreachai",
 					},
 				},
 				Results: convertResults(findings),

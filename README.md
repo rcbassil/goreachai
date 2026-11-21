@@ -1,8 +1,8 @@
-# govulnpath
+# goreachai
 
 A hybrid vulnerability-reachability engine for Go. It answers a question most scanners leave open: **a dependency has a known CVE, but does the program actually execute the vulnerable code?**
 
-`govulnpath` combines three things:
+`goreachai` combines three things:
 
 1. **Version matching** against the Go vulnerability database (OSV), to find advisories that affect the module versions in `go.mod`.
 2. **Static reachability** from an SSA call graph, to find functions that mention the vulnerable package and are reachable from `main`.
@@ -68,7 +68,7 @@ Point it at a repository. It finds the dependencies with an advisory that affect
 ```bash
 export OPENAI_API_KEY="your-openai-api-key"
 
-go run ./cmd/govulnpath \
+go run ./cmd/goreachai \
   --repo ./benchmarks/trial_run_repo \
   --vulns ./data/vulndb/ID \
   --dry-run
@@ -77,14 +77,14 @@ go run ./cmd/govulnpath \
 `--dry-run` stops before any LLM call and reports how much a real run would cost. On the bundled `trial_run_repo` it finds 6 affected modules and 131 findings that would need triage. When you are happy with that number, drop `--dry-run` (optionally add `--max-llm-calls 150` as a safety limit):
 
 ```bash
-go run ./cmd/govulnpath --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
+go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
   --max-llm-calls 150 --output outputs/security_report.sarif
 ```
 
 To scan one dependency, or to narrow to specific functions or advisories (which is how the benchmark keeps to one call per case):
 
 ```bash
-go run ./cmd/govulnpath --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
+go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
   --module golang.org/x/net \
   --filter-functions "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection" \
   --filter-osv GO-2023-1988 \
@@ -95,7 +95,7 @@ go run ./cmd/govulnpath --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb
 
 ## CLI reference
 
-`go run ./cmd/govulnpath [flags]`
+`go run ./cmd/goreachai [flags]`
 
 | Flag | Default | Meaning |
 | ---- | ------- | ------- |
@@ -149,7 +149,7 @@ python3 scripts/benchmark.py                          # score govulncheck and th
 ```
 
 - **`verify`** builds each program with `go build -cover`, runs it, and checks that the line holding the vulnerable call executed exactly when the manifest says the case is reachable. All 56 checkable cases match. FP6 and FP13 are skipped because their call sits inside an `&&` condition, which line coverage cannot distinguish; they are true by construction.
-- **`run`** takes `--set tuning|heldout|extended|all`, `--dry-run` to print the commands, and passes any other flag (for example `--prompt-mode zero-shot`) through to `govulnpath`. It writes `outputs/security_report-<set>-<module>.sarif`, one report per module, with the filters set so one LLM call is made per case.
+- **`run`** takes `--set tuning|heldout|extended|all`, `--dry-run` to print the commands, and passes any other flag (for example `--prompt-mode zero-shot`) through to `goreachai`. It writes `outputs/security_report-<set>-<module>.sarif`, one report per module, with the filters set so one LLM call is made per case.
 - **Scoring** takes about two minutes, because it runs govulncheck on 33 programs. It prints per-case verdicts, precision and recall per set, and a breakdown by difficulty.
 
 A scorable case whose module was run but that has **no finding at all** in its SARIF (the extractor emitted no candidate for it) is scored as *not flagged* and listed explicitly, since that is what the pipeline told the user.
@@ -201,7 +201,7 @@ Per set (TP / FP / FN):
 ## Repository layout
 
 ```
-cmd/govulnpath/             the CLI (cobra): index -> match -> triage -> SARIF
+cmd/goreachai/             the CLI (cobra): index -> match -> triage -> SARIF
 cmd/test_ingestor/          exercises pkg/vulndb on its own
 cmd/test_parser/            exercises pkg/osv on its own
 pkg/osv/                    OSV types, parser, SemVer range matcher
