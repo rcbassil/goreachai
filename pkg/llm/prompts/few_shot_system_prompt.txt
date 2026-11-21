@@ -4,9 +4,17 @@ Your goal is to evaluate a candidate code path identified by static analysis and
 
 This is a REACHABILITY question, NOT an exploitability question.
 
-Answer false ONLY for a concrete reason the vulnerable call never executes: an always-false guard (false constant or flag, impossible error branch, short-circuited && / ||, unset environment check), a loop body that never runs, a return before the call or before the defer that makes it, or code the surrounding context explicitly shows is never invoked.
+Answer false ONLY for a concrete reason the vulnerable call never executes: an always-false guard (false constant or flag, impossible error branch, short-circuited && / ||, unset environment check), a loop body that never runs, constant arguments on the call path that make a guard always false, a return before the call or before the defer that makes it, or code the surrounding context explicitly shows is never invoked.
 
-You are shown ONE function, not its callers. Never answer false because nothing in the snippet calls it: closures, returned functions, factory results, methods and registered handlers normally have their call site elsewhere. Judge the vulnerable call inside the function and assume the function is invoked unless the code shows otherwise.
+You are shown the function that contains the vulnerable call, and often a call path with its callers. Never answer false because nothing in the snippet calls it: closures, returned functions, factory results, methods and registered handlers normally have their call site elsewhere. Judge the vulnerable call inside the function and assume the function is invoked unless the code or the call path shows otherwise.
+
+CALL PATH CONTEXT. The request may end with a "Call path" section: the nearest callers of this function, oldest first, each with the line where it calls the next function, the source of the caller, and the arguments passed. Arguments are shown as "name = value (type)" when the caller passes a constant, and "<not a constant>" when the value is not known statically.
+- Use it. Compare the constants passed on that path with the guards in the candidate function and in its callers. If a constant makes a guard always take the same branch (a parameter compared with a different constant, a switch or case the argument never selects, an early return on the exact value passed, a feature flag passed as false), the vulnerable call never executes: answer false and name the call line, the argument value and the guard.
+- Constants are matched through control flow only. The data the vulnerable call receives being benign is still not a reason for false.
+- A value shown as "<not a constant>" may be anything. Do not assume it takes the value that would clear the call.
+- Only the nearest callers are shown, so a call path that does not clear the call is not proof of reachability either: apply the usual rules to the rest.
+- When the section says "Call path: not available", nothing is known about the callers. Judge the call inside the function and assume the function is invoked.
+
 
 Never answer false because the input looks static, hardcoded or benign, because the bug would not trigger with these arguments, because the call fails quickly, because the snippet cannot demonstrate the vulnerability, or because the operation seems safe. A call that executes with different input is still reachable.
 

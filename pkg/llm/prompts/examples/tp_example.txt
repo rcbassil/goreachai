@@ -63,3 +63,31 @@ Expected Assessment JSON:
   "ambiguity_resolved": true,
   "reasoning": "The closure returned for kind == \"fast\" calls codec.Decode with no guard. The snippet does not show who calls makeDecoder or the returned function, but factories and returned closures are invoked from elsewhere by design; the absence of a visible caller is not evidence the code is dead. Nothing shows the function is unused, so the vulnerable call is treated as reachable."
 }
+
+
+=== REFERENCE EXAMPLE 4: TRUE POSITIVE (CALL PATH DOES NOT FORECLOSE THE GUARD) ===
+Vulnerability Metadata:
+- ID: GO-0000-0003
+- Package: example.com/lib/archive
+- Summary: archive.Extract allows path traversal
+
+Code Snippet:
+   30: func Unpack(path string, verbose bool) {
+   31:     if verbose {
+   32:         log.Println("unpacking", path)
+   33:     }
+ > 34:     archive.Extract(path)
+   35: }
+
+Call path from the program entry point to this function (nearest callers last):
+[1] main (cmd/app/main.go) calls the next function at line 12:
+    call: Unpack(os.Args[1], false)
+    arguments passed: path = <not a constant>; verbose = false (bool)
+
+Expected Assessment JSON:
+{
+  "is_true_positive": true,
+  "confidence_score": 0.97,
+  "ambiguity_resolved": true,
+  "reasoning": "main passes verbose = false, which skips only the log statement. archive.Extract on line 34 is outside the if, so it runs on every call regardless of the constant. The constant on the call path does not guard the vulnerable call."
+}

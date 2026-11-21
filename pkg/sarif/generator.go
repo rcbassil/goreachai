@@ -79,6 +79,7 @@ type ResultProperties struct {
 	IsTruePositive   bool    `json:"is_true_positive"`
 	ConfidenceScore  float64 `json:"confidence_score"`
 	LLMReasoning     string  `json:"llm_reasoning,omitempty"`
+	StaticProof      string  `json:"static_proof,omitempty"` // set when constant propagation cleared the finding without the LLM
 	PromptMode       string  `json:"prompt_mode,omitempty"`
 }
 
@@ -123,6 +124,10 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 				level = "note" // False positives recorded as audit notes
 			}
 		}
+		if f.CandidateFunction.ProvenUnreachable {
+			isTP = false
+			level = "note"
+		}
 
 		// Skip reporting if it wasn't even statically reachable
 		if !f.StaticReachable {
@@ -132,6 +137,9 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 		msg := f.Summary
 		if f.LLMAssessment != nil {
 			msg = f.Summary + " | LLM Reasoning: " + f.LLMAssessment.Reasoning
+		}
+		if f.CandidateFunction.ProvenUnreachable {
+			msg = f.Summary + " | Static proof of unreachability: " + f.CandidateFunction.UnreachableReason
 		}
 
 		result := SARIFResult{
@@ -166,6 +174,7 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 				ConfidenceScore:  getConfidence(f.LLMAssessment),
 				LLMReasoning:     getReasoning(f.LLMAssessment),
 				PromptMode:       string(f.PromptMode),
+				StaticProof:      f.CandidateFunction.UnreachableReason,
 			},
 		}
 

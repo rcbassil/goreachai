@@ -110,7 +110,13 @@ func main() {
 					toTriage++
 				}
 			}
-			fmt.Printf("%d finding(s) in total, %d need LLM triage.\n", len(findings), toTriage)
+			proven := 0
+			for _, f := range findings {
+				if f.CandidateFunction.ProvenUnreachable {
+					proven++
+				}
+			}
+			fmt.Printf("%d finding(s) in total, %d need LLM triage, %d cleared by constant propagation without the LLM.\n", len(findings), toTriage, proven)
 			if dryRun {
 				fmt.Println("--dry-run: stopping before any LLM call; no report written.")
 				return
@@ -142,18 +148,7 @@ func main() {
 					continue
 				}
 
-				userPrompt := fmt.Sprintf(`
-Vulnerability ID: %s
-Package: %s (Version: %s)
-Summary: %s
-
-Function: %s
-File: %s:%d
-Source Code Snippet:
-%s
-`, finding.VulnerabilityID, finding.PackageName, finding.InstalledVersion, finding.Summary,
-					finding.CandidateFunction.FunctionName, finding.CandidateFunction.FilePath,
-					finding.CandidateFunction.LineNumber, finding.CandidateFunction.SourceCode)
+				userPrompt := buildUserPrompt(finding)
 
 				analysisResult, err := llmClient.Analyze(parsedPromptMode, userPrompt)
 				if err != nil {
@@ -215,4 +210,29 @@ func plural(n int) string {
 		return "y"
 	}
 	return "ies"
+}
+
+// buildUserPrompt is the per-finding message sent to the LLM: the advisory, the
+// candidate function, and, when the extractor found one, the call path with the
+// constant arguments each caller passes.
+func buildUserPrompt(f analyzer.UnifiedFinding) string {
+	c := f.CandidateFunction
+	prompt := fmt.Sprintf(`
+Vulnerability ID: %s
+Package: %s (Version: %s)
+Summary: %s
+
+Function: %s
+File: %s:%d
+Source Code Snippet:
+%s
+`, f.VulnerabilityID, f.PackageName, f.InstalledVersion, f.Summary,
+		c.FunctionName, c.FilePath, c.LineNumber, c.SourceCode)
+
+	if ctx := c.CallContext(); ctx != "" {
+		prompt += "\nCall path from the program entry point to this function (nearest callers last):\n" + ctx
+	} else {
+		prompt += "\nCall path: not available for this function.\n"
+	}
+	return prompt
 }
