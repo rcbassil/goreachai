@@ -1169,16 +1169,19 @@ def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope, tag="
     for c in configs:
         for r in c["runs"]:
             wrong = neg & r["flagged"]
-            static = (neg - wrong) & r["static"]
-            bars.append((f"{r['id']}  {c['label']}", {"static": len(static), "llm": len(neg - wrong) - len(static),
-                                                      "fp": len(wrong)}))
+            cleared = neg - wrong
+            static = cleared & r["static"]
+            silent = (cleared & r["no_finding"]) - static   # no candidate function: the model was never asked
+            bars.append((f"{r['id']}  {c['label']}", {"static": len(static), "llm": len(cleared) - len(static) - len(silent),
+                                                      "silent": len(silent), "fp": len(wrong)}))
             colors_of_label.append(c["color"])
-    fig_h = 1.9 + 0.42 * len(bars)
+    fig_h = 2.3 + 0.42 * len(bars)
     fig, ax = plt.subplots(figsize=(8.4, fig_h))
-    fig.subplots_adjust(top=1 - 1.3 / fig_h, left=0.27, right=0.97, bottom=0.12)
+    fig.subplots_adjust(top=1 - 1.75 / fig_h, left=0.27, right=0.97, bottom=0.12)
     _clean(ax, "x")
     order = [("static", STATIC_FILL, "Cleared by constant propagation (no LLM)", "white"),
              ("llm", LLM_FILL, "Cleared by the LLM", INK),
+             ("silent", "#c9c8c3", "No finding reported (not flagged, no LLM call)", INK),
              ("gv", GOVULNCHECK, "Cleared by govulncheck", "white"),
              ("fp", FALSEPOS_CELL, "Wrongly flagged as reachable", INK)]
     for y, (name, parts) in enumerate(bars):
@@ -1193,7 +1196,8 @@ def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope, tag="
     ax.set_yticklabels([b[0] for b in bars], fontsize=8.8)
     ax.invert_yaxis()
     ax.set_xlim(0, len(neg))
-    ax.set_xticks(range(0, len(neg) + 1, 5 if len(neg) > 10 else 1))
+    step = next((t for t in (1, 5, 10, 25, 50) if len(neg) / t <= 10), 100)   # about ten ticks at most
+    ax.set_xticks(range(0, len(neg) + 1, step))
     ax.set_xlabel(f"Unreachable cases (out of {len(neg)})")
     from matplotlib.patches import Patch
     used = {k for _, p in bars for k in p if p[k]}
