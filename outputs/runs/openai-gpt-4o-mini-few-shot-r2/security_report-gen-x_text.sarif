@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05cu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05cu/main.go:10 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05cu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG05cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05cu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05cu/main.go:10 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG18cR_Entry registers a handler for the endpoint '/a' that calls norm.NFC.String with a hardcoded value 'x'. The ServeHTTP method is called with a request directed to '/a' in main, ensuring the handler function is invoked. This indicates that the vulnerable call executes as expected under normal conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18cr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18cR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG18cR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG18cR_Entry registers a handler for the endpoint '/a' that calls norm.NFC.String with a hardcoded value 'x'. The ServeHTTP method is called with a request directed to '/a' in main, ensuring the handler function is invoked. This indicates that the vulnerable call executes as expected under normal conditions.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG03cR_Entry is called with legacyG03cR, which matches case 16. The constant fact confirms this case always executes norm.NFC.String(\"x\") with no guard blocking it, which leads to the potential for infinite loop on invalid input. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03cr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG03cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG03cR_Entry is called with legacyG03cR, which matches case 16. The constant fact confirms this case always executes norm.NFC.String(\"x\") with no guard blocking it, which leads to the potential for infinite loop on invalid input. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG12cR_Entry is called unconditionally from main, and the guard limitG12cR() \u003e 10 is always satisfied due to the constant return value. Therefore, _ = norm.NFC.String(\"x\") on line 11 is executed every time the function is invoked, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12cr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG12cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG12cR_Entry is called unconditionally from main, and the guard limitG12cR() \u003e 10 is always satisfied due to the constant return value. Therefore, _ = norm.NFC.String(\"x\") on line 11 is executed every time the function is invoked, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function Call of yesG17cR is invoked unconditionally when runG17cR is called. The function runG17cR is called from CaseG17cR_Entry, which is called from main. Even though the parameters passed to runG17cR are not constants, there are no guards preventing the execution of Call. Therefore, norm.NFC.String is executed, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17cr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17cR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "(yesG17cR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function Call of yesG17cR is invoked unconditionally when runG17cR is called. The function runG17cR is called from CaseG17cR_Entry, which is called from main. Even though the parameters passed to runG17cR are not constants, there are no guards preventing the execution of Call. Therefore, norm.NFC.String is executed, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG02cR_Entry is called with mode = \"run\" from main, and this value does not satisfy the condition for returning early (mode == \"skip\"). Thus, the function proceeds to execute norm.NFC.String(\"x\") unconditionally. The constant fact confirms that the guard on line 8 does not block the path to the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02cr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG02cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG02cR_Entry is called with mode = \"run\" from main, and this value does not satisfy the condition for returning early (mode == \"skip\"). Thus, the function proceeds to execute norm.NFC.String(\"x\") unconditionally. The constant fact confirms that the guard on line 8 does not block the path to the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12cu/main.go:10 `if limitG12cU() \u003e 10 {`: the branch to cases/g12cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12cu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG12cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12cu/main.go:10 `if limitG12cU() \u003e 10 {`: the branch to cases/g12cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG18cU_Entry sets up an HTTP handler for the route '/a', which calls norm.NFC.String on every request to that route. The Call path shows that the ServeHTTP method is called with a request for a different route '/b', but this does not affect the reachability of the handler for '/a'. The vulnerable code is executed when the handler for '/a' is reached, so it is considered reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18cu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18cU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG18cU_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function CaseG18cU_Entry sets up an HTTP handler for the route '/a', which calls norm.NFC.String on every request to that route. The Call path shows that the ServeHTTP method is called with a request for a different route '/b', but this does not affect the reachability of the handler for '/a'. The vulnerable code is executed when the handler for '/a' is reached, so it is considered reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG16cU_Entry is called directly from main, so the function is executed during the normal run. The select statement has a default case, which means that the case that reads from the channel will not necessarily execute. Instead, the default case does not block, allowing _ = norm.NFC.String('x') to be executed. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16cu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG16cU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16cU_Entry is called directly from main, so the function is executed during the normal run. The select statement has a default case, which means that the case that reads from the channel will not necessarily execute. Instead, the default case does not block, allowing _ = norm.NFC.String('x') to be executed. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG14cR_Entry is directly called from main. The guard on line 9 checks if len(os.Args) \u003e 0, which is true when the program is invoked with command-line arguments. The vulnerable symbol norm.NFC.String is executed unconditionally when this condition is met, leading to the conclusion that the potentially vulnerable code path is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14cr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG14cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG14cR_Entry is directly called from main. The guard on line 9 checks if len(os.Args) \u003e 0, which is true when the program is invoked with command-line arguments. The vulnerable symbol norm.NFC.String is executed unconditionally when this condition is met, leading to the conclusion that the potentially vulnerable code path is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG06cR_Entry sets up a map of handlers and calls the handler for the key 'a' unconditionally. Inside this handler, norm.NFC.String('x') is invoked. The code snippet does not show if 'x' is valid input, but since we are concerned with reachability, we must assume that the handler will be invoked, leading to the potential for an infinite loop if 'x' is considered invalid. Thus, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06cr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06cR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG06cR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function CaseG06cR_Entry sets up a map of handlers and calls the handler for the key 'a' unconditionally. Inside this handler, norm.NFC.String('x') is invoked. The code snippet does not show if 'x' is valid input, but since we are concerned with reachability, we must assume that the handler will be invoked, leading to the potential for an infinite loop if 'x' is considered invalid. Thus, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG11cR_Entry is called unconditionally by main, and the check for enabledG11cR on line 12 evaluates to true because it is set to true in the init function. Therefore, the vulnerable call to norm.NFC.String is executed, which can lead to an infinite loop on invalid input."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11cr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG11cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG11cR_Entry is called unconditionally by main, and the check for enabledG11cR on line 12 evaluates to true because it is set to true in the init function. Therefore, the vulnerable call to norm.NFC.String is executed, which can lead to an infinite loop on invalid input.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The call path shows that main calls CaseG07cR_Entry with an argument of type realG07cR. However, inside CaseG07cR_Entry, the Run method that gets called is from the noopG07cR struct, which contains an empty Run implementation that does nothing. Therefore, the vulnerable call inside the realG07cR.Run function is never executed due to this early return, making it unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07cr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07cR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "(realG07cR).Run",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The call path shows that main calls CaseG07cR_Entry with an argument of type realG07cR. However, inside CaseG07cR_Entry, the Run method that gets called is from the noopG07cR struct, which contains an empty Run implementation that does nothing. Therefore, the vulnerable call inside the realG07cR.Run function is never executed due to this early return, making it unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG09cR_Entry defines a closure 'f' which calls 'norm.NFC.String' unconditionally with the argument 'x'. The closure 'f' is then invoked immediately within CaseG09cR_Entry. Thus, norm.NFC.String('x') runs whenever CaseG09cR_Entry is invoked, creating a reachable path to the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09cr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09cR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG09cR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG09cR_Entry defines a closure 'f' which calls 'norm.NFC.String' unconditionally with the argument 'x'. The closure 'f' is then invoked immediately within CaseG09cR_Entry. Thus, norm.NFC.String('x') runs whenever CaseG09cR_Entry is invoked, creating a reachable path to the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG01cR_Entry is invoked directly from main, and the guard 'if enabledG01cR' is always true because it's a constant set to true. The constant fact confirms that the code always continues to norm.NFC.String('x') on line 11, executing the vulnerable call. Thus, the call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01cr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG01cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The function CaseG01cR_Entry is invoked directly from main, and the guard 'if enabledG01cR' is always true because it's a constant set to true. The constant fact confirms that the code always continues to norm.NFC.String('x') on line 11, executing the vulnerable call. Thus, the call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG04cU_Entry contains a for loop that initializes 'i' to 0 and checks if 'i \u003c 0'. Given that this condition is false, the loop body never executes. As a result, the vulnerable call to norm.NFC.String is never reached, making it unreachable. The reason for this conclusion is the guard in the for loop that prevents execution of its body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04cu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG04cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG04cU_Entry contains a for loop that initializes 'i' to 0 and checks if 'i \u003c 0'. Given that this condition is false, the loop body never executes. As a result, the vulnerable call to norm.NFC.String is never reached, making it unreachable. The reason for this conclusion is the guard in the for loop that prevents execution of its body.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG16cR_Entry is invoked directly from the main function without any guard or return before it. The select statement inside the function guarantees the execution of the case that receives from the channel. Thus, norm.NFC.String is called, which is reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16cr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG16cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16cR_Entry is invoked directly from the main function without any guard or return before it. The select statement inside the function guarantees the execution of the case that receives from the channel. Thus, norm.NFC.String is called, which is reachable during normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG14cU_Entry is called unconditionally from main with no guard or early return before it. Although it has a guard checking the length of os.Args, this is a dynamic value that is user-controlled at runtime. Assuming the user provides more than 5 arguments when invoking the program, the vulnerable call to norm.NFC.String executes. Therefore, the vulnerability is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14cu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG14cU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function CaseG14cU_Entry is called unconditionally from main with no guard or early return before it. Although it has a guard checking the length of os.Args, this is a dynamic value that is user-controlled at runtime. Assuming the user provides more than 5 arguments when invoking the program, the vulnerable call to norm.NFC.String executes. Therefore, the vulnerability is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG04cR_Entry is invoked directly from main, indicating that it is executed during the program's normal operation. The loop in the function executes once (as i progresses from 0 to 0), invoking norm.NFC.String with a valid string input 'x'. There are no conditions preventing norm.NFC.String from being executed, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04cr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG04cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG04cR_Entry is invoked directly from main, indicating that it is executed during the program's normal operation. The loop in the function executes once (as i progresses from 0 to 0), invoking norm.NFC.String with a valid string input 'x'. There are no conditions preventing norm.NFC.String from being executed, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The condition on line 9, `if x*x \u003e 0`, is always true since x is 5 (5*5 = 25 \u003e 0). Therefore, the code execution will always reach line 10, where `norm.NFC.String("
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05cr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG05cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The condition on line 9, `if x*x \u003e 0`, is always true since x is 5 (5*5 = 25 \u003e 0). Therefore, the code execution will always reach line 10, where `norm.NFC.String(",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG10cR_Entry calls table[1]() unconditionally, which directly leads to the execution of the vulnerable function that calls norm.NFC.String. The presence of the string 'x' passes into the vulnerable function, which could lead to an infinite loop with invalid input. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10cr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10cR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG10cR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG10cR_Entry calls table[1]() unconditionally, which directly leads to the execution of the vulnerable function that calls norm.NFC.String. The presence of the string 'x' passes into the vulnerable function, which could lead to an infinite loop with invalid input. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The only callable function in CaseG10cU_Entry is table[1] which contains the vulnerable call to norm.NFC.String(\"x\"). However, the constant 'table[0]()' is invoked, which calls an empty function. This means the code path never reaches the vulnerable call in table[1]. Therefore, the vulnerable call is never executed due to the constant call to the first table entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10cu/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10cU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG10cU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The only callable function in CaseG10cU_Entry is table[1] which contains the vulnerable call to norm.NFC.String(\"x\"). However, the constant 'table[0]()' is invoked, which calls an empty function. This means the code path never reaches the vulnerable call in table[1]. Therefore, the vulnerable call is never executed due to the constant call to the first table entry.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The conditional check for earlyG08cR is always false because it is a constant set to false, so the if statement is never taken. The deferred function will always execute on entry into CaseG08cR_Entry, and thus norm.NFC.String(\"x\") is invoked. The constant fact confirms that the guard does not block the path to the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08cr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08cR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG08cR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The conditional check for earlyG08cR is always false because it is a constant set to false, so the if statement is never taken. The deferred function will always execute on entry into CaseG08cR_Entry, and thus norm.NFC.String(\"x\") is invoked. The constant fact confirms that the guard does not block the path to the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG13cR_Entry is called directly from main with no guards or conditions that would prevent its execution. The variable 'v' is assigned the string 'x', and it matches the type assertion in line 9, allowing norm.NFC.String to be called unconditionally. While the input may seem benign, it is still reachable, and reaches the vulnerable area in the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13cr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG13cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG13cR_Entry is called directly from main with no guards or conditions that would prevent its execution. The variable 'v' is assigned the string 'x', and it matches the type assertion in line 9, allowing norm.NFC.String to be called unconditionally. While the input may seem benign, it is still reachable, and reaches the vulnerable area in the code.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The function CaseG15cU_Entry contains a guard that checks if the environment variable GOREACHAI_BENCH_G15cU is set. Since it is not explicitly stated in the call path that this variable is set, it effectively defaults to an empty string. The condition os.Getenv(\"GOREACHAI_BENCH_G15cU\") != \"\" evaluates to false, preventing the subsequent call to norm.NFC.String(\"x\") from executing. Hence, the vulnerable call never runs as the guard is never satisfied."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15cu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG15cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG15cU_Entry contains a guard that checks if the environment variable GOREACHAI_BENCH_G15cU is set. Since it is not explicitly stated in the call path that this variable is set, it effectively defaults to an empty string. The condition os.Getenv(\"GOREACHAI_BENCH_G15cU\") != \"\" evaluates to false, preventing the subsequent call to norm.NFC.String(\"x\") from executing. Hence, the vulnerable call never runs as the guard is never satisfied.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01cU_Entry: the branch to cases/g01cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01cu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG01cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01cU_Entry: the branch to cases/g01cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03cu/main.go:16 `case legacyG03cU:`: the branch to cases/g03cu/main.go:17 `_ = norm.NFC.String(\"x\")` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03cu/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG03cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03cu/main.go:16 `case legacyG03cU:`: the branch to cases/g03cu/main.go:17 `_ = norm.NFC.String(\"x\")` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08cU_Entry: the branch to cases/g08cu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08cu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08cU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG08cU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08cU_Entry: the branch to cases/g08cu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The call to norm.NFC.String on line 10 is guarded by the conditional check if _, ok := v.(string); on line 9. Since v is set to an integer value of 42, the type assertion will always return false, and thus the body containing the call to norm.NFC.String will never be executed. The reason for clearing it is the failed type assertion, not the input itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13cu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG13cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The call to norm.NFC.String on line 10 is guarded by the conditional check if _, ok := v.(string); on line 9. Since v is set to an integer value of 42, the type assertion will always return false, and thus the body containing the call to norm.NFC.String will never be executed. The reason for clearing it is the failed type assertion, not the input itself.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The call path shows that the only handler invoked from main at line 14 is handlers[\"b\"], which leads to an empty function at line 12. This means the function at line 9, which contains the vulnerable call to norm.NFC.String(\"x\"), is never executed. The reason for this is the call to handlers[\"b\"]() which doesn't include the execution path that would reach the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06cu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06cU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG06cU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The call path shows that the only handler invoked from main at line 14 is handlers[\"b\"], which leads to an empty function at line 12. This means the function at line 9, which contains the vulnerable call to norm.NFC.String(\"x\"), is never executed. The reason for this is the call to handlers[\"b\"]() which doesn't include the execution path that would reach the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: The global variable enabledG11cU is set to false in the init function. Since CaseG11cU_Entry only executes its internal logic if enabledG11cU is true, the call to norm.NFC.String is never reached during normal execution. The reason is clear: the guard is always false due to the initialization."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11cu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG11cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The global variable enabledG11cU is set to false in the init function. Since CaseG11cU_Entry only executes its internal logic if enabledG11cU is true, the call to norm.NFC.String is never reached during normal execution. The reason is clear: the guard is always false due to the initialization.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02cu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02cu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02cU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG02cU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02cu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02cu/main.go:11 `_ = norm.NFC.String(\"x\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5970",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop on invalid input in golang.org/x/text | LLM Reasoning: CaseG15cR_Entry is invoked unconditionally by main, so its logic is always executed whenever the program runs. The guard checks if the environment variable GOREACHAI_BENCH_G15cR is unset (which it is by default), allowing norm.NFC.String to be called at line 10. There’s no blocking guard preventing the vulnerable call, making it reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15cr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15cR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/text",
+            "installed_version": "v0.14.0",
+            "function_name": "CaseG15cR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG15cR_Entry is invoked unconditionally by main, so its logic is always executed whenever the program runs. The guard checks if the environment variable GOREACHAI_BENCH_G15cR is unset (which it is by default), allowing norm.NFC.String to be called at line 10. There’s no blocking guard preventing the vulnerable call, making it reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

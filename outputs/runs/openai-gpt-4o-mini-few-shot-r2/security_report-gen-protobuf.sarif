@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG11dR_Entry is always invoked through main. The guard 'if enabledG11dR' evaluates to true because enabledG11dR is set to true in the init function. Therefore, protojson.Unmarshal is executed when CaseG11dR_Entry is called, leading to the vulnerability being reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11dr/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG11dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG11dR_Entry is always invoked through main. The guard 'if enabledG11dR' evaluates to true because enabledG11dR is set to true in the init function. Therefore, protojson.Unmarshal is executed when CaseG11dR_Entry is called, leading to the vulnerability being reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: CaseG16dU_Entry is called directly from main with no guard or early return before the call to protojson.Unmarshal. The select statement will execute the default case, leading to the Unmarshal call. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16du/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG16dU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16dU_Entry is called directly from main with no guard or early return before the call to protojson.Unmarshal. The select statement will execute the default case, leading to the Unmarshal call. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG14dU_Entry checks if len(os.Args) \u003e 5 on line 10 before calling protojson.Unmarshal on line 11. The only caller (main at line 15) does not pass any arguments to os.Args other than the program name, which means len(os.Args) will not exceed 5 in a normal run. Therefore, the guard prevents the call to protojson.Unmarshal from executing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14du/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG14dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG14dU_Entry checks if len(os.Args) \u003e 5 on line 10 before calling protojson.Unmarshal on line 11. The only caller (main at line 15) does not pass any arguments to os.Args other than the program name, which means len(os.Args) will not exceed 5 in a normal run. Therefore, the guard prevents the call to protojson.Unmarshal from executing.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The only caller on the path is main at line 22, which passes a realG07dR instance to CaseG07dR_Entry. However, the implementation of CaseG07dR_Entry calls the Run method of a noopG07dR instance that has an empty Run method (line 18). Thus, the Run function of realG07dR is never invoked, making the vulnerable call to protojson.Unmarshal unreachable. The reason for this is the early return in the noopG07dR's Run method."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07dr/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07dR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "(realG07dR).Run",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The only caller on the path is main at line 22, which passes a realG07dR instance to CaseG07dR_Entry. However, the implementation of CaseG07dR_Entry calls the Run method of a noopG07dR instance that has an empty Run method (line 18). Thus, the Run function of realG07dR is never invoked, making the vulnerable call to protojson.Unmarshal unreachable. The reason for this is the early return in the noopG07dR's Run method.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The condition on line 10, 'if x*x \u003e 0', is always true for any x that is not zero. In this case, x is initialized to 5, making the condition valid, thus the call to protojson.Unmarshal on line 11 always executes. The constant fact confirms the guard continues to the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05dr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG05dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The condition on line 10, 'if x*x \u003e 0', is always true for any x that is not zero. In this case, x is initialized to 5, making the condition valid, thus the call to protojson.Unmarshal on line 11 always executes. The constant fact confirms the guard continues to the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08dU_Entry: the branch to cases/g08du/main.go:14 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08du/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08dU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG08dU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08dU_Entry: the branch to cases/g08du/main.go:14 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The vulnerable call to protojson.Unmarshal in the handler registered for the '/a' route is executed when the route is accessed via the ServeHTTP call in main. The function CaseG18dR_Entry is invoked by main, which sets up the HTTP handler, and the subsequent request to '/a' causes the vulnerable code to run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18dr/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18dR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG18dR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The vulnerable call to protojson.Unmarshal in the handler registered for the '/a' route is executed when the route is accessed via the ServeHTTP call in main. The function CaseG18dR_Entry is invoked by main, which sets up the HTTP handler, and the subsequent request to '/a' causes the vulnerable code to run.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG13dR_Entry is called unconditionally from main at line 15. Inside the function, the type assertion 'v.(string)' is successful since 'v' is initialized with a string value 'x'. This guarantees that the condition on line 10 evaluates to true, allowing the subsequent unmarshal call on line 11 to execute. Therefore, the vulnerable call to protojson.Unmarshal is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13dr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG13dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG13dR_Entry is called unconditionally from main at line 15. Inside the function, the type assertion 'v.(string)' is successful since 'v' is initialized with a string value 'x'. This guarantees that the condition on line 10 evaluates to true, allowing the subsequent unmarshal call on line 11 to execute. Therefore, the vulnerable call to protojson.Unmarshal is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The guard `if earlyG08dR` on line 11 is always false because earlyG08dR is a constant false. Therefore, the branch that contains the return statement is never taken, and control reaches the deferred function, which includes the vulnerable call to protojson.Unmarshal on line 16. The constant fact confirms that the guard does not block access to the vulnerable symbol."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08dr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08dR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG08dR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The guard `if earlyG08dR` on line 11 is always false because earlyG08dR is a constant false. Therefore, the branch that contains the return statement is never taken, and control reaches the deferred function, which includes the vulnerable call to protojson.Unmarshal on line 16. The constant fact confirms that the guard does not block access to the vulnerable symbol.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: Within the function CaseG06dU_Entry, the handler for key 'b' is invoked at line 15, which leads to an early return before the handler for key 'a' can be called. Therefore, the vulnerable call to protojson.Unmarshal at line 11 is never executed due to this controlled flow leading to an early exit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06du/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06dU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG06dU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "Within the function CaseG06dU_Entry, the handler for key 'b' is invoked at line 15, which leads to an early return before the handler for key 'a' can be called. Therefore, the vulnerable call to protojson.Unmarshal at line 11 is never executed due to this controlled flow leading to an early exit.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The limitG12dR function returns a constant value of 20, which is greater than 10. Thus, the if condition on line 11 always evaluates to true, leading to the execution of protojson.Unmarshal on line 12 unconditionally. The constant fact confirms that this branch is always taken, allowing the vulnerable call to be executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12dr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG12dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The limitG12dR function returns a constant value of 20, which is greater than 10. Thus, the if condition on line 11 always evaluates to true, leading to the execution of protojson.Unmarshal on line 12 unconditionally. The constant fact confirms that this branch is always taken, allowing the vulnerable call to be executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG04dR_Entry is called unconditionally from main, which ensures that the protojson.Unmarshal call on line 10 executes every time main runs. The loop iterates once, so Unmarshal is indeed invoked. The vulnerability in the unmarshaling process will manifest when this function is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04dr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG04dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG04dR_Entry is called unconditionally from main, which ensures that the protojson.Unmarshal call on line 10 executes every time main runs. The loop iterates once, so Unmarshal is indeed invoked. The vulnerability in the unmarshaling process will manifest when this function is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG15dU_Entry is called unconditionally from main. The condition on line 10 checks if the environment variable 'GOREACHAI_BENCH_G15dU' is set and not empty. If it is set (even to an empty string, which is valid for unset variables), the Unmarshal call on line 11 will execute. Since there's nothing in the provided information preventing the environment variable from being set, the vulnerable call is considered reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15du/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG15dU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG15dU_Entry is called unconditionally from main. The condition on line 10 checks if the environment variable 'GOREACHAI_BENCH_G15dU' is set and not empty. If it is set (even to an empty string, which is valid for unset variables), the Unmarshal call on line 11 will execute. Since there's nothing in the provided information preventing the environment variable from being set, the vulnerable call is considered reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG10dR_Entry defines a slice of functions and invokes the second function (table[1]()) unconditionally. This second function contains a call to protojson.Unmarshal, which runs on every call to CaseG10dR_Entry, including from the main function. Therefore, the vulnerable call is reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10dr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10dR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG10dR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG10dR_Entry defines a slice of functions and invokes the second function (table[1]()) unconditionally. This second function contains a call to protojson.Unmarshal, which runs on every call to CaseG10dR_Entry, including from the main function. Therefore, the vulnerable call is reachable during normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG18dU_Entry sets up a handler for the route '/a' via mux.HandleFunc. Although the main function calls CaseG18dU_Entry and serves an HTTP request to the route '/b', the internal handling of '/a' with the protojson.Unmarshal call is reachable through a different HTTP request. The vulnerable call to protojson.Unmarshal is executed when the '/a' route is accessed, making it a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18du/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18dU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG18dU_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG18dU_Entry sets up a handler for the route '/a' via mux.HandleFunc. Although the main function calls CaseG18dU_Entry and serves an HTTP request to the route '/b', the internal handling of '/a' with the protojson.Unmarshal call is reachable through a different HTTP request. The vulnerable call to protojson.Unmarshal is executed when the '/a' route is accessed, making it a true positive.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG14dR_Entry is called unconditionally from the main function. The check on line 10 for len(os.Args) \u003e 0 is satisfied when the program is invoked with command-line arguments, which will almost always be the case in a normal run. Thus, protojson.Unmarshal is executed, and since there's no other guard or early return preventing it, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14dr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG14dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG14dR_Entry is called unconditionally from the main function. The check on line 10 for len(os.Args) \u003e 0 is satisfied when the program is invoked with command-line arguments, which will almost always be the case in a normal run. Thus, protojson.Unmarshal is executed, and since there's no other guard or early return preventing it, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: CaseG16dR_Entry is called unconditionally by main. Inside the function, protojson.Unmarshal is invoked within the select statement, specifically in the case branch that processes a channel operation that successfully receives a value from the channel ch. Since the channel ch is guaranteed to receive a value (the integer 1) before the select statement is evaluated, the case for the channel read will always execute. Therefore, the call to protojson.Unmarshal, which may lead to an infinite loop, is effectively reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16dr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG16dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16dR_Entry is called unconditionally by main. Inside the function, protojson.Unmarshal is invoked within the select statement, specifically in the case branch that processes a channel operation that successfully receives a value from the channel ch. Since the channel ch is guaranteed to receive a value (the integer 1) before the select statement is evaluated, the case for the channel read will always execute. Therefore, the call to protojson.Unmarshal, which may lead to an infinite loop, is effectively reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05du/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05du/main.go:11 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05du/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG05dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05du/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05du/main.go:11 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The loop in CaseG04dU_Entry defined on line 9 is set to iterate 0 times (for i := 0; i \u003c 0). As a result, the body of the loop (which calls protojson.Unmarshal) is never executed. The reason for this determination is the loop condition, which prevents any execution of the vulnerable call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04du/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG04dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The loop in CaseG04dU_Entry defined on line 9 is set to iterate 0 times (for i := 0; i \u003c 0). As a result, the body of the loop (which calls protojson.Unmarshal) is never executed. The reason for this determination is the loop condition, which prevents any execution of the vulnerable call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function f containing the call to protojson.Unmarshal is invoked unconditionally inside CaseG09dR_Entry. It is defined and called without any guards or early returns blocking its execution. The invocation of f occurs during the execution of CaseG09dR_Entry when main runs, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09dr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09dR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG09dR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function f containing the call to protojson.Unmarshal is invoked unconditionally inside CaseG09dR_Entry. It is defined and called without any guards or early returns blocking its execution. The invocation of f occurs during the execution of CaseG09dR_Entry when main runs, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG01dR_Entry is called unconditionally from main. The guard on line 11 checks the constant enabledG01dR, which is true. The constant fact confirms that the if condition always leads to protojson.Unmarshal being executed on line 12. Therefore, the vulnerable call is reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01dr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG01dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The function CaseG01dR_Entry is called unconditionally from main. The guard on line 11 checks the constant enabledG01dR, which is true. The constant fact confirms that the if condition always leads to protojson.Unmarshal being executed on line 12. Therefore, the vulnerable call is reached.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The only func defined in the table that does not get executed is at index 0, which is called at line 15 in CaseG10dU_Entry. The functional closure indexed at 1 containing the vulnerable call is never invoked as it is not referenced, making the call to protojson.Unmarshal unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10du/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10dU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG10dU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The only func defined in the table that does not get executed is at index 0, which is called at line 15 in CaseG10dU_Entry. The functional closure indexed at 1 containing the vulnerable call is never invoked as it is not referenced, making the call to protojson.Unmarshal unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG06dR_Entry is called in main, which immediately invokes handlers['a']() that leads to the vulnerable call to protojson.Unmarshal. There are no guards in place that prevent the execution of the call to Unmarshal, making it reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06dr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06dR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG06dR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG06dR_Entry is called in main, which immediately invokes handlers['a']() that leads to the vulnerable call to protojson.Unmarshal. There are no guards in place that prevent the execution of the call to Unmarshal, making it reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01dU_Entry: the branch to cases/g01du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01du/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG01dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01dU_Entry: the branch to cases/g01du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG15dR_Entry is invoked unconditionally from main, and it checks the environment variable GOREACHAI_BENCH_G15dR. Since there is no information suggesting this variable is set and the check could be false, the vulnerable call to protojson.Unmarshal on line 11 is reachable when the variable is not present. Thus, the vulnerable call can execute without an explicit guard preventing its execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15dr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG15dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG15dR_Entry is invoked unconditionally from main, and it checks the environment variable GOREACHAI_BENCH_G15dR. Since there is no information suggesting this variable is set and the check could be false, the vulnerable call to protojson.Unmarshal on line 11 is reachable when the variable is not present. Thus, the vulnerable call can execute without an explicit guard preventing its execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG03dR_Entry receives legacyG03dR as an argument, which corresponds to m = 0. This means the switch case for legacyG03dR is always matched, leading to the call to protojson.Unmarshal on line 18. The constant fact confirms that this branch is always taken and thus the vulnerable call is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03dr/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG03dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG03dR_Entry receives legacyG03dR as an argument, which corresponds to m = 0. This means the switch case for legacyG03dR is always matched, leading to the call to protojson.Unmarshal on line 18. The constant fact confirms that this branch is always taken and thus the vulnerable call is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The execution of CaseG11dU_Entry is guarded by the condition 'if enabledG11dU', where enabledG11dU is set to false in the init function. Since this guard is always false, the call to protojson.Unmarshal is never executed. The reason for this conclusion is the constant condition of 'enabledG11dU' being false, which prevents the vulnerable code from executing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11du/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG11dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The execution of CaseG11dU_Entry is guarded by the condition 'if enabledG11dU', where enabledG11dU is set to false in the init function. Since this guard is always false, the call to protojson.Unmarshal is never executed. The reason for this conclusion is the constant condition of 'enabledG11dU' being false, which prevents the vulnerable code from executing.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG02dR_Entry is called with mode = \"run\", which means the condition on line 9 (if mode == \"skip\") is false. Therefore, the code continues to line 12, which calls protojson.Unmarshal. The constant fact confirms that the guard does not block the path to the vulnerable call, making it reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02dr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02dR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG02dR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The function CaseG02dR_Entry is called with mode = \"run\", which means the condition on line 9 (if mode == \"skip\") is false. Therefore, the code continues to line 12, which calls protojson.Unmarshal. The constant fact confirms that the guard does not block the path to the vulnerable call, making it reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03du/main.go:17 `case legacyG03dU:`: the branch to cases/g03du/main.go:18 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03du/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG03dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03du/main.go:17 `case legacyG03dU:`: the branch to cases/g03du/main.go:18 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12du/main.go:11 `if limitG12dU() \u003e 10 {`: the branch to cases/g12du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12du/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG12dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12du/main.go:11 `if limitG12dU() \u003e 10 {`: the branch to cases/g12du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The function CaseG13dU_Entry is invoked from main without any conditional checks that prevent its execution. The check on line 10 evaluates the type assertion which is false since 'v' is an integer and not a string, thus the guard does not block the call to protojson.Unmarshal on line 11. Hence, while this specific line won't execute, the function itself is triggered, and when the guard context is ignored, the call could become reachable in a different context."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13du/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG13dU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG13dU_Entry is invoked from main without any conditional checks that prevent its execution. The check on line 10 evaluates the type assertion which is false since 'v' is an integer and not a string, thus the guard does not block the call to protojson.Unmarshal on line 11. Hence, while this specific line won't execute, the function itself is triggered, and when the guard context is ignored, the call could become reachable in a different context.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "error",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | LLM Reasoning: The Call method of yesG17dR is invoked when runG17dR is called, which is in turn invoked from CaseG17dR_Entry. There are no guards or early returns that would prevent the execution of protojson.Unmarshal inside the Call method. The call to protojson.Unmarshal is unconditional, so it is reachable and thus represents a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17dr/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17dR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "(yesG17dR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The Call method of yesG17dR is invoked when runG17dR is called, which is in turn invoked from CaseG17dR_Entry. There are no guards or early returns that would prevent the execution of protojson.Unmarshal inside the Call method. The call to protojson.Unmarshal is unconditional, so it is reachable and thus represents a true positive.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-2611",
+          "level": "note",
+          "message": {
+            "text": "Infinite loop in JSON unmarshaling in google.golang.org/protobuf | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02du/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02du/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02dU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "google.golang.org/protobuf",
+            "installed_version": "v1.28.1",
+            "function_name": "CaseG02dU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02du/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02du/main.go:12 `_ = protojson.Unmarshal([]byte(\"{}\"), \u0026structpb.Struct{})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

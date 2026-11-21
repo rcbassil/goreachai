@@ -215,55 +215,57 @@ A scorable case whose module was run but that has **no finding at all** in its S
 
 ## Results
 
-All runs use `gpt-4o`. LLM output varies from run to run, so the extended set was run six times (three `few-shot`, three `zero-shot`) and the spread is reported, not one number. Regenerate everything below with:
+### Generated set (396 cases, `gpt-4o-mini`, 4 runs)
+
+Two runs per prompt mode, each scoring all 396 cases (198 reachable, 198 unreachable, in 198 minimal pairs). Regenerate with:
 
 ```bash
-python3 scripts/benchmark.py run --set extended --prompt-mode zero-shot,few-shot --repeat 3
-python3 scripts/benchmark.py compare --plots outputs/plots
+python3 scripts/benchmark.py run --set generated --model gpt-4o-mini --prompt-mode zero-shot,few-shot --repeat 2
+python3 scripts/benchmark.py compare --set generated --plots outputs/plots/generated
 ```
 
-**The result to quote is the extended set (30 cases, 15 reachable and 15 unreachable), which the prompts were never tuned on.**
+| 396 cases                  | TP  | FP  | FN  | TN  | Precision | Recall   |
+| -------------------------- | --- | --- | --- | --- | --------- | -------- |
+| govulncheck                | 198 | 165 | 0   | 33  | 0.55      | **1.00** |
+| Hybrid, few-shot, run 1    | 192 | 38  | 6   | 160 | 0.83      | 0.97     |
+| Hybrid, few-shot, run 2    | 191 | 41  | 7   | 157 | 0.82      | 0.96     |
+| Hybrid, zero-shot, run 1   | 192 | 36  | 6   | 162 | 0.84      | 0.97     |
+| Hybrid, zero-shot, run 2   | 191 | 33  | 7   | 165 | **0.85**  | 0.96     |
 
-| Extended set, 6 runs                      | govulncheck | Hybrid, few-shot (3 runs) | Hybrid, zero-shot (3 runs) |
-| ----------------------------------------- | ----------- | ------------------------- | -------------------------- |
-| Unreachable cases wrongly flagged (of 15) | 13          | 0-1                       | 1 in every run             |
-| Reachable cases found (of 15)             | **14**      | 12-14                     | 13-14                      |
-| Precision                                 | 0.52        | **0.92-1.00** (mean 0.95) | 0.93 in every run          |
-| Recall                                    | **0.93**    | 0.80-0.93 (mean 0.87)     | 0.87-0.93 (mean 0.91)      |
-| Cleared by constant propagation, no LLM   | 0           | 5                         | 5                          |
-
-![Precision against recall, one dot per run](outputs/plots/1_precision_recall.png)
+![Confusion matrices](outputs/plots/generated/6_confusion_matrix_generated.png)
 
 **What this shows**
 
-- **Precision is the gain.** govulncheck flags 13 of the 15 unreachable cases. The hybrid flags 0 or 1 of them, and it clears all of them in the best run.
-- **Recall is not better than govulncheck.** The hybrid finds 12-14 of the 15 reachable cases, and govulncheck finds 14. govulncheck misses only E13; the hybrid misses E11, E14 and sometimes E12.
-- **Few-shot and zero-shot are indistinguishable at this sample size.** Each configuration's own runs span 0.80-0.93 recall, which is as wide as the gap between the two. One case is worth about 0.07 of recall.
-- **Part of the gain does not depend on the model.** Constant propagation clears 5 of the unreachable cases (E04, E06, E15, E19, E26) before any LLM call, and gets them right in every run. See the third chart, `outputs/plots/3_verdict_sources.png`.
+- **Precision is the gain.** govulncheck flags 165 of the 198 unreachable cases and clears 33. The hybrid flags 33-41 of them and clears 157-165.
+- **It costs some recall.** govulncheck finds all 198 reachable cases, because it flags any case whose symbol is called. The hybrid misses 6-7 of them per run. In security triage a miss is usually worse than a false positive, so these are the numbers to watch.
+- **Much of the clearing needs no model.** Constant propagation proves 66 of the unreachable cases unreachable before any LLM call (six mechanisms x 11 symbols), and is right in every run. The hybrid clears 157-165 in total. A further 33 cases (three mechanisms) leave no candidate function at all, so the pipeline reports nothing for them and they are scored as not flagged.
+- **Few-shot and zero-shot are not separable here.** The two runs of one configuration differ by 3-8 cases, as much as the gap between the two configurations (36 and 33 false positives for zero-shot, 38 and 41 for few-shot). Per pair, 150-158 of 198 pairs are answered correctly on both twins, and no run gives inverted answers (reachable twin cleared and unreachable twin flagged).
 
-**Earlier single run on all three sets** (`gpt-4o`, `few-shot`, before the constant facts and the closure call-path fix). It is the only run that covers the tuning and held-out sets.
+![Verdict sources for the unreachable cases](outputs/plots/generated/3_verdict_sources_generated.png)
 
-| Set                             | govulncheck (TP / FP / FN)   | Hybrid                      |
-| ------------------------------- | ---------------------------- | --------------------------- |
-| Tuning (8 scorable; optimistic) | 0 / 4 / 4                    | 4 / 0 / 0                   |
-| Held-out (8)                    | 4 / 4 / 0                    | 4 / 0 / 0                   |
-| Extended (30)                   | 14 / 13 / 1                  | 12 / 1 / 3                  |
-| Unbiased (held-out + extended)  | 18 / 17 / 1 (P 0.51, R 0.95) | 16 / 1 / 3 (P 0.94, R 0.84) |
+**Where the hybrid is wrong**, summed over the four runs (44 run-cases per mechanism and twin):
 
-On the tuning set the hybrid found reachable calls govulncheck misses (reflection, `init()` maps, factories). That gap did not carry over to the held-out and extended mechanisms, which govulncheck traces correctly. The tuning and held-out sets have not been re-run since the last analysis changes.
+| Mechanism           | Wrongly flagged (unreachable) | Missed (reachable) | What the cases are                                                           |
+| ------------------- | ----------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `os-args`           | 41                            | 0                  | A guard on `len(os.Args)`; depends on what counts as a normal run            |
+| `select-default`    | 37                            | 0                  | A `select` with a default case                                               |
+| `http-served`       | 25                            | 0                  | A handler reached only if it is served                                       |
+| `env-guard`         | 23                            | 9                  | A guard on an environment variable; the 9 misses are all in zero-shot runs   |
+| `func-table`        | 13                            | 0                  | A function chosen from a table                                               |
+| `type-assert`       | 8                             | 0                  | A type assertion                                                             |
+| `iface-impl`        | 0                             | 16                 | The caller passes an implementation; 13 of the 16 misses are in few-shot runs |
+| `map-lookup`        | 1                             | 0                  |                                                                              |
+| `closure-overwrite` | 0                             | 1                  |                                                                              |
 
-**Where the hybrid is still wrong** (extended set, 6 runs)
+Every other mechanism is right in all four runs. In the `iface-impl` misses the model reasons about an empty implementation elsewhere in the file instead of the one `main` passes. In the `env-guard` misses it says the variable is unset and the condition satisfied, then answers "not reachable" anyway. I have not examined the `select-default`, `http-served`, `func-table` and `type-assert` false positives case by case.
 
-![Every case against every run](outputs/plots/2_case_heatmap.png)
+![Wrong answers by mechanism](outputs/plots/generated/5_generated_by_mechanism.png)
 
-| Case | Truth       | Wrong in | Cause                                                                                                                                                  |
-| ---- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E11  | reachable   | 5 of 6   | The model says the panic comes before the defer, so the deferred call never runs. The defer is registered first and does run.                          |
-| E14  | reachable   | 4 of 6   | The model reads `table[len(os.Args)]` as out of range. In a normal run `len(os.Args)` is 1, a valid index.                                             |
-| E27  | unreachable | 5 of 6   | The model treats `len(os.Args) > 5` as a normal situation. It is also arguably the tool being conservative: it depends on what counts as a normal run. |
-| E12  | reachable   | 1 of 6   | The verdict flips between runs.                                                                                                                        |
+### Reading these results
 
-Every other extended case is right in all six runs. Cases that were wrong in the first run are now fixed: E19 and E26 (the deciding fact is in `main()`, which constant propagation now sees), E18 (`!isDisabled()` with `isDisabled()` returning false, now a constant fact in the prompt), E24, E29, E02, E05 and E13 (a misleading call path and the closure path fix).
+- The hybrid removes most of govulncheck's false positives and gives up a few percent of recall.
+- The numbers come from one model (`gpt-4o-mini`) and two runs per configuration. A stronger or different model, and more repeats, would be needed before ranking few-shot against zero-shot.
+- The cases are written by the author of the tool, so the mechanisms in them are the ones the author thought of. They measure how the tool behaves on those mechanisms, not how often they occur in real code.
 
 ## Repository layout
 

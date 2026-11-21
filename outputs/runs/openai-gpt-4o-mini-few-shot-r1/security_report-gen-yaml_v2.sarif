@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The guard for the vulnerable call to yaml.Unmarshal is determined by the variable enabledG11eU, which is set to false in the init function. This means that even when CaseG11eU_Entry is invoked, the condition if enabledG11eU is false and thus the call to yaml.Unmarshal at line 13 never executes. The reason for clearing it is the guard being always false due to the static assignment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11eu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG11eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The guard for the vulnerable call to yaml.Unmarshal is determined by the variable enabledG11eU, which is set to false in the init function. This means that even when CaseG11eU_Entry is invoked, the condition if enabledG11eU is false and thus the call to yaml.Unmarshal at line 13 never executes. The reason for clearing it is the guard being always false due to the static assignment.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG10eU_Entry constructs a slice of functions, one of which invokes yaml.Unmarshal. The call to table[0]() on line 14 executes the first function in the slice, which is an empty function, and the second function (the one with the vulnerable call) is never executed. However, since the vulnerable call is in the context of the second function that is part of the slice, it is reachable, but not invoked during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10eu/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10eU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG10eU_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG10eU_Entry constructs a slice of functions, one of which invokes yaml.Unmarshal. The call to table[0]() on line 14 executes the first function in the slice, which is an empty function, and the second function (the one with the vulnerable call) is never executed. However, since the vulnerable call is in the context of the second function that is part of the slice, it is reachable, but not invoked during normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The main function passes mode = \"run\", which does not satisfy the condition `if mode == \"skip\"`. Therefore, the execution continues to the call of yaml.Unmarshal on line 11. The constant fact confirms that the guard is always satisfied and leads directly to the vulnerable call. Hence, the potential for excessive resource consumption in yaml.Unmarshal is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02er/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG02eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The main function passes mode = \"run\", which does not satisfy the condition `if mode == \"skip\"`. Therefore, the execution continues to the call of yaml.Unmarshal on line 11. The constant fact confirms that the guard is always satisfied and leads directly to the vulnerable call. Hence, the potential for excessive resource consumption in yaml.Unmarshal is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG15eU_Entry is called directly from main without any guards preceding the call. The execution will flow into the if statement at line 9, where it checks if the environment variable 'GOREACHAI_BENCH_G15eU' is set. Since there is no evidence that this variable is required to be set for the function to run normally, the vulnerable call to yaml.Unmarshal on line 10 is reachable if the variable is set, thus making it a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15eu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG15eU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "CaseG15eU_Entry is called directly from main without any guards preceding the call. The execution will flow into the if statement at line 9, where it checks if the environment variable 'GOREACHAI_BENCH_G15eU' is set. Since there is no evidence that this variable is required to be set for the function to run normally, the vulnerable call to yaml.Unmarshal on line 10 is reachable if the variable is set, thus making it a true positive.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05eu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05eu/main.go:10 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05eu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG05eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05eu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05eu/main.go:10 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG04eR_Entry is called directly from main without any guards or conditions that would prevent execution. The loop in CaseG04eR_Entry executes once, and during that execution, yaml.Unmarshal is invoked with a constant argument. There are no conditions that would lead to skipping this call, so the vulnerable function is reached and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04er/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG04eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG04eR_Entry is called directly from main without any guards or conditions that would prevent execution. The loop in CaseG04eR_Entry executes once, and during that execution, yaml.Unmarshal is invoked with a constant argument. There are no conditions that would lead to skipping this call, so the vulnerable function is reached and executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG10eR_Entry is invoked from main, and it sets up a slice of functions that includes an anonymous function calling yaml.Unmarshal. The call to table[1]() executes this function unconditionally, leading to the vulnerable call being reached. There are no guards or conditions preventing its execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10er/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10eR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG10eR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG10eR_Entry is invoked from main, and it sets up a slice of functions that includes an anonymous function calling yaml.Unmarshal. The call to table[1]() executes this function unconditionally, leading to the vulnerable call being reached. There are no guards or conditions preventing its execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The vulnerable call to yaml.Unmarshal is executed unconditionally whenever the HTTP handler for the path \"/a\" is invoked. The main function calls CaseG18eR_Entry, which sets up the handler and then serves an HTTP request to that path, triggering the handler. There are no guards or conditions preventing its execution in the normal flow."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18er/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18eR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG18eR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The vulnerable call to yaml.Unmarshal is executed unconditionally whenever the HTTP handler for the path \"/a\" is invoked. The main function calls CaseG18eR_Entry, which sets up the handler and then serves an HTTP request to that path, triggering the handler. There are no guards or conditions preventing its execution in the normal flow.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function handlers['a'] is called unconditionally in CaseG06eR_Entry, leading to the execution of yaml.Unmarshal on line 10. The invocation originates from main at line 14; since the function is executed without any guard, the vulnerable symbol is reached whenever CaseG06eR_Entry runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06er/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06eR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG06eR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function handlers['a'] is called unconditionally in CaseG06eR_Entry, leading to the execution of yaml.Unmarshal on line 10. The invocation originates from main at line 14; since the function is executed without any guard, the vulnerable symbol is reached whenever CaseG06eR_Entry runs.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The code in CaseG05eR_Entry calls yaml.Unmarshal unconditionally due to the always-true condition `if x*x \u003e 0`, which always passes. The constant fact confirms that this guard does not block execution of the vulnerable call. Therefore, the call to yaml.Unmarshal is reached under normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05er/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG05eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The code in CaseG05eR_Entry calls yaml.Unmarshal unconditionally due to the always-true condition `if x*x \u003e 0`, which always passes. The constant fact confirms that this guard does not block execution of the vulnerable call. Therefore, the call to yaml.Unmarshal is reached under normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG13eR_Entry is called unconditionally from main. Within CaseG13eR_Entry, the call to yaml.Unmarshal occurs if the variable v is indeed a string, which it is set to. Consequently, the vulnerable function is reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13er/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG13eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG13eR_Entry is called unconditionally from main. Within CaseG13eR_Entry, the call to yaml.Unmarshal occurs if the variable v is indeed a string, which it is set to. Consequently, the vulnerable function is reachable during normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG03eR_Entry is called with m = legacyG03eR (0), which matches the case in the switch statement. The constant fact confirms that the guard for legacyG03eR always leads to the call to yaml.Unmarshal, thus the vulnerable call is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03er/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG03eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG03eR_Entry is called with m = legacyG03eR (0), which matches the case in the switch statement. The constant fact confirms that the guard for legacyG03eR always leads to the call to yaml.Unmarshal, thus the vulnerable call is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG12eR_Entry is called unconditionally from main. The guard at line 10 is satisfied because limitG12eR() returns 20, which is greater than 10. The constant fact confirms the if condition is always true, allowing execution of yaml.Unmarshal at line 11. Thus, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12er/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG12eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The function CaseG12eR_Entry is called unconditionally from main. The guard at line 10 is satisfied because limitG12eR() returns 20, which is greater than 10. The constant fact confirms the if condition is always true, allowing execution of yaml.Unmarshal at line 11. Thus, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG16eU_Entry is called unconditionally from main. Inside CaseG16eU_Entry, the default case of the select statement executes because the channel 'ch' has no senders, which leads to the execution of yaml.Unmarshal. The call to yaml.Unmarshal is thus reachable regardless of whether the channel receives any data."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16eu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG16eU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The function CaseG16eU_Entry is called unconditionally from main. Inside CaseG16eU_Entry, the default case of the select statement executes because the channel 'ch' has no senders, which leads to the execution of yaml.Unmarshal. The call to yaml.Unmarshal is thus reachable regardless of whether the channel receives any data.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02eu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02eu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG02eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02eu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12eu/main.go:10 `if limitG12eU() \u003e 10 {`: the branch to cases/g12eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12eu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG12eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12eu/main.go:10 `if limitG12eU() \u003e 10 {`: the branch to cases/g12eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The `main` function calls `CaseG06eU_Entry`, which creates a map `handlers` with two entries: one for 'a' that calls `yaml.Unmarshal`, and another for 'b' that is called at line 14. `handlers['b']()` is invoked, which does not execute the function associated with 'a'. Since the execution path does not lead to the vulnerable `yaml.Unmarshal` call on line 10, it is never executed during the normal run of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06eu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06eU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG06eU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The `main` function calls `CaseG06eU_Entry`, which creates a map `handlers` with two entries: one for 'a' that calls `yaml.Unmarshal`, and another for 'b' that is called at line 14. `handlers['b']()` is invoked, which does not execute the function associated with 'a'. Since the execution path does not lead to the vulnerable `yaml.Unmarshal` call on line 10, it is never executed during the normal run of the program.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The call to yaml.Unmarshal on line 10 is inside an if statement that checks if v, which is set to an integer (42), can be asserted as a string. Since the assertion never succeeds (an integer cannot be a string), the condition ok will always be false. Thus, the block containing the vulnerable call is never executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13eu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG13eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The call to yaml.Unmarshal on line 10 is inside an if statement that checks if v, which is set to an integer (42), can be asserted as a string. Since the assertion never succeeds (an integer cannot be a string), the condition ok will always be false. Thus, the block containing the vulnerable call is never executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The for loop in CaseG04eU_Entry never executes because it is defined with the condition `i \u003c 0`, which is always false. Therefore, the call to yaml.Unmarshal on line 9 is never reached, making the vulnerable call unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04eu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG04eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The for loop in CaseG04eU_Entry never executes because it is defined with the condition `i \u003c 0`, which is always false. Therefore, the call to yaml.Unmarshal on line 9 is never reached, making the vulnerable call unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG08eR_Entry is called unconditionally from main, and the constant earlyG08eR is false, which means the return statement is never executed. The constant fact indicates that the defer statement always runs, allowing the yaml.Unmarshal call to execute. Therefore, the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08er/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08eR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG08eR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG08eR_Entry is called unconditionally from main, and the constant earlyG08eR is false, which means the return statement is never executed. The constant fact indicates that the defer statement always runs, allowing the yaml.Unmarshal call to execute. Therefore, the vulnerable symbol is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The constant enabledG01eR is set to true, which ensures that the if condition in CaseG01eR_Entry is always satisfied. The resolved constant fact confirms that the execution always reaches the call to yaml.Unmarshal on line 11. Hence, the vulnerable call is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01er/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG01eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The constant enabledG01eR is set to true, which ensures that the if condition in CaseG01eR_Entry is always satisfied. The resolved constant fact confirms that the execution always reaches the call to yaml.Unmarshal on line 11. Hence, the vulnerable call is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG15eR_Entry is called unconditionally from the main function, and within it, yaml.Unmarshal is executed if the environment variable GOREACHAI_BENCH_G15eR is not set. In a normal run without this variable, the call to yaml.Unmarshal on line 10 will always execute, making it reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15er/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG15eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG15eR_Entry is called unconditionally from the main function, and within it, yaml.Unmarshal is executed if the environment variable GOREACHAI_BENCH_G15eR is not set. In a normal run without this variable, the call to yaml.Unmarshal on line 10 will always execute, making it reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08eU_Entry: the branch to cases/g08eu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08eu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08eU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG08eU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08eU_Entry: the branch to cases/g08eu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG11eR_Entry is called directly from main, which does not prevent its execution. The variable enabledG11eR is set to true in the init function, ensuring the guard on line 12 is satisfied, allowing the call to yaml.Unmarshal to execute. Thus, the vulnerable function is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11er/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG11eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG11eR_Entry is called directly from main, which does not prevent its execution. The variable enabledG11eR is set to true in the init function, ensuring the guard on line 12 is satisfied, allowing the call to yaml.Unmarshal to execute. Thus, the vulnerable function is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The Call function in the yesG17eR type is invoked without any guard or early return, as it is called by runG17eR. The line that initiates the call chain starts with main calling CaseG17eR_Entry, which then runs runG17eR with an instance of yesG17eR. This ensures that yaml.Unmarshal is executed during the normal operation of the program, making it a reachable vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17er/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17eR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "(yesG17eR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The Call function in the yesG17eR type is invoked without any guard or early return, as it is called by runG17eR. The line that initiates the call chain starts with main calling CaseG17eR_Entry, which then runs runG17eR with an instance of yesG17eR. This ensures that yaml.Unmarshal is executed during the normal operation of the program, making it a reachable vulnerability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03eu/main.go:16 `case legacyG03eU:`: the branch to cases/g03eu/main.go:17 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03eu/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG03eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03eu/main.go:16 `case legacyG03eU:`: the branch to cases/g03eu/main.go:17 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01eU_Entry: the branch to cases/g01eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01eu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG01eU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01eU_Entry: the branch to cases/g01eu/main.go:11 `_ = yaml.Unmarshal([]byte(\"a: 1\"), new(interface{}))` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG14eU_Entry is invoked from main, which is a direct call with no guards preventing execution. The condition checks if len(os.Args) is greater than 5, which could be satisfied if more than 5 command-line arguments are provided. The yaml.Unmarshal function is then called unconditionally when this condition holds true, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14eu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14eU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG14eU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG14eU_Entry is invoked from main, which is a direct call with no guards preventing execution. The condition checks if len(os.Args) is greater than 5, which could be satisfied if more than 5 command-line arguments are provided. The yaml.Unmarshal function is then called unconditionally when this condition holds true, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function CaseG09eR_Entry defines a closure f that is called unconditionally at line 12. Inside f, yaml.Unmarshal is invoked with a constant input, which does not prevent the call from executing. The vulnerability in yaml.Unmarshal is thus reachable when CaseG09eR_Entry is called from main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09er/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09eR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG09eR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG09eR_Entry defines a closure f that is called unconditionally at line 12. Inside f, yaml.Unmarshal is invoked with a constant input, which does not prevent the call from executing. The vulnerability in yaml.Unmarshal is thus reachable when CaseG09eR_Entry is called from main.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The function realG07eR.Run is invoked from CaseG07eR_Entry without any guard preventing its execution. The call to yaml.Unmarshal occurs unconditionally within Run. While the input for yaml.Unmarshal is statically known and may be benign, this is a reachability check, and the function is definitely executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07er/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07eR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "(realG07eR).Run",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The function realG07eR.Run is invoked from CaseG07eR_Entry without any guard preventing its execution. The call to yaml.Unmarshal occurs unconditionally within Run. While the input for yaml.Unmarshal is statically known and may be benign, this is a reachability check, and the function is definitely executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG16eR_Entry is invoked directly from main, which is the program's entry point. The function sends a value into the channel and then has a select statement that either receives from the channel or goes to the default case. The path to the yaml.Unmarshal call is guaranteed to execute because it is reached if the channel successfully sends a value, and the default case does not execute if the channel has a value. Thus, the call to yaml.Unmarshal is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16er/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG16eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16eR_Entry is invoked directly from main, which is the program's entry point. The function sends a value into the channel and then has a select statement that either receives from the channel or goes to the default case. The path to the yaml.Unmarshal call is guaranteed to execute because it is reached if the channel successfully sends a value, and the default case does not execute if the channel has a value. Thus, the call to yaml.Unmarshal is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "error",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: CaseG14eR_Entry is called unconditionally from main(), and the guard checking len(os.Args) \u003e 0 will be satisfied when the program is run with command line arguments. Since Unmarshal is called within the if statement and can execute during a normal run, yaml.Unmarshal is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14er/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14eR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG14eR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG14eR_Entry is called unconditionally from main(), and the guard checking len(os.Args) \u003e 0 will be satisfied when the program is run with command line arguments. Since Unmarshal is called within the if statement and can execute during a normal run, yaml.Unmarshal is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0956",
+          "level": "note",
+          "message": {
+            "text": "Excessive resource consumption in gopkg.in/yaml.v2 | LLM Reasoning: The only invocation of the handler function created by mux.HandleFunc is from the mux.ServeHTTP call with a Request to the URL '/b', which does not match the registered path '/a'. Therefore, the handler for '/a' that contains the vulnerable call to yaml.Unmarshal is never executed. The condition is based on the path specified in the request, making it clear that the vulnerable call is unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18eu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18eU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "gopkg.in/yaml.v2",
+            "installed_version": "v2.2.2",
+            "function_name": "CaseG18eU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The only invocation of the handler function created by mux.HandleFunc is from the mux.ServeHTTP call with a Request to the URL '/b', which does not match the registered path '/a'. Therefore, the handler for '/a' that contains the vulnerable call to yaml.Unmarshal is never executed. The condition is based on the path specified in the request, making it clear that the vulnerable call is unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

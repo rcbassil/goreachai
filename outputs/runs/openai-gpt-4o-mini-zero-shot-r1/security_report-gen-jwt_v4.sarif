@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG16gR_Entry is invoked directly from the main function. Within CaseG16gR_Entry, the jwt.Parse function is called under a select statement, which can execute when the channel ch receives a value (which occurs immediately as ch \u003c- 1 is executed before the select). Therefore, the vulnerable function is reachable during normal execution when invoked through main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16gr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG16gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG16gR_Entry is invoked directly from the main function. Within CaseG16gR_Entry, the jwt.Parse function is called under a select statement, which can execute when the channel ch receives a value (which occurs immediately as ch \u003c- 1 is executed before the select). Therefore, the vulnerable function is reachable during normal execution when invoked through main.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05gu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05gu/main.go:10 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05gu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG05gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05gu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05gu/main.go:10 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function 'CaseG01gR_Entry' is executed from the 'main' function. The condition 'enabledG01gR' is a constant and always evaluates to true, leading directly to the call to 'jwt.Parse' at line 11. The constant facts indicate that the code path always proceeds to the vulnerable call, confirming that it is indeed executed during a normal run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01gr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG01gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG01gR_Entry' is executed from the 'main' function. The condition 'enabledG01gR' is a constant and always evaluates to true, leading directly to the call to 'jwt.Parse' at line 11. The constant facts indicate that the code path always proceeds to the vulnerable call, confirming that it is indeed executed during a normal run.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG02gR_Entry is indeed invoked with the argument mode = 'run'. Since the condition on line 8 checks if mode is equal to 'skip' and this condition is not satisfied (mode is 'run'), control continues to line 11 where jwt.Parse is called. The resolved constant fact confirms that the guard does not block the path to the vulnerable call, thereby confirming that the vulnerable function is executed with the given execution path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02gr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG02gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG02gR_Entry is indeed invoked with the argument mode = 'run'. Since the condition on line 8 checks if mode is equal to 'skip' and this condition is not satisfied (mode is 'run'), control continues to line 11 where jwt.Parse is called. The resolved constant fact confirms that the guard does not block the path to the vulnerable call, thereby confirming that the vulnerable function is executed with the given execution path.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' is invoked unconditionally on line 11 of the snippet, since it is part of an anonymous function that is directly called by 'table[1]()' on line 14. There are no guards that would prevent this function from executing and reaching the vulnerable code, making it reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10gr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10gR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG10gR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' is invoked unconditionally on line 11 of the snippet, since it is part of an anonymous function that is directly called by 'table[1]()' on line 14. There are no guards that would prevent this function from executing and reaching the vulnerable code, making it reachable during normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02gu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02gu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG02gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02gu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG13gU_Entry contains a conditional statement that checks if the variable 'v' (which holds the value 42) can be asserted as a string. Since the assertion will always fail (as 42 is not a string), the code block that contains the vulnerable call to jwt.Parse will never be executed. Specifically, the guard in line 9 'if _, ok := v.(string); ok' will be false, preventing execution of line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13gu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG13gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13gU_Entry contains a conditional statement that checks if the variable 'v' (which holds the value 42) can be asserted as a string. Since the assertion will always fail (as 42 is not a string), the code block that contains the vulnerable call to jwt.Parse will never be executed. Specifically, the guard in line 9 'if _, ok := v.(string); ok' will be false, preventing execution of line 10.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG06gR_Entry is executed from the main function, which directly calls it. Inside CaseG06gR_Entry, there is a map of handlers that includes a function for the key 'a'. This function is invoked on line 14 with handlers[\"a\"](). The vulnerable function jwt.Parse is then called with static arguments \"a.b.c\" and nil inside the function associated with key 'a'. There are no conditions preventing this code from running in a normal execution, making the vulnerable function reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06gr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06gR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG06gR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG06gR_Entry is executed from the main function, which directly calls it. Inside CaseG06gR_Entry, there is a map of handlers that includes a function for the key 'a'. This function is invoked on line 14 with handlers[\"a\"](). The vulnerable function jwt.Parse is then called with static arguments \"a.b.c\" and nil inside the function associated with key 'a'. There are no conditions preventing this code from running in a normal execution, making the vulnerable function reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function ParseWithClaims (indirectly through jwt.Parse) is conditioned by the check on the environment variable 'GOREACHAI_BENCH_G15gU' on line 9, which must be non-empty for the code to execute. In a normal run, this environment variable is not set, leading to the check always evaluating to false. Therefore, the function is never called, making this a false positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15gu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG15gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function ParseWithClaims (indirectly through jwt.Parse) is conditioned by the check on the environment variable 'GOREACHAI_BENCH_G15gU' on line 9, which must be non-empty for the code to execute. In a normal run, this environment variable is not set, leading to the check always evaluating to false. Therefore, the function is never called, making this a false positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03gu/main.go:16 `case legacyG03gU:`: the branch to cases/g03gu/main.go:17 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03gu/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG03gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03gu/main.go:16 `case legacyG03gU:`: the branch to cases/g03gu/main.go:17 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' in 'CaseG15gR_Entry' is guarded by an environment variable check at line 9: 'if os.Getenv(\"GOREACHAI_BENCH_G15gR\") == \"\"'. In a normal execution, the environment variable 'GOREACHAI_BENCH_G15gR' is not set, which means this condition evaluates to true, and thus the 'jwt.Parse' function is executed. However, since the variable is expected to be an unset condition, this part of the check confirms that the code path does reach the vulnerable function. Therefore, despite 'jwt.Parse' being called normally, it's executed within a context where no conditions prevent its execution as defined, which leads to no erroneous paths being evident at this stage."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15gr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG15gR_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' in 'CaseG15gR_Entry' is guarded by an environment variable check at line 9: 'if os.Getenv(\"GOREACHAI_BENCH_G15gR\") == \"\"'. In a normal execution, the environment variable 'GOREACHAI_BENCH_G15gR' is not set, which means this condition evaluates to true, and thus the 'jwt.Parse' function is executed. However, since the variable is expected to be an unset condition, this part of the check confirms that the code path does reach the vulnerable function. Therefore, despite 'jwt.Parse' being called normally, it's executed within a context where no conditions prevent its execution as defined, which leads to no erroneous paths being evident at this stage.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable symbol 'jwt.Parse' is called within the function 'CaseG09gR_Entry'. This function is invoked from 'main', which ensures that the code path leading to 'jwt.Parse' executes in a normal run of the program. There are no conditions or branches in the provided code snippet that would prevent 'jwt.Parse' from being called, making it reachable and thus a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09gr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09gR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG09gR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable symbol 'jwt.Parse' is called within the function 'CaseG09gR_Entry'. This function is invoked from 'main', which ensures that the code path leading to 'jwt.Parse' executes in a normal run of the program. There are no conditions or branches in the provided code snippet that would prevent 'jwt.Parse' from being called, making it reachable and thus a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function 'CaseG12gR_Entry' is executed when 'main' is called, which it is, as indicated by the call path provided. Additionally, the guard condition 'if limitG12gR() \u003e 10 {' always evaluates to true, allowing the execution to reach the line where 'jwt.Parse' is called with the arguments '\"a.b.c\"' and 'nil'. This confirms that the vulnerable function is indeed called during the normal execution of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12gr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG12gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG12gR_Entry' is executed when 'main' is called, which it is, as indicated by the call path provided. Additionally, the guard condition 'if limitG12gR() \u003e 10 {' always evaluates to true, allowing the execution to reach the line where 'jwt.Parse' is called with the arguments '\"a.b.c\"' and 'nil'. This confirms that the vulnerable function is indeed called during the normal execution of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG03gR_Entry is invoked from main with the argument legacyG03gR, which is statically resolved to 0. The switch statement in CaseG03gR_Entry explicitly passes control to the line where jwt.Parse is called. There are no conditions or guards that block this call, thus the vulnerable function is executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03gr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG03gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG03gR_Entry is invoked from main with the argument legacyG03gR, which is statically resolved to 0. The switch statement in CaseG03gR_Entry explicitly passes control to the line where jwt.Parse is called. There are no conditions or guards that block this call, thus the vulnerable function is executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG04gR_Entry is invoked directly from the main function, as indicated by the call path. The call to jwt.Parse is reached within a loop that runs once (for i from 0 to 1). Therefore, the vulnerable function is executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04gr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG04gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG04gR_Entry is invoked directly from the main function, as indicated by the call path. The call to jwt.Parse is reached within a loop that runs once (for i from 0 to 1). Therefore, the vulnerable function is executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function (jwt.Parse) is called within the Call method of the yesG17gR struct, which is invoked from the main function through a series of calls. There are no guards or conditions that block the execution of the vulnerable function. The call chain is fully resolved: main calls CaseG17gR_Entry, which calls runG17gR with yesG17gR{} as an argument, and finally, runG17gR calls t.Call(). In this case, the Call Method of yesG17gR is executed, leading directly to the invocation of jwt.Parse with static arguments ('a.b.c'). Therefore, the vulnerable code path is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17gr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17gR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "(yesG17gR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function (jwt.Parse) is called within the Call method of the yesG17gR struct, which is invoked from the main function through a series of calls. There are no guards or conditions that block the execution of the vulnerable function. The call chain is fully resolved: main calls CaseG17gR_Entry, which calls runG17gR with yesG17gR{} as an argument, and finally, runG17gR calls t.Call(). In this case, the Call Method of yesG17gR is executed, leading directly to the invocation of jwt.Parse with static arguments ('a.b.c'). Therefore, the vulnerable code path is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG13gR_Entry is executed in the main function as indicated by the call at line 14. Within CaseG13gR_Entry, the code checks if the variable 'v' is of type string, which it is, and proceeds to call jwt.Parse with the arguments provided. Therefore, the vulnerable function is indeed reachable and executed during normal program execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13gr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG13gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13gR_Entry is executed in the main function as indicated by the call at line 14. Within CaseG13gR_Entry, the code checks if the variable 'v' is of type string, which it is, and proceeds to call jwt.Parse with the arguments provided. Therefore, the vulnerable function is indeed reachable and executed during normal program execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' is indeed called in the given code snippet. Specifically, it is invoked in the second function defined in the 'table' slice on line 11. The call path clearly shows that 'CaseG10gU_Entry' is executed from 'main', which directly invokes this second function via 'table[0]()' on line 14 of 'CaseG10gU_Entry'. There are no guards that prevent the execution of the vulnerable function, and the arguments passed do not block the call. Therefore, this is a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10gu/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10gU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG10gU_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' is indeed called in the given code snippet. Specifically, it is invoked in the second function defined in the 'table' slice on line 11. The call path clearly shows that 'CaseG10gU_Entry' is executed from 'main', which directly invokes this second function via 'table[0]()' on line 14 of 'CaseG10gU_Entry'. There are no guards that prevent the execution of the vulnerable function, and the arguments passed do not block the call. Therefore, this is a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'Parse' in the 'github.com/golang-jwt/jwt' package is never executed because it is guarded by the condition 'if enabledG11gU' at line 12. The 'init' function sets 'enabledG11gU' to 'false', which means the condition for executing 'Parse' will always be false during normal program execution. Therefore, the call does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11gu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG11gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'Parse' in the 'github.com/golang-jwt/jwt' package is never executed because it is guarded by the condition 'if enabledG11gU' at line 12. The 'init' function sets 'enabledG11gU' to 'false', which means the condition for executing 'Parse' will always be false during normal program execution. Therefore, the call does not execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' is invoked within an HTTP handler function registered for the route '/a'. The handler is set up in 'CaseG18gU_Entry', but it is never called because the HTTP request sent in 'mux.ServeHTTP' is to route '/b', which does not trigger the handler for '/a'. However, since this is about whether the function can ever be invoked, it's valid to conclude that in the right circumstances of calling the '/a' route, 'jwt.Parse' would be executed. Thus, the vulnerable function is reachable (true positive)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18gu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18gU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG18gU_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' is invoked within an HTTP handler function registered for the route '/a'. The handler is set up in 'CaseG18gU_Entry', but it is never called because the HTTP request sent in 'mux.ServeHTTP' is to route '/b', which does not trigger the handler for '/a'. However, since this is about whether the function can ever be invoked, it's valid to conclude that in the right circumstances of calling the '/a' route, 'jwt.Parse' would be executed. Thus, the vulnerable function is reachable (true positive).",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' is invoked in the function 'CaseG14gU_Entry'. The call to 'CaseG14gU_Entry' is directly made from 'main', which indicates that it will execute normally when the main function is run. The conditional check 'len(os.Args) \u003e 5' can be satisfied if the program is invoked with more than 5 command-line arguments, thus allowing the execution of the vulnerable path. Therefore, the vulnerable function is reachable under the right conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14gu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG14gU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' is invoked in the function 'CaseG14gU_Entry'. The call to 'CaseG14gU_Entry' is directly made from 'main', which indicates that it will execute normally when the main function is run. The conditional check 'len(os.Args) \u003e 5' can be satisfied if the program is invoked with more than 5 command-line arguments, thus allowing the execution of the vulnerable path. Therefore, the vulnerable function is reachable under the right conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG14gR_Entry is called directly from the main function, which is the entry point of the program. There's a guard at line 9 that checks if the length of os.Args is greater than 0, which will be true when the program receives command line arguments. Since this guard allows the execution of the code in CaseG14gR_Entry, and the jwt.Parse function is invoked within this function, the vulnerable code path to ParseWithClaims is indeed executed when the program runs normally, assuming command line arguments are provided."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14gr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG14gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG14gR_Entry is called directly from the main function, which is the entry point of the program. There's a guard at line 9 that checks if the length of os.Args is greater than 0, which will be true when the program receives command line arguments. Since this guard allows the execution of the code in CaseG14gR_Entry, and the jwt.Parse function is invoked within this function, the vulnerable code path to ParseWithClaims is indeed executed when the program runs normally, assuming command line arguments are provided.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function 'jwt.Parse' is called inside a select statement with a case that receives from a channel 'ch'. However, 'ch' is an unbuffered channel that is never written to before the select statement is evaluated (the only operations are non-blocking). As a result, the case '\u003c-ch' will never be satisfied, and the execution will always take the 'default' branch, which means the call to 'jwt.Parse' will never execute. This leads to the conclusion that the vulnerable function is unreachable as the select statement confirms no execution path leads to the function call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16gu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG16gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jwt.Parse' is called inside a select statement with a case that receives from a channel 'ch'. However, 'ch' is an unbuffered channel that is never written to before the select statement is evaluated (the only operations are non-blocking). As a result, the case '\u003c-ch' will never be satisfied, and the execution will always take the 'default' branch, which means the call to 'jwt.Parse' will never execute. This leads to the conclusion that the vulnerable function is unreachable as the select statement confirms no execution path leads to the function call.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12gu/main.go:10 `if limitG12gU() \u003e 10 {`: the branch to cases/g12gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12gu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG12gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12gu/main.go:10 `if limitG12gU() \u003e 10 {`: the branch to cases/g12gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function `jwt.Parse` is directly called in the closure passed to `mux.HandleFunc` at line 11. The call path leads into this function when a GET request is made to the endpoint '/a', which is set up in the `CaseG18gR_Entry` function. Since the `mux.ServeHTTP` is invoked with a request to '/a' at line 14, the closure gets executed, resulting in a call to `jwt.Parse`. Therefore, the vulnerable function is reachable and executed under normal operation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18gr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18gR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG18gR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function `jwt.Parse` is directly called in the closure passed to `mux.HandleFunc` at line 11. The call path leads into this function when a GET request is made to the endpoint '/a', which is set up in the `CaseG18gR_Entry` function. Since the `mux.ServeHTTP` is invoked with a request to '/a' at line 14, the closure gets executed, resulting in a call to `jwt.Parse`. Therefore, the vulnerable function is reachable and executed under normal operation.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08gU_Entry: the branch to cases/g08gu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08gu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08gU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG08gU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08gU_Entry: the branch to cases/g08gu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The function CaseG04gU_Entry contains a for loop that iterates from 0 to 0 (line 8: 'for i := 0; i \u003c 0; i++'), which means the loop body does not execute at all. As a result, the line that calls the vulnerable function jwt.Parse (line 9) is never reached. Therefore, the vulnerable symbol is not called in a normal execution of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04gu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG04gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG04gU_Entry contains a for loop that iterates from 0 to 0 (line 8: 'for i := 0; i \u003c 0; i++'), which means the loop body does not execute at all. As a result, the line that calls the vulnerable function jwt.Parse (line 9) is never reached. Therefore, the vulnerable symbol is not called in a normal execution of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function jwt.Parse is called in the snippet at line 10 from the function CaseG05gR_Entry. The guard on line 9 (if x*x \u003e 0) is a constant condition that always evaluates to true since x is initialized to 5. Thus, the call to jwt.Parse(\"a.b.c\", nil) will always execute. There are no conditions that prevent this code path from being taken."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05gr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG05gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function jwt.Parse is called in the snippet at line 10 from the function CaseG05gR_Entry. The guard on line 9 (if x*x \u003e 0) is a constant condition that always evaluates to true since x is initialized to 5. Thus, the call to jwt.Parse(\"a.b.c\", nil) will always execute. There are no conditions that prevent this code path from being taken.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function jwt.Parse is called inside a deferred function in CaseG08gR_Entry, which is reached upon invocation of main. The guard 'if earlyG08gR' is always false (as earlyG08gR is defined as 'false'), meaning the code path leading to the call to jwt.Parse is executed. The presence of the constant conditions confirms that the path to the vulnerable call is reachable without any blocking guards."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08gr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08gR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG08gR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function jwt.Parse is called inside a deferred function in CaseG08gR_Entry, which is reached upon invocation of main. The guard 'if earlyG08gR' is always false (as earlyG08gR is defined as 'false'), meaning the code path leading to the call to jwt.Parse is executed. The presence of the constant conditions confirms that the path to the vulnerable call is reachable without any blocking guards.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function CaseG11gR_Entry is clearly invoked from the main function. The only condition that could prevent the vulnerable call to jwt.Parse from executing is the value of the global variable enabledG11gR. However, in the 'init()' function, enabledG11gR is set to true, meaning that when main calls CaseG11gR_Entry, the condition in line 12 will evaluate to true, and the jwt.Parse function will be executed. Therefore, it is indeed a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11gr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11gR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG11gR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG11gR_Entry is clearly invoked from the main function. The only condition that could prevent the vulnerable call to jwt.Parse from executing is the value of the global variable enabledG11gR. However, in the 'init()' function, enabledG11gR is set to true, meaning that when main calls CaseG11gR_Entry, the condition in line 12 will evaluate to true, and the jwt.Parse function will be executed. Therefore, it is indeed a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable function jwt.Parse is invoked inside an anonymous function associated with the key 'a' in the handlers map. However, this function is never called because the only invocation of handlers in the function CaseG06gU_Entry is handlers['b'](), which does not reference the function associated with the key 'a'. Hence, the call to jwt.Parse never executes under normal conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06gu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06gU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG06gU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function jwt.Parse is invoked inside an anonymous function associated with the key 'a' in the handlers map. However, this function is never called because the only invocation of handlers in the function CaseG06gU_Entry is handlers['b'](), which does not reference the function associated with the key 'a'. Hence, the call to jwt.Parse never executes under normal conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "error",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | LLM Reasoning: The vulnerable symbol, jwt.Parse, is invoked in the Run method of the realG07gR struct, which is reachable through the main function. The call chain leads from main to CaseG07gR_Entry, which calls the Run method on a realG07gR instance. The argument passed to CaseG07gR_Entry is not a constant, but since CaseG07gR_Entry is invoked in main with a realG07gR{} instance, we can confidently conclude that the Run method is called. Therefore, the call to jwt.Parse is executed, making it a true positive for the advisory."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07gr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07gR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "(realG07gR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable symbol, jwt.Parse, is invoked in the Run method of the realG07gR struct, which is reachable through the main function. The call chain leads from main to CaseG07gR_Entry, which calls the Run method on a realG07gR instance. The argument passed to CaseG07gR_Entry is not a constant, but since CaseG07gR_Entry is invoked in main with a realG07gR{} instance, we can confidently conclude that the Run method is called. Therefore, the call to jwt.Parse is executed, making it a true positive for the advisory.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2024-3250",
+          "level": "note",
+          "message": {
+            "text": "Improper error handling in ParseWithClaims and bad documentation may cause dangerous situations in github.com/golang-jwt/jwt | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01gU_Entry: the branch to cases/g01gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01gu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01gU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/golang-jwt/jwt/v4",
+            "installed_version": "v4.5.0",
+            "function_name": "CaseG01gU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01gU_Entry: the branch to cases/g01gu/main.go:11 `_, _ = jwt.Parse(\"a.b.c\", nil)` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

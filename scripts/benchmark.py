@@ -584,6 +584,14 @@ def cmd_compare(args) -> int:
         r = evaluate_run(d)
         r["id"] = f"R{i}"
         runs.append(r)
+    if args.set:
+        keep = labels_in(*(UNBIASED if args.set == "unbiased" else {args.set}))
+        for r in runs:
+            r["covered"] = r["covered"] & keep
+        runs = [r for r in runs if r["covered"]]
+        if not runs:
+            raise SystemExit(f"No run covers any case of the {args.set} set.")
+        print(f"Scoring only the {args.set} set.")
 
     print("=" * 78)
     gv_sets = sets_to_check(set().union(*(r["covered"] for r in runs)))
@@ -1024,7 +1032,7 @@ def _configs(runs: List[dict]) -> List[dict]:
     return configs
 
 
-def plot_precision_recall(plt, out_dir, configs, gv_flagged, subset, scope):
+def plot_precision_recall(plt, out_dir, configs, gv_flagged, subset, scope, tag=""):
     """One dot per run, a ring at each configuration's mean: shows both the gap to govulncheck
     and how much of any gap between configurations is just run-to-run noise."""
     from matplotlib.lines import Line2D
@@ -1073,7 +1081,7 @@ def plot_precision_recall(plt, out_dir, configs, gv_flagged, subset, scope):
                               markersize=14, label="mean of a configuration's runs"))
     ax.legend(handles=handles, loc="lower left", frameon=False, fontsize=9, labelcolor=INK2)
     _head(fig, "Precision against recall", f"{scope}. One dot per run; top right is best.")
-    return _save(plt, fig, out_dir, "1_precision_recall")
+    return _save(plt, fig, out_dir, "1_precision_recall" + tag)
 
 
 def plot_case_heatmap(plt, out_dir, configs, gv_flagged, subset, scope):
@@ -1152,7 +1160,7 @@ def plot_case_heatmap(plt, out_dir, configs, gv_flagged, subset, scope):
     return _save(plt, fig, out_dir, "2_case_heatmap")
 
 
-def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope):
+def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope, tag=""):
     """For the unreachable cases only: how each contender disposed of them. Separates what the
     free, deterministic stage cleared from what depended on the model."""
     neg = {l for l in subset if not CASES[l]["reachable"]}
@@ -1192,10 +1200,10 @@ def plot_verdict_sources(plt, out_dir, configs, gv_flagged, subset, scope):
     ax.legend(handles=[Patch(facecolor=c, label=lab) for k, c, lab, _ in order if k in used], frameon=False,
               fontsize=8.5, labelcolor=INK2, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2)
     _head(fig, "How the unreachable cases were cleared", f"{scope}. Dark blue is deterministic and identical for every model.")
-    return _save(plt, fig, out_dir, "3_verdict_sources")
+    return _save(plt, fig, out_dir, "3_verdict_sources" + tag)
 
 
-def plot_category_accuracy(plt, out_dir, configs, gv_flagged, subset, scope):
+def plot_category_accuracy(plt, out_dir, configs, gv_flagged, subset, scope, tag=""):
     """Share of cases each contender gets right, by kind of case. For a configuration with
     repeats the bar is the mean and the whisker spans its best and worst run."""
     cats: Dict[str, List[str]] = {}
@@ -1239,7 +1247,7 @@ def plot_category_accuracy(plt, out_dir, configs, gv_flagged, subset, scope):
               labelcolor=INK2, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=min(k, 3))
     sub = f"{scope}. Whisker: best and worst run of a configuration." if any(len(c["runs"]) > 1 for c in configs) else f"{scope}."
     _head(fig, "Accuracy by kind of case", sub)
-    return _save(plt, fig, out_dir, "4_category_accuracy")
+    return _save(plt, fig, out_dir, "4_category_accuracy" + tag)
 
 
 def _mix(a: str, b: str, t: float) -> str:
@@ -1299,17 +1307,63 @@ def plot_family_matrix(plt, out_dir, configs, gv_flagged, subset):
     return _save(plt, fig, out_dir, "5_generated_by_mechanism")
 
 
+def plot_confusion(plt, out_dir, configs, gv_flagged, subset, scope, tag=""):
+    """One 2x2 panel per contender: TP, FN (reachable cases) over FP, TN (unreachable cases),
+    as counts. Rows are the truth, columns what the tool said. A case with no finding counts as
+    not flagged."""
+    from matplotlib.patches import Rectangle
+    pos = {l for l in subset if CASES[l]["reachable"]}
+    neg = subset - pos
+    panels = [("govulncheck", GOVULNCHECK, gv_flagged & subset)]
+    for c in configs:
+        for r in c["runs"]:
+            panels.append((f"{r['id']}  {c['label']}", c["color"], r["flagged"] & subset))
+    cols = min(3, len(panels))
+    rows = -(-len(panels) // cols)
+    fig_w, fig_h = 3.3 * cols + 0.9, 1.9 + 3.0 * rows
+    fig, axes = plt.subplots(rows, cols, figsize=(fig_w, fig_h), squeeze=False)
+    fig.subplots_adjust(top=1 - 1.3 / fig_h, left=0.09, right=0.98, bottom=0.03, hspace=0.45, wspace=0.12)
+    for i, ax in enumerate(axes.flat):
+        if i >= len(panels):
+            ax.axis("off")
+            continue
+        name, color, flagged = panels[i]
+        tp, fn = len(flagged & pos), len(pos - flagged)
+        fp, tn = len(flagged & neg), len(neg - flagged)
+        cells = [(0, 0, "TP", tp, OK_CELL, INK), (1, 0, "FN", fn, MISS_CELL if fn else OK_CELL, "white" if fn else INK),
+                 (0, 1, "FP", fp, FALSEPOS_CELL if fp else OK_CELL, INK), (1, 1, "TN", tn, OK_CELL, INK)]
+        for x, y, lab, n, fill, ink in cells:
+            ax.add_patch(Rectangle((x, 1 - y), 1, 1, facecolor=fill, edgecolor=SURFACE, linewidth=3))
+            ax.text(x + 0.5, 1 - y + 0.58, str(n), ha="center", va="center", fontsize=17, fontweight="bold", color=ink)
+            ax.text(x + 0.5, 1 - y + 0.28, lab, ha="center", va="center", fontsize=9, color=ink)
+        ax.set_xlim(0, 2)
+        ax.set_ylim(0, 2)
+        ax.set_xticks([0.5, 1.5])
+        ax.set_xticklabels(["flagged", "not flagged"], fontsize=8.5, color=INK2)
+        ax.xaxis.tick_top()
+        ax.set_yticks([1.5, 0.5])
+        ax.set_yticklabels([f"reachable\n({len(pos)})", f"unreachable\n({len(neg)})"] if i % cols == 0 else ["", ""],
+                           fontsize=8.5, color=INK2)
+        ax.tick_params(length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        ax.set_title(name, fontsize=9.5, color=INK, loc="left", pad=22)
+    _head(fig, "Confusion matrices", f"{scope}. TP = reachable and flagged, FN = reachable but missed, "
+                                     f"FP = unreachable but flagged, TN = unreachable and cleared.")
+    return _save(plt, fig, out_dir, "6_confusion_matrix" + tag)
+
+
 def write_summary_csv(path: Path, scored) -> None:
     """One row per contender and scope. `scored` is a list of (scope name, configs, subset, gv_flagged)."""
-    rows = [("scope", "cases", "contender", "run", "tp", "fp", "fn", "precision", "recall",
+    rows = [("scope", "cases", "contender", "run", "tp", "fp", "fn", "tn", "precision", "recall",
              "cleared_by_constant_propagation", "silent")]
     for scope, configs, subset, gv_flagged in scored:
         g = score(gv_flagged & subset, CASES, subset)
-        rows.append((scope, len(subset), "govulncheck", "", g["tp"], g["fp"], g["fn"], g["precision"], g["recall"], 0, 0))
+        rows.append((scope, len(subset), "govulncheck", "", g["tp"], g["fp"], g["fn"], len(subset) - g["tp"] - g["fp"] - g["fn"], g["precision"], g["recall"], 0, 0))
         for c in configs:
             for r in c["runs"]:
                 sc = score(r["flagged"] & subset, CASES, subset)
-                rows.append((scope, len(subset), c["label"], r["id"], sc["tp"], sc["fp"], sc["fn"], sc["precision"],
+                rows.append((scope, len(subset), c["label"], r["id"], sc["tp"], sc["fp"], sc["fn"], len(subset) - sc["tp"] - sc["fp"] - sc["fn"], sc["precision"],
                              sc["recall"], len(r["static"] & subset), len(r["no_finding"] & subset)))
     path.write_text("\n".join(",".join("" if v is None else str(v) for v in row) for row in rows) + "\n")
 
@@ -1329,7 +1383,8 @@ def _configs_for(all_configs: List[dict], active: List[dict]) -> List[dict]:
 def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], gv_covered: Set[str]) -> List[Path]:
     """The charts of `compare --plots`, as PNG and SVG, plus summary.csv as the table view.
     Charts 1-4 use the held-out and extended cases (or, when no run covers them, the other
-    non-generated cases); chart 5 uses the generated set. Each is drawn from the runs that cover
+    non-generated cases); charts 1, 3, 4 and 6 are drawn again for the generated set (files ending
+    _generated), and chart 5 is the generated set's mechanism matrix. Each is drawn from the runs that cover
     its cases, so runs of different sets can sit in the same directory."""
     plt = _pyplot()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1337,6 +1392,7 @@ def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], gv_covered
     written: List[Path] = []
     scored = []
 
+    generated_only = not any(r["covered"] - labels_in("generated") for r in runs)
     main = None
     for labels, scope_name in ((labels_in(*UNBIASED), "unbiased"),
                                (labels_in(*(n for n in SETS if n != "generated")), "non-generated")):
@@ -1349,18 +1405,22 @@ def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], gv_covered
         configs = _configs_for(all_configs, active)
         scope = (f"{len(subset)} cases never used to tune the prompts" if scope_name == "unbiased"
                  else f"{len(subset)} shared cases")
-        for fn in (plot_precision_recall, plot_case_heatmap, plot_verdict_sources, plot_category_accuracy):
+        for fn in (plot_precision_recall, plot_confusion, plot_case_heatmap, plot_verdict_sources, plot_category_accuracy):
             if fn is plot_case_heatmap and len(subset) > MAX_HEATMAP_CASES:
                 continue   # one row per case stops being readable
             written += fn(plt, out_dir, configs, gv_flagged, subset, scope)
         scored.append((scope_name, configs, subset, gv_flagged))
     else:
-        print("Plots: no run covers the held-out, extended or tuning cases, so charts 1-4 are skipped.")
+        if not generated_only:
+            print("Plots: no run covers the held-out, extended or tuning cases, so charts 1-4 are skipped.")
 
     g = comparison_group(runs, gv_covered, labels_in("generated"))
     if g and g[1]:
         active, generated = g
         configs = _configs_for(all_configs, active)
+        scope = f"{len(generated)} generated cases (every mechanism x every symbol, as minimal pairs)"
+        for fn in (plot_precision_recall, plot_confusion, plot_verdict_sources, plot_category_accuracy):
+            written += fn(plt, out_dir, configs, gv_flagged, generated, scope, tag="_generated")
         written += plot_family_matrix(plt, out_dir, configs, gv_flagged, generated)
         scored.append(("generated", configs, generated, gv_flagged))
     if scored:
@@ -1379,6 +1439,8 @@ def main() -> int:
     ev.add_argument("--refresh", action="store_true", help="ignore the cached govulncheck results (use after the vulnerability database changed)")
     cmp_ = sub.add_parser("compare", help="score several runs (models / prompt modes) side by side")
     cmp_.add_argument("dirs", nargs="*", help="run directories (default: every directory under outputs/runs/)")
+    cmp_.add_argument("--set", choices=[*SETS, "unbiased"], help="score only this set (unbiased = heldout + extended); "
+                      "use it with --plots to get one chart folder per set")
     cmp_.add_argument("--refresh", action="store_true", help="ignore the cached govulncheck results")
     cmp_.add_argument("--plots", metavar="DIR", help="also write four charts (PNG + SVG) and summary.csv to DIR")
     cp = sub.add_parser("check-proofs", help="check that constant propagation never proves a reachable case unreachable (free)")

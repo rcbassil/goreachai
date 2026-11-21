@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is indeed executed when the program runs normally. The call path is clear: 'main' calls 'CaseG09jR_Entry', which defines and subsequently calls the function 'f' that contains the vulnerable call to 'jose.ParseSigned'. There are no guards or conditions preventing this function from executing, and the arguments being passed are static and consistent. Therefore, the vulnerable code path is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG09jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is indeed executed when the program runs normally. The call path is clear: 'main' calls 'CaseG09jR_Entry', which defines and subsequently calls the function 'f' that contains the vulnerable call to 'jose.ParseSigned'. There are no guards or conditions preventing this function from executing, and the arguments being passed are static and consistent. Therefore, the vulnerable code path is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is called directly as part of an anonymous function in a slice of functions within 'CaseG10jR_Entry'. This function is subsequently invoked with 'table[1]()', which clearly executes the callable that includes the vulnerable function. There are no conditions or guards that prevent 'table[1]' from being executed in the normal flow of the program, as it is the second element in the table which is called without any conditions. Thus, it is confirmed that the vulnerable code path is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10jr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10jR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG10jR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is called directly as part of an anonymous function in a slice of functions within 'CaseG10jR_Entry'. This function is subsequently invoked with 'table[1]()', which clearly executes the callable that includes the vulnerable function. There are no conditions or guards that prevent 'table[1]' from being executed in the normal flow of the program, as it is the second element in the table which is called without any conditions. Thus, it is confirmed that the vulnerable code path is executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG15jR_Entry is called directly from the main function without any conditions preventing its invocation. The environment variable check in line 9 (`os.Getenv(\"GOREACHAI_BENCH_G15jR\") == \"\"`) allows the function to execute if the variable is not set. In a normal execution environment, this variable is unset, fulfilling the condition to invoke the ParseSigned function, which could lead to the reported DoS vulnerability. Therefore, the vulnerable function is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG15jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG15jR_Entry is called directly from the main function without any conditions preventing its invocation. The environment variable check in line 9 (`os.Getenv(\"GOREACHAI_BENCH_G15jR\") == \"\"`) allows the function to execute if the variable is not set. In a normal execution environment, this variable is unset, fulfilling the condition to invoke the ParseSigned function, which could lead to the reported DoS vulnerability. Therefore, the vulnerable function is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'Run' in the 'realG07jR' struct is directly invoked in the 'main' function through the 'CaseG07jR_Entry' function. The call path clearly shows that 'realG07jR{}' is being passed to 'CaseG07jR_Entry', which then calls 'r.Run()'. Since there are no conditions or guards that prevent 'Run' from executing, the vulnerable function is indeed executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07jR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "(realG07jR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'Run' in the 'realG07jR' struct is directly invoked in the 'main' function through the 'CaseG07jR_Entry' function. The call path clearly shows that 'realG07jR{}' is being passed to 'CaseG07jR_Entry', which then calls 'r.Run()'. Since there are no conditions or guards that prevent 'Run' from executing, the vulnerable function is indeed executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is called from 'CaseG13jR_Entry', which is directly invoked by 'main'. The function 'CaseG13jR_Entry' is executed under a condition that is always true, as the variable 'v' is assigned a string value, and the type assertion to 'string' always succeeds. Therefore, the vulnerable call at line 10 is reached without any conditions preventing execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG13jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is called from 'CaseG13jR_Entry', which is directly invoked by 'main'. The function 'CaseG13jR_Entry' is executed under a condition that is always true, as the variable 'v' is assigned a string value, and the type assertion to 'string' always succeeds. Therefore, the vulnerable call at line 10 is reached without any conditions preventing execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ju/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ju/main.go:10 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG05jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ju/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ju/main.go:10 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function 'CaseG04jU_Entry' is defined but contains a loop 'for i := 0; i \u003c 0; i++' that does not execute because the condition 'i \u003c 0' is always false (i starts at 0 and cannot be less than 0). Therefore, the vulnerable function 'jose.ParseSigned' inside this loop never gets called during a normal run of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG04jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG04jU_Entry' is defined but contains a loop 'for i := 0; i \u003c 0; i++' that does not execute because the condition 'i \u003c 0' is always false (i starts at 0 and cannot be less than 0). Therefore, the vulnerable function 'jose.ParseSigned' inside this loop never gets called during a normal run of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG08jR_Entry is indeed executed within the normal flow of the program, as it is directly called by the main function. The guard condition 'earlyG08jR' is set to false, which means the check that would prevent the execution of the code path leading to the vulnerable function (jose.ParseSigned) will always be bypassed. Additionally, the constant fact indicates that the control flow always continues to line 13 where the vulnerable call actually occurs. Therefore, the vulnerable symbol is reachable and present in the call stack."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08jr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG08jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG08jR_Entry is indeed executed within the normal flow of the program, as it is directly called by the main function. The guard condition 'earlyG08jR' is set to false, which means the check that would prevent the execution of the code path leading to the vulnerable function (jose.ParseSigned) will always be bypassed. Additionally, the constant fact indicates that the control flow always continues to line 13 where the vulnerable call actually occurs. Therefore, the vulnerable symbol is reachable and present in the call stack.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is reachable via the 'CaseG10jU_Entry' function, specifically in the second function within the 'table' slice. The function 'CaseG10jU_Entry' is executed through 'main', and 'table[0]()' is called, which executes the first function in the table that is a no-op. The second function that contains the vulnerable call is not invoked in this context, but there are no conditions preventing the definition of this function from being executed in other scenarios. Thus, we have an ambiguity in reachability because the second function remains defined despite not being reached in this particular execution flow. However, since the 'CaseG10jU_Entry' itself is invoked, it indicates that the vulnerable path exists in the code and could be executed under different circumstances or different callers. Hence, we mark it as a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ju/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10jU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG10jU_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is reachable via the 'CaseG10jU_Entry' function, specifically in the second function within the 'table' slice. The function 'CaseG10jU_Entry' is executed through 'main', and 'table[0]()' is called, which executes the first function in the table that is a no-op. The second function that contains the vulnerable call is not invoked in this context, but there are no conditions preventing the definition of this function from being executed in other scenarios. Thus, we have an ambiguity in reachability because the second function remains defined despite not being reached in this particular execution flow. However, since the 'CaseG10jU_Entry' itself is invoked, it indicates that the vulnerable path exists in the code and could be executed under different circumstances or different callers. Hence, we mark it as a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function 'CaseG16jR_Entry' is called directly from 'main' at line 17. Inside this function, the code constructs a buffered channel, sends a value into it, and subsequently evaluates a 'select' statement. The 'select' statement has a case that reads from the channel, which will successfully receive the sent value, thus causing the call to 'jose.ParseSigned(\"a.b.c\")' to execute. There are no conditions preventing the execution of this vulnerable function when 'CaseG16jR_Entry' is invoked from 'main', making it a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG16jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG16jR_Entry' is called directly from 'main' at line 17. Inside this function, the code constructs a buffered channel, sends a value into it, and subsequently evaluates a 'select' statement. The 'select' statement has a case that reads from the channel, which will successfully receive the sent value, thus causing the call to 'jose.ParseSigned(\"a.b.c\")' to execute. There are no conditions preventing the execution of this vulnerable function when 'CaseG16jR_Entry' is invoked from 'main', making it a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG11jR_Entry is called directly from the main function, which means it is definitely executed when the program runs. The guard 'enabledG11jR' is set to true in the init function, ensuring that the conditional check on line 12 will pass, leading to the execution of the vulnerable parsing function jose.ParseSigned on line 13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG11jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG11jR_Entry is called directly from the main function, which means it is definitely executed when the program runs. The guard 'enabledG11jR' is set to true in the init function, ensuring that the conditional check on line 12 will pass, leading to the execution of the vulnerable parsing function jose.ParseSigned on line 13.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is invoked unconditionally inside the handler function for the HTTP mux. The 'mux.HandleFunc' is registered with the path '/a' and does not have any conditions that prevent execution. The main function calls 'CaseG18jU_Entry', which sets up the HTTP server and registers the handler but then calls 'mux.ServeHTTP' using 'httptest.NewRequest' with the path '/b'. Although the request is made to '/b', the definition of the handler for '/a' remains in effect. The handler for '/a' can be executed if a request is sent to that path; therefore, the vulnerable code is reachable. Since there's no guard being used that prevents 'jose.ParseSigned' from being executed when '/a' is hit, I confirm the reachability of the vulnerable function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ju/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG18jU_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.9,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is invoked unconditionally inside the handler function for the HTTP mux. The 'mux.HandleFunc' is registered with the path '/a' and does not have any conditions that prevent execution. The main function calls 'CaseG18jU_Entry', which sets up the HTTP server and registers the handler but then calls 'mux.ServeHTTP' using 'httptest.NewRequest' with the path '/b'. Although the request is made to '/b', the definition of the handler for '/a' remains in effect. The handler for '/a' can be executed if a request is sent to that path; therefore, the vulnerable code is reachable. Since there's no guard being used that prevents 'jose.ParseSigned' from being executed when '/a' is hit, I confirm the reachability of the vulnerable function.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ju/main.go:16 `case legacyG03jU:`: the branch to cases/g03ju/main.go:17 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ju/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG03jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ju/main.go:16 `case legacyG03jU:`: the branch to cases/g03ju/main.go:17 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG06jR_Entry is invoked in the main function, which is the entry point of the program. The call path clearly shows that handlers['a'] is triggered, which directly calls the anonymous function containing the vulnerable code that uses jose.ParseSigned. Therefore, the call to the vulnerable function executes normally when the program runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG06jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG06jR_Entry is invoked in the main function, which is the entry point of the program. The call path clearly shows that handlers['a'] is triggered, which directly calls the anonymous function containing the vulnerable code that uses jose.ParseSigned. Therefore, the call to the vulnerable function executes normally when the program runs.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ju/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG02jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ju/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08jU_Entry: the branch to cases/g08ju/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ju/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG08jU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08jU_Entry: the branch to cases/g08ju/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is called unconditionally in 'CaseG01jR_Entry', as the constant 'enabledG01jR' is set to true. The call path shows that 'CaseG01jR_Entry' is invoked directly from 'main', meaning there are no guards preventing execution of the vulnerable code. The constant facts confirm that the guard always allows the execution to continue to the vulnerable call line (main.go:11). Therefore, the vulnerable function is reachable and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG01jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is called unconditionally in 'CaseG01jR_Entry', as the constant 'enabledG01jR' is set to true. The call path shows that 'CaseG01jR_Entry' is invoked directly from 'main', meaning there are no guards preventing execution of the vulnerable code. The constant facts confirm that the guard always allows the execution to continue to the vulnerable call line (main.go:11). Therefore, the vulnerable function is reachable and executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' in 'CaseG06jU_Entry' is invoked within an anonymous function assigned to a map key 'a'. However, in the code path provided, 'CaseG06jU_Entry' calls 'handlers[\"b\"]()', which does not invoke the anonymous function at 'handlers[\"a\"]'. Thus, the vulnerable function is never executed during normal program execution. The reason for false is that the call to the vulnerable function is behind an execution path that is never taken, specifically due to the call to 'handlers[\"b\"]()' at line 14 which does not engage the handler for 'a'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG06jU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' in 'CaseG06jU_Entry' is invoked within an anonymous function assigned to a map key 'a'. However, in the code path provided, 'CaseG06jU_Entry' calls 'handlers[\"b\"]()', which does not invoke the anonymous function at 'handlers[\"a\"]'. Thus, the vulnerable function is never executed during normal program execution. The reason for false is that the call to the vulnerable function is behind an execution path that is never taken, specifically due to the call to 'handlers[\"b\"]()' at line 14 which does not engage the handler for 'a'.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is behind a condition that is always false. The variable 'v' is assigned an integer (42) and is checked if it can be asserted to a string with 'if _, ok := v.(string); ok'. Since 'v' is of type 'interface{}' but holds an integer, this assertion will always fail. Therefore, the block containing the call to 'jose.ParseSigned' will never execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG13jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is behind a condition that is always false. The variable 'v' is assigned an integer (42) and is checked if it can be asserted to a string with 'if _, ok := v.(string); ok'. Since 'v' is of type 'interface{}' but holds an integer, this assertion will always fail. Therefore, the block containing the call to 'jose.ParseSigned' will never execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The `Call` method of the `yesG17jR` struct is directly invoked in the call path originating from the `main` function. Specifically, `main` calls `CaseG17jR_Entry`, which in turn calls `runG17jR(yesG17jR{})`, passing an instance of `yesG17jR`. Inside `runG17jR`, the `Call` method is executed with the argument `t` assigned to an instance of `yesG17jR`. There are no conditions leading to the function not being executed during a normal run, confirming that the vulnerable function does get executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17jR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "(yesG17jR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The `Call` method of the `yesG17jR` struct is directly invoked in the call path originating from the `main` function. Specifically, `main` calls `CaseG17jR_Entry`, which in turn calls `runG17jR(yesG17jR{})`, passing an instance of `yesG17jR`. Inside `runG17jR`, the `Call` method is executed with the argument `t` assigned to an instance of `yesG17jR`. There are no conditions leading to the function not being executed during a normal run, confirming that the vulnerable function does get executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function CaseG15jU_Entry is not executed during a normal run because it contains a condition that checks the environment variable GOREACHAI_BENCH_G15jU. The condition checks if this variable is not empty (os.Getenv(\"GOREACHAI_BENCH_G15jU\") != \"\"), and in a normal run, the environment variable is not set, which means this condition will always evaluate to false. Therefore, the call to jose.ParseSigned(\"a.b.c\") within the function is never reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ju/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG15jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG15jU_Entry is not executed during a normal run because it contains a condition that checks the environment variable GOREACHAI_BENCH_G15jU. The condition checks if this variable is not empty (os.Getenv(\"GOREACHAI_BENCH_G15jU\") != \"\"), and in a normal run, the environment variable is not set, which means this condition will always evaluate to false. Therefore, the call to jose.ParseSigned(\"a.b.c\") within the function is never reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG05jR_Entry is called from the main function. Within CaseG05jR_Entry, the condition 'if x*x \u003e 0' is always true because x is set to 5, leading to the execution of 'jose.ParseSigned(\"a.b.c\")'. The constant fact confirms that this path is not blocked by any guard. Therefore, the vulnerable function is indeed executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG05jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG05jR_Entry is called from the main function. Within CaseG05jR_Entry, the condition 'if x*x \u003e 0' is always true because x is set to 5, leading to the execution of 'jose.ParseSigned(\"a.b.c\")'. The constant fact confirms that this path is not blocked by any guard. Therefore, the vulnerable function is indeed executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG03jR_Entry is indeed executed when the program runs normally, as it is called from the main function with the argument legacyG03jR (which resolves to 0). The switch statement within CaseG03jR_Entry evaluates to the legacyG03jR case, leading directly to the execution of jose.ParseSigned at line 17. The provided constant facts confirm that the guard (the switch case for legacyG03jR) always leads to the vulnerable function call, confirming that this path is reached without ambiguity."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03jr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG03jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG03jR_Entry is indeed executed when the program runs normally, as it is called from the main function with the argument legacyG03jR (which resolves to 0). The switch statement within CaseG03jR_Entry evaluates to the legacyG03jR case, leading directly to the execution of jose.ParseSigned at line 17. The provided constant facts confirm that the guard (the switch case for legacyG03jR) always leads to the vulnerable function call, confirming that this path is reached without ambiguity.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function 'CaseG11jU_Entry' contains a guard check on the boolean variable 'enabledG11jU'. In the 'init' function, this variable is set to false (line 9). Thus, the condition at line 12 ('if enabledG11jU') will always evaluate to false during normal execution. As a result, the call to 'jose.ParseSigned' in line 13 will never be executed. Therefore, the vulnerable function 'CaseG11jU_Entry' is never reached under normal circumstances."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ju/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG11jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG11jU_Entry' contains a guard check on the boolean variable 'enabledG11jU'. In the 'init' function, this variable is set to false (line 9). Thus, the condition at line 12 ('if enabledG11jU') will always evaluate to false during normal execution. As a result, the call to 'jose.ParseSigned' in line 13 will never be executed. Therefore, the vulnerable function 'CaseG11jU_Entry' is never reached under normal circumstances.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'jose.ParseSigned' is executed within the 'mux.HandleFunc' handler that is registered for the endpoint '/a'. The code path confirms that the 'main' function invokes 'CaseG18jR_Entry', which sets up this handler. The call to 'mux.ServeHTTP' with a new HTTP request for the '/a' route guarantees the handler (and thus the vulnerable function) is reached during normal operation. Therefore, this is a true positive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG18jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'jose.ParseSigned' is executed within the 'mux.HandleFunc' handler that is registered for the endpoint '/a'. The code path confirms that the 'main' function invokes 'CaseG18jR_Entry', which sets up this handler. The call to 'mux.ServeHTTP' with a new HTTP request for the '/a' route guarantees the handler (and thus the vulnerable function) is reached during normal operation. Therefore, this is a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'CaseG14jR_Entry' is directly invoked by 'main' at line 14 without any conditions preventing its execution. The check on 'os.Args' at line 9 only verifies that there are command-line arguments present, which is always true when executing the program in a normal context. Thus, the vulnerable code path invoking 'jose.ParseSigned' will be executed as part of the main flow of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG14jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseG14jR_Entry' is directly invoked by 'main' at line 14 without any conditions preventing its execution. The check on 'os.Args' at line 9 only verifies that there are command-line arguments present, which is always true when executing the program in a normal context. Thus, the vulnerable code path invoking 'jose.ParseSigned' will be executed as part of the main flow of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function jose.ParseSigned is executed within the CaseG12jR_Entry function when limitG12jR() returns a value greater than 10, which it always does, since it returns 20. The static analysis confirms that the if condition at line 10 always continues to line 11, thus the vulnerable function is indeed called in normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG12jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function jose.ParseSigned is executed within the CaseG12jR_Entry function when limitG12jR() returns a value greater than 10, which it always does, since it returns 20. The static analysis confirms that the if condition at line 10 always continues to line 11, thus the vulnerable function is indeed called in normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'CaseG02jR_Entry' is indeed called from 'main' with the argument 'mode' set to 'run'. The guard 'if mode == \"skip\" {' at line 8 is resolved to always false as the constant argument passed is 'mode = \"run\"'. Therefore, the code proceeds to execute the vulnerable call 'jose.ParseSigned(\"a.b.c\")' at line 11. There are no dead-code reasons to suggest that this call does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG02jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseG02jR_Entry' is indeed called from 'main' with the argument 'mode' set to 'run'. The guard 'if mode == \"skip\" {' at line 8 is resolved to always false as the constant argument passed is 'mode = \"run\"'. Therefore, the code proceeds to execute the vulnerable call 'jose.ParseSigned(\"a.b.c\")' at line 11. There are no dead-code reasons to suggest that this call does not execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ju/main.go:10 `if limitG12jU() \u003e 10 {`: the branch to cases/g12ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG12jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ju/main.go:10 `if limitG12jU() \u003e 10 {`: the branch to cases/g12ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG04jR_Entry is directly called by the main function, which is the program entry point. The call to the vulnerable function is reached through the call to jose.ParseSigned with a static input of 'a.b.c'. There are no guards or conditions that prevent this call from executing in the normal program flow. Thus, the vulnerable function is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG04jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG04jR_Entry is directly called by the main function, which is the program entry point. The call to the vulnerable function is reached through the call to jose.ParseSigned with a static input of 'a.b.c'. There are no guards or conditions that prevent this call from executing in the normal program flow. Thus, the vulnerable function is executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The function CaseG16jU_Entry is invoked directly from the main function as seen in line 16. During its execution, the select statement contains a default case, which means that the execution will not block waiting for a channel operation. Thus, the code path will always execute the ParseSigned function, making it reachable. The channel 'ch' is created, but it is not utilized to send or receive, allowing the default case to always be taken, thereby ensuring that the vulnerable call to jose.ParseSigned is executed unconditionally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG16jU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG16jU_Entry is invoked directly from the main function as seen in line 16. During its execution, the select statement contains a default case, which means that the execution will not block waiting for a channel operation. Thus, the code path will always execute the ParseSigned function, making it reachable. The channel 'ch' is created, but it is not utilized to send or receive, allowing the default case to always be taken, thereby ensuring that the vulnerable call to jose.ParseSigned is executed unconditionally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The vulnerable function 'CaseG14jU_Entry' is called directly from 'main' at line 14. The guard on line 9 checks if the length of 'os.Args' is greater than 5. Assuming normal program execution where the command-line arguments are provided, this guard can be satisfied, causing the vulnerable call to 'jose.ParseSigned' on line 10 to execute. Therefore, there's no reason based on the provided code that prevents the call to the vulnerable function from executing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ju/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG14jU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseG14jU_Entry' is called directly from 'main' at line 14. The guard on line 9 checks if the length of 'os.Args' is greater than 5. Assuming normal program execution where the command-line arguments are provided, this guard can be satisfied, causing the vulnerable call to 'jose.ParseSigned' on line 10 to execute. Therefore, there's no reason based on the provided code that prevents the call to the vulnerable function from executing.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01jU_Entry: the branch to cases/g01ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG01jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01jU_Entry: the branch to cases/g01ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}
