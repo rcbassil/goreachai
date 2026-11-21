@@ -369,6 +369,7 @@ type state struct {
 	parent  *state
 	site    ssa.CallInstruction      // call in parent that led here
 	args    []string                 // rendered arguments of that call
+	cg      *callgraph.Graph         // the RTA call graph of the program this state belongs to
 	reach   map[*ssa.BasicBlock]bool // nil: nothing was pruned, every block is reachable
 	folds   []fold                   // each branch resolved to a constant, with a readable description
 }
@@ -565,7 +566,7 @@ func (a *analysis) walk(p program) {
 		}
 		seen[key] = true
 		perFn[fn]++
-		queue = append(queue, &state{fn: fn, binding: b, parent: parent, site: site, args: args})
+		queue = append(queue, &state{fn: fn, binding: b, parent: parent, site: site, args: args, cg: a.cg})
 	}
 	for _, r := range p.roots {
 		push(r, nil, nil, nil, nil)
@@ -1077,10 +1078,68 @@ func (a *analysis) facts(w *state) []string {
 			add(c.parent, map[*ssa.BasicBlock]bool{c.site.Block(): true})
 		}
 	}
+	for c := w; c.parent != nil; c = c.parent {
+		if f := a.interfaceFact(c); f != "" && !seen[f] {
+			seen[f] = true
+			out = append(out, f)
+		}
+	}
 	if len(out) > maxFacts {
 		out = out[:maxFacts]
 	}
 	return out
+}
+
+// maxImplementations is the most implementations an interface call may resolve to for the
+// resolution to be worth stating. A call through io.Writer resolves to dozens, and listing
+// them tells the model nothing.
+const maxImplementations = 3
+
+// interfaceFact resolves the interface method call that led into state c, if it was one.
+// RTA only lets an interface call reach the implementations whose type is constructed by
+// code reachable from the roots, so when the program builds one implementation and merely
+// declares another (a no-op next to the real one), the call can only go to the one that is
+// built. Stating that removes a guess the model otherwise makes from the types declared
+// nearby. It returns "" for a call that is not an interface call, is not in the repository
+// or resolves to more than maxImplementations methods.
+func (a *analysis) interfaceFact(c *state) string {
+	if c.site == nil || c.parent == nil || c.cg == nil || !c.site.Common().IsInvoke() || !a.inRoot(c.parent.fn) {
+		return ""
+	}
+	node := c.cg.Nodes[c.parent.fn]
+	if node == nil {
+		return ""
+	}
+	seen := map[*ssa.Function]bool{}
+	var names []string
+	for _, e := range node.Out {
+		if e.Site != c.site || seen[e.Callee.Func] {
+			continue
+		}
+		seen[e.Callee.Func] = true
+		fn := e.Callee.Func
+		if fn.Synthetic != "" {
+			continue // the (*T).M wrapper SSA makes for a value method is the same implementation as (T).M
+		}
+		if fn.Pkg != nil {
+			names = append(names, fn.RelString(fn.Pkg.Pkg))
+		} else {
+			names = append(names, fn.String())
+		}
+	}
+	if len(names) == 0 || len(names) > maxImplementations || !seen[c.fn] {
+		return ""
+	}
+	sort.Strings(names)
+	common := c.site.Common()
+	call := fmt.Sprintf("the interface call to %s on a %s value (line %d)",
+		common.Method.Name(), typeName(common.Value.Type()), a.prog.Fset.Position(c.site.Pos()).Line)
+	if len(names) == 1 {
+		return fmt.Sprintf("%s can only reach %s: it is the only implementation of %s that code reachable from main constructs, so the call always goes there",
+			call, names[0], typeName(common.Value.Type()))
+	}
+	return fmt.Sprintf("%s can only reach one of these implementations, the ones that code reachable from main constructs: %s",
+		call, strings.Join(names, ", "))
 }
 
 // nodeOf finds fn in the call graph of whichever program contains it.
