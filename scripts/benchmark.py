@@ -7,6 +7,7 @@ not against either tool's own output, and not against the other tool.
 
     python3 scripts/benchmark.py                 # score govulncheck and the hybrid (default)
     python3 scripts/benchmark.py verify          # check the ground truth by RUNNING every case
+    python3 scripts/benchmark.py check-proofs    # constant propagation never proves a reachable case unreachable
     python3 scripts/benchmark.py run --set extended   # run the hybrid pipeline (LLM calls, costs money)
 
 Comparing models and prompt modes. `run` with --provider / --model / --prompt-mode writes one
@@ -59,9 +60,12 @@ properties.is_true_positive only answers "reachable?" for the advisory it was re
 """
 
 import argparse
+import concurrent.futures
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -79,6 +83,7 @@ SETS = {
     "tuning": ("TUNING SET (prompts were refined against these - optimistic)", ""),
     "heldout": ("HELD-OUT SET (never used to tune the prompts)", "heldout-"),
     "extended": ("EXTENDED SET (never used to tune the prompts)", "ext-"),
+    "generated": ("GENERATED SET (templates: every mechanism x every symbol, as minimal pairs)", "gen-"),
 }
 UNBIASED = {"heldout", "extended"}
 MODULE_SHORT = {
@@ -86,7 +91,15 @@ MODULE_SHORT = {
     "golang.org/x/crypto": "x_crypto",
     "golang.org/x/text": "x_text",
     "google.golang.org/protobuf": "protobuf",
+    "gopkg.in/yaml.v2": "yaml_v2",
+    "github.com/buger/jsonparser": "jsonparser",
+    "github.com/golang-jwt/jwt/v4": "jwt_v4",
+    "github.com/tidwall/gjson": "gjson",
+    "github.com/microcosm-cc/bluemonday": "bluemonday",
+    "github.com/go-jose/go-jose/v3": "go_jose_v3",
 }
+CACHE_DIR = OUTPUTS_DIR / ".cache"
+JOBS = min(8, os.cpu_count() or 4)
 
 
 # --------------------------------------------------------------------------- ground truth
@@ -138,10 +151,13 @@ def go_module_name(repo: Path) -> str:
     return m.group(1)
 
 
-def targets() -> List[dict]:
-    """The distinct (repo, package) programs the cases live in, with the labels each owns."""
+def targets(sets: Optional[Set[str]] = None) -> List[dict]:
+    """The distinct (repo, package) programs the cases live in, with the labels each owns.
+    `sets` limits it to the programs of those sets (default: all)."""
     groups: Dict[Tuple[str, str], dict] = {}
     for label, c in CASES.items():
+        if sets is not None and c["set"] not in sets:
+            continue
         key = (c["target"]["repo"], c["target"]["package"])
         g = groups.setdefault(key, {"repo": PROJECT_ROOT / key[0], "package": key[1], "labels": set()})
         g["labels"].add(label)
@@ -157,7 +173,27 @@ def targets() -> List[dict]:
 
 # --------------------------------------------------------------------------- govulncheck
 
-def _run_one_govulncheck(target: dict) -> Tuple[Set[str], Set[str]]:
+def _target_fingerprint(target: dict) -> str:
+    """Hash of everything govulncheck's answer for a target depends on locally: the package's
+    source, the module files, and the govulncheck binary. The vulnerability database itself is
+    not part of it, so pass --refresh when it has been updated."""
+    h = hashlib.sha256()
+    pkg_dir = target["repo"] / target["package"].removeprefix("./")
+    files = sorted(pkg_dir.glob("*.go")) if target["package"] != "." else sorted(target["repo"].glob("*.go"))
+    for f in [*files, target["repo"] / "go.mod", target["repo"] / "go.sum"]:
+        h.update(f.name.encode() + b"\0" + (f.read_bytes() if f.exists() else b"") + b"\0")
+    h.update(target["pattern"].encode())
+    binary = shutil.which("govulncheck")
+    h.update(str(Path(binary).stat().st_mtime if binary else 0).encode())
+    return h.hexdigest()
+
+
+def _govulncheck_raw(target: dict, refresh: bool) -> dict:
+    """What govulncheck said about one target: the advisories it printed and, for each function of
+    the target's own package that a finding's trace passes through, which advisories."""
+    cache = CACHE_DIR / "govulncheck" / f"{_target_fingerprint(target)}.json"
+    if not refresh and cache.exists():
+        return json.loads(cache.read_text())
     result = subprocess.run(["govulncheck", "-json", target["pattern"]],
                             cwd=target["repo"], capture_output=True, text=True)
     decoder = json.JSONDecoder()
@@ -177,7 +213,17 @@ def _run_one_govulncheck(target: dict) -> Tuple[Set[str], Set[str]]:
         for frame in finding.get("trace", []):
             if frame.get("package") == target["import_path"] and frame.get("function") != "main":
                 traced_functions.setdefault(frame["function"], set()).add(finding["osv"])
+    raw = {"osv_ids": sorted(all_osv_ids_seen),
+           "traced": {fn: sorted(ids) for fn, ids in traced_functions.items()}}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(raw))
+    return raw
 
+
+def _run_one_govulncheck(target: dict, refresh: bool = False) -> Tuple[Set[str], Set[str]]:
+    raw = _govulncheck_raw(target, refresh)
+    all_osv_ids_seen = set(raw["osv_ids"])
+    traced_functions = {fn: set(ids) for fn, ids in raw["traced"].items()}
     evaluated, flagged = set(), set()
     for label in target["labels"]:
         case = CASES[label]
@@ -190,8 +236,9 @@ def _run_one_govulncheck(target: dict) -> Tuple[Set[str], Set[str]]:
     return evaluated, flagged
 
 
-def run_govulncheck() -> Tuple[Set[str], Set[str]]:
-    """Runs govulncheck -json on every target. Returns (evaluated, flagged):
+def run_govulncheck(sets: Optional[Set[str]] = None, refresh: bool = False) -> Tuple[Set[str], Set[str]]:
+    """Runs govulncheck -json on every target (in parallel, and cached per target, see
+    _target_fingerprint). Returns (evaluated, flagged):
 
     `evaluated` is every case whose osv_id appeared anywhere in govulncheck's output for the
     run that owns the case - govulncheck actually assessed that advisory for this program,
@@ -202,10 +249,10 @@ def run_govulncheck() -> Tuple[Set[str], Set[str]]:
     function - i.e. govulncheck calls it reachable.
     """
     evaluated, flagged = set(), set()
-    for t in targets():
-        ev, fl = _run_one_govulncheck(t)
-        evaluated |= ev
-        flagged |= fl
+    with concurrent.futures.ThreadPoolExecutor(max_workers=JOBS) as pool:
+        for ev, fl in pool.map(lambda t: _run_one_govulncheck(t, refresh), targets(sets)):
+            evaluated |= ev
+            flagged |= fl
     return evaluated, flagged
 
 
@@ -280,8 +327,16 @@ def describe_run(meta: Dict[str, Optional[str]]) -> str:
     return f"{who}, {meta['prompt_mode'] or 'unknown prompt mode'}"
 
 
-def sarif_name(set_name: str, module: str) -> str:
-    return f"security_report-{SETS[set_name][1]}{MODULE_SHORT[module]}.sarif"
+def sarif_stem(set_name: str, module: str) -> str:
+    return f"security_report-{SETS[set_name][1]}{MODULE_SHORT[module]}"
+
+
+def sarif_name(set_name: str, module: str, osv: Optional[str] = None) -> str:
+    """The report for one (set, module). A module with cases for several advisories (golang.org/x/net
+    has html.Render and idna.ToASCII in the generated set) is run once per advisory, because a
+    candidate is otherwise paired with every advisory that affects its module and each pair costs an
+    LLM call; those reports get the advisory ID in the name."""
+    return f"{sarif_stem(set_name, module)}{'-' + osv if osv else ''}.sarif"
 
 
 def mark_missing_as_not_flagged(verdicts: Dict[str, bool], sarifs: List[Path]) -> Set[str]:
@@ -295,13 +350,23 @@ def mark_missing_as_not_flagged(verdicts: Dict[str, bool], sarifs: List[Path]) -
     for label, c in CASES.items():
         if c["symbol"] is None or label in verdicts:
             continue
-        if sarif_name(c["set"], c["module"]) in ran:
+        stem = sarif_stem(c["set"], c["module"])
+        if any(n == f"{stem}.sarif" or n.startswith(f"{stem}-GO-") for n in ran):
             verdicts[label] = False
             missing.add(label)
     return missing
 
 
 # --------------------------------------------------------------------------- evaluate
+
+def sets_to_check(covered: Set[str]) -> Set[str]:
+    """Which sets govulncheck needs to run on: every set except the generated one (hundreds of
+    programs), which is only worth the time when a run actually covers it."""
+    sets = {name for name in SETS if name != "generated"}
+    if any(CASES[l]["set"] == "generated" for l in covered):
+        sets.add("generated")
+    return sets
+
 
 def evaluate_run(directory: Path) -> dict:
     """Everything the scoring needs from one directory of SARIFs."""
@@ -317,14 +382,23 @@ def evaluate_run(directory: Path) -> dict:
     }
 
 
+def _wrong_somewhere(label: str, gv_flagged: Set[str], gv_covered: Set[str],
+                     hy_flagged: Set[str], hy_covered: Set[str]) -> bool:
+    truth = CASES[label]["reachable"]
+    return ((label in gv_covered and (label in gv_flagged) != truth)
+            or (label in hy_covered and (label in hy_flagged) != truth))
+
+
 def cmd_evaluate(args) -> int:
     directory = Path(args.dir) if args.dir else OUTPUTS_DIR
     run = evaluate_run(directory)
     sarifs, hybrid_hits, no_finding, static_only = run["sarifs"], run["verdicts"], run["no_finding"], run["static"]
 
     print("=" * 78)
-    print(f"Running govulncheck on {len(targets())} targets (one per program, see module docstring)...")
-    gv_covered, gv_flagged = run_govulncheck()
+    gv_sets = sets_to_check(run["covered"])
+    print(f"Running govulncheck on {len(targets(gv_sets))} targets (one per program, see module docstring; "
+          f"cached in {CACHE_DIR.relative_to(PROJECT_ROOT)}, --refresh to redo)...")
+    gv_covered, gv_flagged = run_govulncheck(gv_sets, args.refresh)
     print(f"Hybrid run: {describe_run(run['meta'])}  [{directory}]")
     if no_finding:
         print(f"Cases with no pipeline finding at all (scored as 'not flagged'): {sorted(no_finding)}")
@@ -342,7 +416,11 @@ def cmd_evaluate(args) -> int:
 
     print("\nPer case:")
     print(f"{'Case':6} {'Set':9} {'Truth':12} {'Symbol tracked?':17} {'govulncheck':18} {'Hybrid':20}")
+    hidden = 0
     for label, case in CASES.items():
+        if case["set"] == "generated" and not _wrong_somewhere(label, gv_flagged, gv_covered, run["flagged"], run["covered"]):
+            hidden += label in run["covered"] or label in gv_covered
+            continue
         truth = "reachable" if case["reachable"] else "unreachable"
         tracked = "yes" if case["symbol"] else "no"
         gv = "flags reachable" if label in gv_flagged else ("not reachable" if label in gv_covered else "no opinion")
@@ -353,6 +431,8 @@ def cmd_evaluate(args) -> int:
                 hv += " (static)"
         print(f"{label:6} {case['set']:9} {truth:12} {tracked:17} {gv:18} {hv:20}")
 
+    if hidden:
+        print(f"  ({hidden} generated cases where every tool is right are not listed)")
     hybrid_flagged = run["flagged"]
     if static_only:
         wrong_static = sorted(l for l in static_only if CASES[l]["reachable"])
@@ -445,6 +525,48 @@ def cmd_evaluate(args) -> int:
 
 # --------------------------------------------------------------------------- compare
 
+def minimal_pairs(subset: Set[str]) -> Dict[str, Dict[str, str]]:
+    """pair id -> {"R": label, "U": label} for every minimal pair with both twins in `subset`."""
+    pairs: Dict[str, Dict[str, str]] = {}
+    for l in subset:
+        p = CASES[l].get("pair")
+        if p:
+            pairs.setdefault(p, {})["R" if CASES[l]["reachable"] else "U"] = l
+    return {p: v for p, v in pairs.items() if len(v) == 2}
+
+
+def pair_outcomes(flagged: Set[str], pairs: Dict[str, Dict[str, str]]) -> Dict[str, int]:
+    """How a contender answered the two twins of each pair. The twins are the same program with
+    one token changed and opposite truth, so the only right answer is flagged-reachable for R and
+    cleared for U. "Flags both" and "clears both" are verdicts that ignore the one token that
+    matters: a tool leaning on 'there is a guard' or 'there is a call' lands there."""
+    out = {"both right": 0, "flags both": 0, "clears both": 0, "inverted": 0}
+    for v in pairs.values():
+        r, u = v["R"] in flagged, v["U"] in flagged
+        out["both right" if r and not u else "flags both" if r and u else "clears both" if not r and not u else "inverted"] += 1
+    return out
+
+
+def pair_table(contenders, subset: Set[str], width: int) -> None:
+    pairs = minimal_pairs(subset)
+    if not pairs:
+        return
+    print(f"\n  MINIMAL PAIRS ({len(pairs)} pairs: the same program with one token changed, one twin reachable and one not)")
+    print(f"  {'':{width}} {'both right':>11} {'flags both':>11} {'clears both':>12} {'inverted':>9}")
+    for name, flagged, _ in contenders:
+        o = pair_outcomes(flagged, pairs)
+        print(f"  {name:{width}} {o['both right']:>11} {o['flags both']:>11} {o['clears both']:>12} {o['inverted']:>9}")
+
+
+def comparison_group(runs: List[dict], gv_covered: Set[str], labels: Set[str]) -> Optional[Tuple[List[dict], Set[str]]]:
+    """The runs that cover any case of `labels`, and the cases of `labels` govulncheck and all of
+    those runs have a verdict for. None when no run covers the group at all."""
+    active = [r for r in runs if r["covered"] & labels]
+    if not active:
+        return None
+    return active, (gv_covered & labels).intersection(*(r["covered"] for r in active))
+
+
 def cmd_compare(args) -> int:
     """Scores several runs (directories of SARIF) side by side, and against govulncheck, on the
     cases every one of them has a verdict for - otherwise a run that covered more cases would
@@ -464,83 +586,98 @@ def cmd_compare(args) -> int:
         runs.append(r)
 
     print("=" * 78)
-    print(f"Running govulncheck on {len(targets())} targets...")
-    gv_covered, gv_flagged = run_govulncheck()
+    gv_sets = sets_to_check(set().union(*(r["covered"] for r in runs)))
+    print(f"Running govulncheck on {len(targets(gv_sets))} targets (cached, --refresh to redo)...")
+    gv_covered, gv_flagged = run_govulncheck(gv_sets, args.refresh)
     print("=" * 78)
     print("\nRuns:")
     for r in runs:
         print(f"  {r['id']:4} {describe_run(r['meta'])}   [{r['dir']}]")
 
-    shared = gv_covered.intersection(*(r["covered"] for r in runs))
-    dropped = sorted((gv_covered & set.union(*(r["covered"] for r in runs))) - shared)
-    print(f"\nScored on the {len(shared)} cases that govulncheck and every run above have a verdict for.")
-    if dropped:
-        print(f"Left out because at least one run has none: {dropped}")
-    if not shared:
-        return 1
-
     fmt = lambda v: "n/a" if v is None else f"{v:.2f}"
-    contenders = [("govulncheck", gv_flagged, set())] + [(f"{r['id']} {r['meta']['model'] or r['dir'].name}"
-                                                          + (f" ({r['meta']['prompt_mode']})" if r["meta"]["prompt_mode"] else ""),
-                                                          r["flagged"], r["static"]) for r in runs]
-    width = max(len(name) for name, _, _ in contenders)
+
+    def run_name(r: dict) -> str:
+        return (f"{r['id']} {r['meta']['model'] or r['dir'].name}"
+                + (f" ({r['meta']['prompt_mode']})" if r["meta"]["prompt_mode"] else ""))
 
     def correct(flagged: Set[str], label: str) -> bool:
         return (label in flagged) == CASES[label]["reachable"]
 
-    def table(title: str, subset: Set[str]) -> None:
-        neg = sum(1 for l in subset if not CASES[l]["reachable"])
-        pos = len(subset) - neg
-        print(f"\n  {title} ({len(subset)} cases: {pos} reachable, {neg} unreachable)")
-        if not subset:
-            print("    no cases")
-            return
-        print(f"  {'':{width}} {'TP':>3} {'FP':>3} {'FN':>3} {'Prec':>6} {'Recall':>7} {'Unreach. cleared':>17} {'Static':>7}")
-        for name, flagged, static in contenders:
-            sc = score(flagged & subset, CASES, subset)
-            cleared = neg - sc["fp"]
+    # Runs do not have to cover the same sets (one may be the extended set, another the generated
+    # one). Each group of cases is scored on the runs that cover it, and only on the cases govulncheck
+    # and all of those runs have a verdict for, so a run that covered more is not favoured.
+    groups = [("UNBIASED SET (held-out + extended) - the headline result", labels_in(*UNBIASED))]
+    groups += [(title, labels_in(name)) for name, (title, _) in SETS.items()]
+
+    print("\n" + "=" * 78)
+    print("SCORES  (Static = cases cleared by constant propagation alone, no LLM involved;")
+    print("         Silent = cases with no candidate function, so no finding: scored 'not flagged')")
+    any_scored = False
+    printed: Dict[Tuple[frozenset, Tuple[str, ...]], str] = {}
+    for title, labels in groups:
+        group = comparison_group(runs, gv_covered, labels)
+        if group is None:
+            continue
+        active, shared = group
+        any_scored = any_scored or bool(shared)
+        signature = (frozenset(shared), tuple(r["id"] for r in active))
+        if shared and signature in printed:   # e.g. no held-out runs, so "unbiased" is the extended set
+            print(f"\n  {title}: the same {len(shared)} cases and runs as {printed[signature].split(' (')[0]} above")
+            continue
+        printed[signature] = title
+        contenders = [("govulncheck", gv_flagged, set(), set())] + [
+            (run_name(r), r["flagged"], r["static"], r["no_finding"]) for r in active]
+        width = max(len(c[0]) for c in contenders)
+        neg = sum(1 for l in shared if not CASES[l]["reachable"])
+        pos = len(shared) - neg
+        print(f"\n  {title} ({len(shared)} cases: {pos} reachable, {neg} unreachable)")
+        if len(active) < len(runs):
+            print(f"  runs covering it: {', '.join(r['id'] for r in active)}")
+        if not shared:
+            print("    no case has a verdict from govulncheck and every one of those runs")
+            continue
+        print(f"  {'':{width}} {'TP':>3} {'FP':>3} {'FN':>3} {'Prec':>6} {'Recall':>7} {'Unreach. cleared':>17} {'Static':>7} {'Silent':>7}")
+        for name, flagged, static, silent in contenders:
+            sc = score(flagged & shared, CASES, shared)
             print(f"  {name:{width}} {sc['tp']:>3} {sc['fp']:>3} {sc['fn']:>3} {fmt(sc['precision']):>6} "
-                  f"{fmt(sc['recall']):>7} {f'{cleared}/{neg}':>17} {len(static & subset):>7}")
+                  f"{fmt(sc['recall']):>7} {f'{neg - sc['fp']}/{neg}':>17} {len(static & shared):>7} {len(silent & shared):>7}")
+        pair_table([(n, f, st) for n, f, st, _ in contenders], shared, width)
 
-    print("\n" + "=" * 78)
-    print("SCORES  (Static = cases cleared by constant propagation alone, no LLM involved)")
-    table("UNBIASED SET (held-out + extended) - the headline result", shared & labels_in(*UNBIASED))
-    for name, (title, _) in SETS.items():
-        table(title, shared & labels_in(name))
-    table("ALL SHARED CASES", shared)
+        wrong = sorted((l for l in shared if any(not correct(f, l) for _, f, _, _ in contenders)),
+                       key=lambda l: (len(l), l))
+        if not wrong:
+            print("    every contender is right on every one of these cases")
+            continue
+        note = ""
+        if len(wrong) > MAX_WRONG_ROWS:
+            # too many to read: keep the cases a hybrid run gets wrong (govulncheck is wrong on most
+            # of the unreachable ones, which the table above already says)
+            only_runs = [l for l in wrong if any(not correct(f, l) for _, f, _, _ in contenders[1:])]
+            note = (f" ({len(wrong)} have a wrong contender; showing {min(len(only_runs), MAX_WRONG_ROWS)} of the "
+                    f"{len(only_runs)} that a hybrid run gets wrong; with --plots, chart 5 shows them by mechanism)")
+            wrong = only_runs[:MAX_WRONG_ROWS]
+        print(f"\n  Cases where at least one contender is wrong{note}")
+        print("  ok = correct, MISS = reachable but not flagged, FALSE+ = unreachable but flagged; (s) = static proof")
+        print(f"  {'Case':5} {'Truth':12} " + " ".join(f"{h:>11}" for h in ['govulncheck'] + [r['id'] for r in active])
+              + "  Mechanism")
+        for l in wrong:
+            cells = []
+            for _, flagged, static, _ in contenders:
+                cell = "ok" if correct(flagged, l) else ("MISS" if CASES[l]["reachable"] else "FALSE+")
+                cells.append(cell + (" (s)" if l in static else ""))
+            truth = "reachable" if CASES[l]["reachable"] else "unreachable"
+            print(f"  {l:5} {truth:12} " + " ".join(f"{c:>11}" for c in cells) + f"  {CASES[l]['mechanism']}")
+        if len(active) > 1:
+            disagree = sorted(l for l in shared if len({l in r["flagged"] for r in active}) > 1)
+            print(f"\n  Cases the runs disagree on: {disagree[:30] or 'none'}{' ...' if len(disagree) > 30 else ''}")
 
-    wrong = sorted((l for l in shared if any(not correct(f, l) for _, f, _ in contenders)),
-                   key=lambda l: (len(l), l))
-    print("\n" + "=" * 78)
-    if not wrong:
-        print("Every contender is right on every shared case.")
-        if args.plots:
-            for path in make_plots(Path(args.plots), runs, gv_flagged, shared):
-                print(f"wrote {path}")
-        return 0
-    print("Cases where at least one contender is wrong")
-    print("  ok = correct, MISS = reachable but not flagged, FALSE+ = unreachable but flagged; (s) = static proof\n")
-    heads = ["govulncheck"] + [r["id"] for r in runs]
-    print(f"  {'Case':5} {'Truth':12} " + " ".join(f"{h:>11}" for h in heads) + "  Mechanism")
-    for l in wrong:
-        cells = []
-        for _, flagged, static in contenders:
-            if correct(flagged, l):
-                cell = "ok"
-            else:
-                cell = "MISS" if CASES[l]["reachable"] else "FALSE+"
-            cells.append(cell + (" (s)" if l in static else ""))
-        truth = "reachable" if CASES[l]["reachable"] else "unreachable"
-        print(f"  {l:5} {truth:12} " + " ".join(f"{c:>11}" for c in cells) + f"  {CASES[l]['mechanism']}")
-
-    disagree = sorted(l for l in shared if len({l in r["flagged"] for r in runs}) > 1)
-    if len(runs) > 1:
-        print(f"\nCases the runs disagree on: {disagree or 'none'}")
+    if not any_scored:
+        print("\nNo set has a case that govulncheck and every run that covers it all have a verdict for.")
     if args.plots:
         print()
-        for path in make_plots(Path(args.plots), runs, gv_flagged, shared):
+        for path in make_plots(Path(args.plots), runs, gv_flagged, gv_covered):
             print(f"wrote {path}")
-    return 0
+    return 0 if any_scored else 1
 
 
 # --------------------------------------------------------------------------- verify
@@ -570,60 +707,142 @@ def _covered_blocks(profile: Path, suffix: str) -> List[Tuple[int, int, int]]:
     return blocks
 
 
+def _verify_target(t: dict) -> Tuple[List[str], int, int, int]:
+    """Builds and runs one program with coverage and checks each of its cases. Returns the lines
+    to print and (checked, failures, skipped), so targets can be verified in parallel."""
+    out: List[str] = []
+    checked = failures = skipped = 0
+    repo = t["repo"]
+    build_pkg = "." if t["package"] == "." else t["package"]
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        binary, covdir, prof = tmp / "bin", tmp / "cov", tmp / "prof.txt"
+        covdir.mkdir()
+        build = subprocess.run(["go", "build", "-cover", "-o", str(binary), build_pkg],
+                               cwd=repo, capture_output=True, text=True)
+        if build.returncode:
+            return [f"{t['import_path']}: build failed: {build.stderr.strip()}"], 0, len(t["labels"]), 0
+        run = subprocess.run([str(binary)], cwd=repo, capture_output=True, text=True,
+                             env={**os.environ, "GOCOVERDIR": str(covdir)}, timeout=120)
+        subprocess.run(["go", "tool", "covdata", "textfmt", "-i", str(covdir), "-o", str(prof)],
+                       cwd=repo, capture_output=True, check=True)
+        for label in sorted(t["labels"], key=lambda l: (len(l), l)):
+            c = CASES[label]
+            v = c["verify"]
+            if v["method"] == "by-construction":
+                skipped += 1
+                out.append(f"{label:5} skip  (call is inside a short-circuit condition; "
+                           f"expected={'reachable' if c['reachable'] else 'unreachable'}, by construction)")
+                continue
+            src = repo / v["file"]
+            lines = src.read_text().splitlines()
+            region = _function_region(lines, v["function"], v["occurrence"])
+            call_lines = []
+            if region:
+                call_lines = [i for i in range(region[0], region[1] + 1) if re.search(v["call"], lines[i - 1])]
+            if not call_lines:
+                out.append(f"{label:5} FAIL  could not find the vulnerable call in {v['file']} (function={v['function']})")
+                failures += 1
+                continue
+            blocks = _covered_blocks(prof, f"{t['module']}/{v['file']}")
+            executed = any(cnt > 0 and a <= ln <= b for ln in call_lines for a, b, cnt in blocks)
+            ok = executed == c["reachable"] and run.returncode == 0
+            checked += 1
+            failures += not ok
+            out.append(f"{label:5} {'ok   ' if ok else 'FAIL '} expected={'reachable' if c['reachable'] else 'unreachable':11} "
+                       f"executed={executed!s:5} exit={run.returncode}  [{c['mechanism']}]")
+            if run.returncode:
+                out.append("       " + run.stderr.strip()[:300])
+    return out, checked, failures, skipped
+
+
 def cmd_verify(args) -> int:
     """Builds every program with `go build -cover`, runs it, and checks that the line(s)
     holding each case's vulnerable call executed exactly when the manifest says the case is
     reachable. This is what justifies "ground truth confirmed by running the target" instead
     of "true by construction". A case whose call sits inside a short-circuit condition cannot
     be told apart by line coverage (the condition line runs either way), so those are marked
-    method=by-construction in the manifest and reported as skipped, not as passing."""
+    method=by-construction in the manifest and reported as skipped, not as passing.
+
+    Programs are verified in parallel; `--set` limits it to one set (the generated set is
+    hundreds of programs)."""
+    sets = None if args.set in (None, "all") else {args.set}
     failures = checked = skipped = 0
-    for t in targets():
-        repo = t["repo"]
-        build_pkg = "." if t["package"] == "." else t["package"]
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
-            binary, covdir, prof = tmp / "bin", tmp / "cov", tmp / "prof.txt"
-            covdir.mkdir()
-            build = subprocess.run(["go", "build", "-cover", "-o", str(binary), build_pkg],
-                                   cwd=repo, capture_output=True, text=True)
-            if build.returncode:
-                print(f"{t['import_path']}: build failed: {build.stderr.strip()}")
-                failures += len(t["labels"])
-                continue
-            run = subprocess.run([str(binary)], cwd=repo, capture_output=True, text=True,
-                                 env={**os.environ, "GOCOVERDIR": str(covdir)}, timeout=120)
-            subprocess.run(["go", "tool", "covdata", "textfmt", "-i", str(covdir), "-o", str(prof)],
-                           cwd=repo, capture_output=True, check=True)
-            for label in sorted(t["labels"], key=lambda l: (len(l), l)):
-                c = CASES[label]
-                v = c["verify"]
-                if v["method"] == "by-construction":
-                    skipped += 1
-                    print(f"{label:5} skip  (call is inside a short-circuit condition; "
-                          f"expected={'reachable' if c['reachable'] else 'unreachable'}, by construction)")
-                    continue
-                src = repo / v["file"]
-                lines = src.read_text().splitlines()
-                region = _function_region(lines, v["function"], v["occurrence"])
-                call_lines = []
-                if region:
-                    call_lines = [i for i in range(region[0], region[1] + 1) if re.search(v["call"], lines[i - 1])]
-                if not call_lines:
-                    print(f"{label:5} FAIL  could not find the vulnerable call in {v['file']} (function={v['function']})")
-                    failures += 1
-                    continue
-                blocks = _covered_blocks(prof, f"{t['module']}/{v['file']}")
-                executed = any(cnt > 0 and a <= ln <= b for ln in call_lines for a, b, cnt in blocks)
-                ok = executed == c["reachable"] and run.returncode == 0
-                checked += 1
-                failures += not ok
-                print(f"{label:5} {'ok   ' if ok else 'FAIL '} expected={'reachable' if c['reachable'] else 'unreachable':11} "
-                      f"executed={executed!s:5} exit={run.returncode}  [{c['mechanism']}]")
-                if run.returncode:
-                    print("      ", run.stderr.strip()[:300])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=JOBS) as pool:
+        for lines, c, f, sk in pool.map(_verify_target, targets(sets)):
+            if args.quiet and not f:
+                pass
+            else:
+                print("\n".join(lines))
+            checked += c
+            failures += f
+            skipped += sk
     print(f"\n{checked - failures}/{checked} checked cases match their ground truth; {skipped} skipped (by construction)")
     return 1 if failures else 0
+
+
+# --------------------------------------------------------------------------- check-proofs
+
+def _extract(repo: str, module: str) -> dict:
+    done = subprocess.run(["go", "run", "pkg/static/extract_paths.go", "--dir", repo, "--module", module],
+                          cwd=PROJECT_ROOT, capture_output=True, text=True)
+    try:
+        return json.loads(done.stdout)
+    except json.JSONDecodeError:
+        return {"error": done.stderr.strip()[-400:]}
+
+
+def cmd_check_proofs(args) -> int:
+    """The soundness check for the static stage (no LLM, free): runs the extractor on every
+    (repo, module) the cases use and checks every candidate that constant propagation proved
+    unreachable against the ground truth. A reachable case that is proven unreachable is a bug
+    that cannot be caught downstream, because the LLM never sees the finding, so this exits 1 on
+    any. It also lists the cases that get no candidate at all (the pipeline is silent on them)."""
+    sets = None if args.set in (None, "all") else {args.set}
+    pairs = sorted({(c["target"]["repo"], c["module"]) for c in CASES.values()
+                    if c["symbol"] and (sets is None or c["set"] in sets)})
+    names: Dict[Tuple[str, str], Dict[str, str]] = {}
+    for label, c in CASES.items():
+        if c["symbol"] and (sets is None or c["set"] in sets):
+            for n in c["function_names"]:
+                names.setdefault((c["target"]["repo"], c["module"]), {})[n.split("$")[0]] = label
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, JOBS // 2)) as pool:
+        results = list(pool.map(lambda rm: _extract(*rm), pairs))
+    proven: Set[str] = set()
+    seen: Set[str] = set()
+    unsound: List[Tuple[str, str]] = []
+    for (repo, module), res in zip(pairs, results):
+        if "error" in res:
+            print(f"extractor failed on {repo} {module}: {res['error']}")
+            return 1
+        for cand in res["candidates"]:
+            label = names.get((repo, module), {}).get(cand["function_name"].split("$")[0])
+            if not label:
+                continue
+            seen.add(label)
+            if cand.get("proven_unreachable"):
+                proven.add(label)
+                if CASES[label]["reachable"]:
+                    unsound.append((label, cand.get("unreachable_reason", "")))
+    scored = {l for l, c in CASES.items() if c["symbol"] and (sets is None or c["set"] in sets)}
+    silent = sorted(scored - seen)
+    by_set = {name: len(proven & labels_in(name)) for name in SETS}
+    print(f"{len(scored)} cases with a tracked symbol; {len(seen)} have a candidate function, "
+          f"{len(silent)} have none (the pipeline is silent on them).")
+    print("Proven unreachable by constant propagation: " + ", ".join(f"{n} {k}" for n, k in by_set.items() if k)
+          + f"  ({len(proven)} in total)")
+    if silent:
+        print(f"No candidate (all unreachable?): {silent[:12]}{' ...' if len(silent) > 12 else ''}")
+        reachable_silent = [l for l in silent if CASES[l]["reachable"]]
+        if reachable_silent:
+            print(f"  NOTE: reachable cases with no candidate (the pipeline cannot find them): {reachable_silent}")
+    if unsound:
+        print("\nUNSOUND: reachable cases proven unreachable:")
+        for label, reason in unsound:
+            print(f"  {label}: {reason}")
+        return 1
+    print("Sound: no reachable case is proven unreachable.")
+    return 0
 
 
 # --------------------------------------------------------------------------- run
@@ -690,32 +909,34 @@ def cmd_run(args) -> int:
         for set_name in wanted:
             for module in MODULE_SHORT:
                 mine = [c for c in CASES.values() if c["set"] == set_name and c["module"] == module and c["symbol"]]
-                if not mine:
-                    continue
-                repos = {c["target"]["repo"] for c in mine}
-                names = [n for c in mine for n in c["function_names"]]
-                # closures are reported as <name>$1, <name>$2...; include those variants
-                names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
-                out = out_dir / sarif_name(set_name, module)
-                if args.resume and (PROJECT_ROOT / out).exists():
-                    print(f"=== [{set_name}] {module}: {out} exists, skipping (--resume)", flush=True)
-                    continue
-                cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
-                       "--vulns", "./data/vulndb/ID", "--module", module,
-                       "--extractor", "pkg/static/extract_paths.go",
-                       "--filter-functions", ",".join(dict.fromkeys(names)),
-                       "--filter-osv", ",".join(sorted({c["osv_id"] for c in mine})),
-                       "--output", str(out)]
-                if cfg["tag"]:
-                    cmd += ["--provider", cfg["provider"], "--prompt-mode", cfg["mode"]]
-                    if cfg["model"]:
-                        cmd += ["--model", cfg["model"]]
-                cmd += args.extra
-                print(f"=== [{set_name}] {module}: {len(mine)} cases -> {out}", flush=True)
-                if args.dry_run:
-                    print("   ", " ".join(cmd))
-                    continue
-                subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
+                by_osv: Dict[str, List[dict]] = {}
+                for c in mine:
+                    by_osv.setdefault(c["osv_id"], []).append(c)
+                for osv, group in sorted(by_osv.items()):
+                    repos = {c["target"]["repo"] for c in group}
+                    names = [n for c in group for n in c["function_names"]]
+                    # closures are reported as <name>$1, <name>$2...; include those variants
+                    names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
+                    out = out_dir / sarif_name(set_name, module, osv if len(by_osv) > 1 else None)
+                    if args.resume and (PROJECT_ROOT / out).exists():
+                        print(f"=== [{set_name}] {module}: {out} exists, skipping (--resume)", flush=True)
+                        continue
+                    cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
+                           "--vulns", "./data/vulndb/ID", "--module", module,
+                           "--extractor", "pkg/static/extract_paths.go",
+                           "--filter-functions", ",".join(dict.fromkeys(names)),
+                           "--filter-osv", osv,
+                           "--output", str(out)]
+                    if cfg["tag"]:
+                        cmd += ["--provider", cfg["provider"], "--prompt-mode", cfg["mode"]]
+                        if cfg["model"]:
+                            cmd += ["--model", cfg["model"]]
+                    cmd += args.extra
+                    print(f"=== [{set_name}] {module} {osv}: {len(group)} cases -> {out}", flush=True)
+                    if args.dry_run:
+                        print("   ", " ".join(cmd))
+                        continue
+                    subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
     if not args.dry_run:
         if any(c["tag"] for c in configs):
             print("\nDone. Compare the runs with: python3 scripts/benchmark.py compare")
@@ -738,6 +959,8 @@ GOVULNCHECK = "#6f6e69"                 # the baseline is not a configuration: n
 OK_CELL, MISS_CELL, FALSEPOS_CELL = "#e6e5e1", "#d03b3b", "#ec835a"   # recessive "correct"; status critical / serious
 STATIC_FILL, LLM_FILL = "#184f95", "#86b6ef"                          # blue ramp steps 600 / 250: who cleared it
 MAX_CONFIGS = len(SERIES)
+MAX_HEATMAP_CASES = 60
+MAX_WRONG_ROWS = 60
 
 
 def _pyplot():
@@ -757,9 +980,11 @@ def _pyplot():
 
 def _head(fig, title: str, subtitle: str) -> None:
     """Title and subtitle at a fixed distance from the top edge, so tall figures do not drift."""
+    import textwrap
     h = fig.get_figheight()
+    subtitle = "\n".join(textwrap.wrap(subtitle, width=max(40, int(fig.get_figwidth() * 12))))
     fig.text(0.015, 1 - 0.15 / h, title, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)
-    fig.text(0.015, 1 - 0.5 / h, subtitle, ha="left", va="top", fontsize=9.5, color=INK2)
+    fig.text(0.015, 1 - 0.5 / h, subtitle, ha="left", va="top", fontsize=9.5, color=INK2, linespacing=1.4)
 
 
 def _clean(ax, grid_axis: str = "x") -> None:
@@ -1017,31 +1242,131 @@ def plot_category_accuracy(plt, out_dir, configs, gv_flagged, subset, scope):
     return _save(plt, fig, out_dir, "4_category_accuracy")
 
 
-def write_summary_csv(path: Path, configs, gv_flagged, subset) -> None:
-    rows = [("contender", "run", "tp", "fp", "fn", "precision", "recall", "cleared_by_constant_propagation")]
-    g = score(gv_flagged & subset, CASES, subset)
-    rows.append(("govulncheck", "", g["tp"], g["fp"], g["fn"], g["precision"], g["recall"], 0))
-    for c in configs:
-        for r in c["runs"]:
-            s = score(r["flagged"] & subset, CASES, subset)
-            rows.append((c["label"], r["id"], s["tp"], s["fp"], s["fn"], s["precision"], s["recall"],
-                         len(r["static"] & subset)))
+def _mix(a: str, b: str, t: float) -> str:
+    """Colour t of the way from hex a to hex b."""
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(ca, cb))
+
+
+def plot_family_matrix(plt, out_dir, configs, gv_flagged, subset):
+    """For the generated set: per mechanism, how many of its cases each contender gets WRONG,
+    separately for the reachable twins and the unreachable twins. A mechanism that is red on only
+    one side is one the tool answers the same way whatever the twin says."""
+    from matplotlib.patches import Rectangle
+    cols = [("govulncheck", gv_flagged)] + [(r["id"], r["flagged"]) for c in configs for r in c["runs"]]
+    fams: Dict[str, str] = {}
+    for l in sorted(subset):
+        fams.setdefault(CASES[l]["family"], CASES[l]["mechanism"].split(":")[0])
+    fam_keys = list(fams)
+    n_cols = len(cols)
+    fig_w = max(10.5, 3.6 + 2 * (0.52 * n_cols + 0.4))
+    fig_h = 2.1 + 0.3 * len(fam_keys)
+    fig = plt.figure(figsize=(fig_w, fig_h))
+    left = 3.2 / fig_w
+    panel_w = (1 - left - 0.015) / 2 - 0.02
+    axes = []
+    for k, (title, reachable) in enumerate((("Reachable twins\n(should be flagged)", True),
+                                            ("Unreachable twins\n(should be cleared)", False))):
+        ax = fig.add_axes([left + k * (panel_w + 0.04), 0.5 / fig_h, panel_w, 1 - (1.75 / fig_h) - 0.5 / fig_h])
+        ax.set_xlim(0, n_cols)
+        ax.set_ylim(len(fam_keys), 0)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_yticks([])
+        ax.xaxis.tick_top()
+        ax.set_xticks([i + 0.5 for i in range(n_cols)])
+        ax.set_xticklabels([c[0] if c[0] != "govulncheck" else "gv" for c in cols], fontsize=8)
+        ax.tick_params(length=0, pad=2)
+        ax.set_title(title, fontsize=9, color=INK2, pad=24, loc="left", linespacing=1.3)
+        for r_i, fam in enumerate(fam_keys):
+            ls = [l for l in subset if CASES[l]["family"] == fam and CASES[l]["reachable"] == reachable]
+            for c_i, (_, flagged) in enumerate(cols):
+                wrong = sum((l in flagged) != reachable for l in ls)
+                share = wrong / len(ls) if ls else 0
+                ax.add_patch(Rectangle((c_i + 0.04, r_i + 0.06), 0.92, 0.88,
+                                       facecolor=_mix("#e6e5e1", MISS_CELL, share), edgecolor="none"))
+                ax.text(c_i + 0.5, r_i + 0.52, f"{wrong}/{len(ls)}", ha="center", va="center", fontsize=7.5,
+                        color="white" if share > 0.55 else INK2, fontweight="bold" if wrong else "normal")
+        axes.append(ax)
+    for r_i, fam in enumerate(fam_keys):
+        axes[0].text(-0.03, r_i + 0.5, fams[fam], transform=axes[0].get_yaxis_transform(), ha="right", va="center",
+                     fontsize=8.3, color=INK2)
+    n_sym = len({CASES[l]["symbol"] for l in subset})
+    _head(fig, "Generated set: wrong answers by mechanism",
+          f"{len(subset)} cases = {len(fam_keys)} mechanisms x {n_sym} symbols x a reachable and an unreachable twin. "
+          "Each cell is wrong / cases, darker red meaning more wrong. gv is govulncheck.")
+    return _save(plt, fig, out_dir, "5_generated_by_mechanism")
+
+
+def write_summary_csv(path: Path, scored) -> None:
+    """One row per contender and scope. `scored` is a list of (scope name, configs, subset, gv_flagged)."""
+    rows = [("scope", "cases", "contender", "run", "tp", "fp", "fn", "precision", "recall",
+             "cleared_by_constant_propagation", "silent")]
+    for scope, configs, subset, gv_flagged in scored:
+        g = score(gv_flagged & subset, CASES, subset)
+        rows.append((scope, len(subset), "govulncheck", "", g["tp"], g["fp"], g["fn"], g["precision"], g["recall"], 0, 0))
+        for c in configs:
+            for r in c["runs"]:
+                sc = score(r["flagged"] & subset, CASES, subset)
+                rows.append((scope, len(subset), c["label"], r["id"], sc["tp"], sc["fp"], sc["fn"], sc["precision"],
+                             sc["recall"], len(r["static"] & subset), len(r["no_finding"] & subset)))
     path.write_text("\n".join(",".join("" if v is None else str(v) for v in row) for row in rows) + "\n")
 
 
-def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], shared: Set[str]) -> List[Path]:
-    """The four charts of `compare --plots`, as PNG and SVG, plus summary.csv as the table view."""
+def _configs_for(all_configs: List[dict], active: List[dict]) -> List[dict]:
+    """The configurations restricted to the runs in `active`, keeping each one's colour and marker
+    so a configuration looks the same in every chart even when different runs cover different sets."""
+    ids = {id(r) for r in active}
+    out = []
+    for c in all_configs:
+        runs = [r for r in c["runs"] if id(r) in ids]
+        if runs:
+            out.append({**c, "runs": runs})
+    return out
+
+
+def make_plots(out_dir: Path, runs: List[dict], gv_flagged: Set[str], gv_covered: Set[str]) -> List[Path]:
+    """The charts of `compare --plots`, as PNG and SVG, plus summary.csv as the table view.
+    Charts 1-4 use the held-out and extended cases (or, when no run covers them, the other
+    non-generated cases); chart 5 uses the generated set. Each is drawn from the runs that cover
+    its cases, so runs of different sets can sit in the same directory."""
     plt = _pyplot()
     out_dir.mkdir(parents=True, exist_ok=True)
-    subset = shared & labels_in(*UNBIASED) or shared
-    scope = (f"{len(subset)} cases never used to tune the prompts" if shared & labels_in(*UNBIASED)
-             else f"{len(subset)} shared cases")
-    configs = _configs(runs)
+    all_configs = _configs(runs)
     written: List[Path] = []
-    for fn in (plot_precision_recall, plot_case_heatmap, plot_verdict_sources, plot_category_accuracy):
-        written += fn(plt, out_dir, configs, gv_flagged, subset, scope)
-    write_summary_csv(out_dir / "summary.csv", configs, gv_flagged, subset)
-    return written + [out_dir / "summary.csv"]
+    scored = []
+
+    main = None
+    for labels, scope_name in ((labels_in(*UNBIASED), "unbiased"),
+                               (labels_in(*(n for n in SETS if n != "generated")), "non-generated")):
+        g = comparison_group(runs, gv_covered, labels)
+        if g and g[1]:
+            main = (scope_name, *g)
+            break
+    if main:
+        scope_name, active, subset = main
+        configs = _configs_for(all_configs, active)
+        scope = (f"{len(subset)} cases never used to tune the prompts" if scope_name == "unbiased"
+                 else f"{len(subset)} shared cases")
+        for fn in (plot_precision_recall, plot_case_heatmap, plot_verdict_sources, plot_category_accuracy):
+            if fn is plot_case_heatmap and len(subset) > MAX_HEATMAP_CASES:
+                continue   # one row per case stops being readable
+            written += fn(plt, out_dir, configs, gv_flagged, subset, scope)
+        scored.append((scope_name, configs, subset, gv_flagged))
+    else:
+        print("Plots: no run covers the held-out, extended or tuning cases, so charts 1-4 are skipped.")
+
+    g = comparison_group(runs, gv_covered, labels_in("generated"))
+    if g and g[1]:
+        active, generated = g
+        configs = _configs_for(all_configs, active)
+        written += plot_family_matrix(plt, out_dir, configs, gv_flagged, generated)
+        scored.append(("generated", configs, generated, gv_flagged))
+    if scored:
+        write_summary_csv(out_dir / "summary.csv", scored)
+        written.append(out_dir / "summary.csv")
+    return written
 
 
 # --------------------------------------------------------------------------- cli
@@ -1051,10 +1376,16 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command")
     ev = sub.add_parser("evaluate", help="score govulncheck and the hybrid against ground truth (default)")
     ev.add_argument("--dir", help="directory of SARIF reports to score (default: outputs/)")
+    ev.add_argument("--refresh", action="store_true", help="ignore the cached govulncheck results (use after the vulnerability database changed)")
     cmp_ = sub.add_parser("compare", help="score several runs (models / prompt modes) side by side")
     cmp_.add_argument("dirs", nargs="*", help="run directories (default: every directory under outputs/runs/)")
+    cmp_.add_argument("--refresh", action="store_true", help="ignore the cached govulncheck results")
     cmp_.add_argument("--plots", metavar="DIR", help="also write four charts (PNG + SVG) and summary.csv to DIR")
-    sub.add_parser("verify", help="check the ground truth in cases.json by running every case")
+    cp = sub.add_parser("check-proofs", help="check that constant propagation never proves a reachable case unreachable (free)")
+    cp.add_argument("--set", choices=[*SETS, "all"], default="all")
+    vf = sub.add_parser("verify", help="check the ground truth in cases.json by running every case")
+    vf.add_argument("--set", choices=[*SETS, "all"], default="all", help="verify only this set (default: all)")
+    vf.add_argument("--quiet", action="store_true", help="print only the programs with a failure, and the total")
     run = sub.add_parser("run", help="run the hybrid pipeline (paid LLM calls) to produce SARIF reports")
     run.add_argument("--set", choices=[*SETS, "all"], default="extended")
     run.add_argument("--dry-run", action="store_true", help="print the commands without running them")
@@ -1069,7 +1400,7 @@ def main() -> int:
     if args.command in (None, "evaluate"):
         args.dir = getattr(args, "dir", None)
     return {"evaluate": cmd_evaluate, "compare": cmd_compare, "verify": cmd_verify,
-            "run": cmd_run}[args.command or "evaluate"](args)
+            "check-proofs": cmd_check_proofs, "run": cmd_run}[args.command or "evaluate"](args)
 
 
 if __name__ == "__main__":

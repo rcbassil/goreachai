@@ -383,7 +383,8 @@ type analysis struct {
 	rootDir string
 	target  string
 
-	cg *callgraph.Graph // RTA call graph rooted at the entry functions
+	cg  *callgraph.Graph   // RTA call graph of the program being walked
+	cgs []*callgraph.Graph // the RTA call graph of every program walked
 
 	enabled  bool // a main package exists, so "reachable from main" is meaningful
 	complete bool // the walk finished without hitting maxTotalStates
@@ -450,40 +451,98 @@ func (a *analysis) targetOf(fn *ssa.Function) *targetInfo {
 	return ti
 }
 
-func (a *analysis) entryFunctions() []*ssa.Function {
-	var mains, inits []*ssa.Function
-	for _, pkg := range a.prog.AllPackages() {
-		if pkg.Pkg.Name() == "main" {
-			if f := pkg.Func("main"); f != nil {
-				mains = append(mains, f)
+// program is one executable: a main package with every package it imports. A repository
+// with several main packages (the benchmark has one per case) is several programs, and
+// the code of one never runs in another.
+type program struct {
+	roots []*ssa.Function // main.main plus the init of every package in the program
+}
+
+// candidatePackages are the packages that hold a function mentioning the target module.
+func (a *analysis) candidatePackages() map[*ssa.Package]bool {
+	pkgs := map[*ssa.Package]bool{}
+	for fn := range ssautil.AllFunctions(a.prog) {
+		if fn.Pkg != nil && a.inRoot(fn) && a.targetOf(fn).matched {
+			pkgs[fn.Pkg] = true
+		}
+	}
+	return pkgs
+}
+
+// importClosure is pkg and everything it imports, directly or not.
+func (a *analysis) importClosure(pkg *ssa.Package) []*ssa.Package {
+	seen := map[*ssa.Package]bool{pkg: true}
+	out := []*ssa.Package{pkg}
+	for i := 0; i < len(out); i++ {
+		for _, imp := range out[i].Pkg.Imports() {
+			if ip := a.prog.ImportedPackage(imp.Path()); ip != nil && !seen[ip] {
+				seen[ip] = true
+				out = append(out, ip)
 			}
 		}
-		if f := pkg.Func("init"); f != nil {
-			inits = append(inits, f)
+	}
+	return out
+}
+
+// programs returns the programs worth analysing: those with a main package that contains,
+// or imports, a package holding a candidate. A nil result means there is no main package at
+// all, so "reachable from main" is meaningless and nothing is proven.
+func (a *analysis) programs() (progs []program, haveMain bool) {
+	var mains []*ssa.Package
+	for _, pkg := range a.prog.AllPackages() {
+		if pkg.Pkg.Name() == "main" && pkg.Func("main") != nil {
+			mains = append(mains, pkg)
 		}
 	}
 	if len(mains) == 0 {
-		return nil
+		return nil, false
 	}
-	roots := append(mains, inits...)
-	sort.Slice(roots, func(i, j int) bool { return roots[i].String() < roots[j].String() })
-	return roots
+	sort.Slice(mains, func(i, j int) bool { return mains[i].Pkg.Path() < mains[j].Pkg.Path() })
+	cands := a.candidatePackages()
+	for _, m := range mains {
+		closure := a.importClosure(m)
+		relevant := false
+		for _, p := range closure {
+			relevant = relevant || cands[p]
+		}
+		if !relevant {
+			continue
+		}
+		roots := []*ssa.Function{m.Func("main")}
+		for _, p := range closure {
+			if f := p.Func("init"); f != nil {
+				roots = append(roots, f)
+			}
+		}
+		sort.Slice(roots, func(i, j int) bool { return roots[i].String() < roots[j].String() })
+		progs = append(progs, program{roots: roots})
+	}
+	return progs, true
 }
 
-// run performs a breadth-first walk over (function, constant arguments) states, so the
+// run analyses every program that can reach a candidate, one after another. Within a
+// program it is a breadth-first walk over (function, constant arguments) states, so the
 // first state to reach a candidate also gives its shortest call path.
 func (a *analysis) run() {
-	roots := a.entryFunctions()
-	if len(roots) == 0 {
+	progs, haveMain := a.programs()
+	if !haveMain {
 		return
 	}
 	a.enabled, a.complete = true, true
+	for _, p := range progs {
+		a.walk(p)
+	}
+}
+
+func (a *analysis) walk(p program) {
 	// CHA links every dynamic call to every function with a matching signature, which
 	// drags in unrelated callees (the runtime's func(string) hook "calls" any
-	// func(string) in the repo) and makes proofs impossible. RTA only counts functions
-	// whose address is taken and interface types that are instantiated in code that is
-	// itself reachable from the roots.
-	a.cg = rta.Analyze(roots, true).CallGraph
+	// func(string) in the program) and makes proofs impossible. RTA only counts
+	// functions whose address is taken and interface types that are instantiated in code
+	// that is itself reachable from the roots.
+	a.cg = rta.Analyze(p.roots, true).CallGraph
+	a.cgs = append(a.cgs, a.cg)
+	a.bySite = map[*ssa.Function]map[ssa.CallInstruction][]*callgraph.Edge{}
 
 	var queue []*state
 	seen := map[string]bool{}
@@ -508,7 +567,7 @@ func (a *analysis) run() {
 		perFn[fn]++
 		queue = append(queue, &state{fn: fn, binding: b, parent: parent, site: site, args: args})
 	}
-	for _, r := range roots {
+	for _, r := range p.roots {
 		push(r, nil, nil, nil, nil)
 	}
 	for i := 0; i < len(queue); i++ {
@@ -1024,6 +1083,16 @@ func (a *analysis) facts(w *state) []string {
 	return out
 }
 
+// nodeOf finds fn in the call graph of whichever program contains it.
+func (a *analysis) nodeOf(fn *ssa.Function) *callgraph.Node {
+	for _, cg := range a.cgs {
+		if n := cg.Nodes[fn]; n != nil {
+			return n
+		}
+	}
+	return nil
+}
+
 // proofReason explains why no state reaches the candidate's vulnerable call.
 func (a *analysis) proofReason(fn *ssa.Function) string {
 	var folds []string
@@ -1034,7 +1103,7 @@ func (a *analysis) proofReason(fn *ssa.Function) string {
 	}
 	lead := "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: "
 	if len(folds) == 0 {
-		if node := a.cg.Nodes[fn]; node != nil {
+		if node := a.nodeOf(fn); node != nil {
 			for _, e := range node.In {
 				if e.Site == nil || e.Caller.Func == nil {
 					continue

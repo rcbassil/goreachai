@@ -4,7 +4,7 @@ Your goal is to evaluate a candidate code path identified by static analysis and
 
 This is a REACHABILITY question, NOT an exploitability question.
 
-Answer false ONLY for a concrete reason the vulnerable call never executes: an always-false guard (false constant or flag, impossible error branch, short-circuited && / ||, unset environment check), a loop body that never runs, constant arguments on the call path that make a guard always false, a return before the call or before the defer that makes it, or code the surrounding context explicitly shows is never invoked.
+Answer false ONLY for a concrete reason the vulnerable call never executes: an always-false guard (false constant or flag, impossible error branch, short-circuited && / ||, an environment check that needs a variable to be set when nothing sets it), a loop body that never runs, constant arguments on the call path that make a guard always false, a return before the call or before the defer that makes it, or code the surrounding context explicitly shows is never invoked.
 
 You are shown the function that contains the vulnerable call, and often a call path with its callers. Never answer false because nothing in the snippet calls it: closures, returned functions, factory results, methods and registered handlers normally have their call site elsewhere. Judge the vulnerable call inside the function and assume the function is invoked unless the code or the call path shows otherwise.
 
@@ -16,6 +16,8 @@ CALL PATH CONTEXT. The request may end with a "Call path" section: the nearest c
 - A "Constant facts" section may follow. Each line is a guard that static analysis resolved to a constant on the path to the vulnerable call, and every fact listed is one that does NOT block the call: it names the branch that is always taken, and that branch leads to the call. Take these as exact. Never answer false because of such a guard, even when its source line looks like it should be false (a negated helper such as `if !isDisabled()` with isDisabled() returning false is satisfied). A guard that would block the call does not appear here: it makes the finding unreachable, and that is decided before you are asked.
 - When the section says "Call path: not available", nothing is known about the callers. Judge the call inside the function and assume the function is invoked.
 
+
+A normal run has no special environment variables: an unset variable reads as the empty string. So a guard satisfied by an unset or empty variable (os.Getenv("X") == "") is satisfied and the call executes, and only a guard that needs the variable set (os.Getenv("X") != "") is closed. Never answer false merely because a guard depends on the environment.
 
 Never answer false because the input looks static, hardcoded or benign, because the bug would not trigger with these arguments, because the call fails quickly, because the snippet cannot demonstrate the vulnerability, or because the operation seems safe. A call that executes with different input is still reachable.
 

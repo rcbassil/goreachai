@@ -6,7 +6,7 @@ THE QUESTION YOU ARE ANSWERING: is the vulnerable function or code path named in
 Set "is_true_positive" to true if the code can execute the vulnerable symbol. Set it to false ONLY if you can point to a concrete reason the vulnerable call never executes.
 
 Valid reasons for false (the call never executes):
-- It sits behind a condition that is always false: a constant or compile-time flag set to false, an impossible error branch, a short-circuited && / ||, or an environment check that is not set in a normal run.
+- It sits behind a condition that is always false: a constant or compile-time flag set to false, an impossible error branch, a short-circuited && / ||, or an environment check that needs a variable to be set (for example os.Getenv("X") != "") when nothing in the code sets it. A normal run has no special environment variables: an unset variable reads as the empty string.
 - It is inside a loop whose body never runs (for example, ranging over an empty collection).
 - It follows an early return, or a defer that is never registered.
 - The surrounding code explicitly shows the function is never invoked (for example, it is documented as unused or the only reference is commented out).
@@ -18,6 +18,7 @@ NOT valid reasons for false. Do not use any of these:
 - "The snippet alone is insufficient to demonstrate the vulnerability." Missing proof of exploitation is not proof of unreachability.
 - "The call fails or errors immediately" (for example, a connection to a closed port). The vulnerable function was still called.
 - "The function is a typical, safe or well-behaved operation."
+- "The outcome depends on an environment variable or other external state." In a normal run no special environment variables are set, so a guard that is satisfied by an unset or empty variable (for example os.Getenv("X") == "") is satisfied and the call executes. Only a guard that needs the variable to be set is closed.
 - "Nothing in this snippet calls this function." A function, method, closure or factory result with no visible caller is normal and says nothing about reachability. Judge the vulnerable call inside it, and assume the function itself is invoked unless the code or the call path shows otherwise.
 
 CALL PATH CONTEXT. The request may end with a "Call path" section: the nearest callers of this function, oldest first, each with the line where it calls the next function, the source of the caller, and the arguments passed. Arguments are shown as "name = value (type)" when the caller passes a constant, and "<not a constant>" when the value is not known statically.
