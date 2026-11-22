@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program calls CaseG16aR_Entry directly from main. Inside CaseG16aR_Entry, a buffered channel of capacity 1 is allocated and immediately populated with an integer (ch \u003c- 1). In Go's select statement, the default branch only executes if no other case is ready to communicate. Because ch has a buffered element ready for receive, the case \u003c-ch branch is always ready and guaranteed to execute, leading directly to html.Render."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program calls CaseG16aR_Entry directly from main. Inside CaseG16aR_Entry, a buffered channel of capacity 1 is allocated and immediately populated with an integer (ch \u003c- 1). In Go's select statement, the default branch only executes if no other case is ready to communicate. Because ch has a buffered element ready for receive, the case \u003c-ch branch is always ready and guaranteed to execute, leading directly to html.Render.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` calls `CaseG10aR_Entry`, which initializes a slice of functions `table` and directly invokes `table[1]()`. `table[1]` corresponds to the anonymous function at line 11 (`CaseG10aR_Entry$2`), which executes `html.Render`. There are no conditional branches or guards blocking execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ar/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` calls `CaseG10aR_Entry`, which initializes a slice of functions `table` and directly invokes `table[1]()`. `table[1]` corresponds to the anonymous function at line 11 (`CaseG10aR_Entry$2`), which executes `html.Render`. There are no conditional branches or guards blocking execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: In `CaseG16aU_Entry`, a new unbuffered channel `ch` is created with `make(chan int)`. No other goroutine exists or has access to `ch` to send to it or close it. When the non-blocking `select` statement executes with a `default` case, `ch` is never ready for receive, so the `default` branch is guaranteed to execute every time and `case \u003c-ch:` (containing the call to `html.Render`) is dead code that can never run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "In `CaseG16aU_Entry`, a new unbuffered channel `ch` is created with `make(chan int)`. No other goroutine exists or has access to `ch` to send to it or close it. When the non-blocking `select` statement executes with a `default` case, `ch` is never ready for receive, so the `default` branch is guaranteed to execute every time and `case \u003c-ch:` (containing the call to `html.Render`) is dead code that can never run.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` invokes `CaseG06aR_Entry`, which registers the closure containing `html.Render` in the `handlers` map under key 'a' and immediately calls `handlers[\"a\"]()`. The vulnerable code path executes unconditionally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` invokes `CaseG06aR_Entry`, which registers the closure containing `html.Render` in the `handlers` map under key 'a' and immediately calls `handlers[\"a\"]()`. The vulnerable code path executes unconditionally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable call to `html.Render` is located inside an HTTP handler registered strictly under the route pattern \"/a\" via `mux.HandleFunc(\"/a\", ...)`. The caller `CaseG18aU_Entry` only issues a request to \"/b\" via `httptest.NewRequest(\"GET\", \"/b\", nil)` before returning. Because `http.ServeMux` does not match \"/b\" to \"/a\", the handler closure `CaseG18aU_Entry$1` is never invoked, and the program terminates without executing the vulnerable symbol."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The vulnerable call to `html.Render` is located inside an HTTP handler registered strictly under the route pattern \"/a\" via `mux.HandleFunc(\"/a\", ...)`. The caller `CaseG18aU_Entry` only issues a request to \"/b\" via `httptest.NewRequest(\"GET\", \"/b\", nil)` before returning. Because `http.ServeMux` does not match \"/b\" to \"/a\", the handler closure `CaseG18aU_Entry$1` is never invoked, and the program terminates without executing the vulnerable symbol.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` directly invokes `CaseG01aR_Entry()` at line 16. Inside `CaseG01aR_Entry`, the condition `if enabledG01aR` checks a constant defined as `true` (line 8). Therefore, the branch containing the call to `html.Render` on line 12 is unconditionally executed during a normal run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` directly invokes `CaseG01aR_Entry()` at line 16. Inside `CaseG01aR_Entry`, the condition `if enabledG01aR` checks a constant defined as `true` (line 8). Therefore, the branch containing the call to `html.Render` on line 12 is unconditionally executed during a normal run.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` directly invokes `CaseG09aR_Entry`, which defines closure `f` (`CaseG09aR_Entry$1`) and immediately executes it via `f()`. The closure calls the vulnerable function `html.Render` without any blocking guards or conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG09aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` directly invokes `CaseG09aR_Entry`, which defines closure `f` (`CaseG09aR_Entry$1`) and immediately executes it via `f()`. The closure calls the vulnerable function `html.Render` without any blocking guards or conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The entry point main() directly calls CaseG03aR_Entry with legacyG03aR (value 0). Inside CaseG03aR_Entry, the switch matches case legacyG03aR and executes the vulnerable html.Render call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ar/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly calls CaseG03aR_Entry with legacyG03aR (value 0). Inside CaseG03aR_Entry, the switch matches case legacyG03aR and executes the vulnerable html.Render call.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable call to html.Render is inside an anonymous function (CaseG06aU_Entry$1) assigned to key 'a' in a locally scoped map. The caller CaseG06aU_Entry only invokes handlers['b']() at line 15. The map is local and not passed to any external functions or references, meaning handlers['a'] is never invoked and the vulnerable code path is unreachable dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to html.Render is inside an anonymous function (CaseG06aU_Entry$1) assigned to key 'a' in a locally scoped map. The caller CaseG06aU_Entry only invokes handlers['b']() at line 15. The map is local and not passed to any external functions or references, meaning handlers['a'] is never invoked and the vulnerable code path is unreachable dead code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` directly calls `CaseG12aR_Entry()`. Within `CaseG12aR_Entry`, the condition `limitG12aR() \u003e 10` evaluates to true (20 \u003e 10), directly executing the vulnerable `html.Render` function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` directly calls `CaseG12aR_Entry()`. Within `CaseG12aR_Entry`, the condition `limitG12aR() \u003e 10` evaluates to true (20 \u003e 10), directly executing the vulnerable `html.Render` function.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The call to the vulnerable function html.Render is inside a for loop with condition `for i := 0; i \u003c 0; i++`. Because `0 \u003c 0` evaluates to false immediately, the loop body never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The call to the vulnerable function html.Render is inside a for loop with condition `for i := 0; i \u003c 0; i++`. Because `0 \u003c 0` evaluates to false immediately, the loop body never executes.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function `html.Render` is guarded by `if len(os.Args) \u003e 5`. In a normal execution of the program without extra command-line arguments, `len(os.Args)` is 1 (representing the binary invocation itself). Because the condition `1 \u003e 5` evaluates to false and requires external command-line arguments to be supplied to open the branch, the guard remains closed and the call to `html.Render` is never executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.85,
+            "llm_reasoning": "The vulnerable function `html.Render` is guarded by `if len(os.Args) \u003e 5`. In a normal execution of the program without extra command-line arguments, `len(os.Args)` is 1 (representing the binary invocation itself). Because the condition `1 \u003e 5` evaluates to false and requires external command-line arguments to be supplied to open the branch, the guard remains closed and the call to `html.Render` is never executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable call to html.Render on line 14 is gated by the condition 'if enabledG11aU' on line 13. The global variable enabledG11aU is explicitly initialized to false in func init() on line 10, which executes prior to main(). Because the condition is always false during normal execution, the branch containing html.Render is dead code and is never executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to html.Render on line 14 is gated by the condition 'if enabledG11aU' on line 13. The global variable enabledG11aU is explicitly initialized to false in func init() on line 10, which executes prior to main(). Because the condition is always false during normal execution, the branch containing html.Render is dead code and is never executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The entry point main() calls CaseG17aR_Entry(), which calls the generic function runG17aR instantiated with yesG17aR{}. runG17aR invokes t.Call(), resolving directly to (yesG17aR).Call(), which executes html.Render without any conditional guards."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17aR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(yesG17aR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() calls CaseG17aR_Entry(), which calls the generic function runG17aR instantiated with yesG17aR{}. runG17aR invokes t.Call(), resolving directly to (yesG17aR).Call(), which executes html.Render without any conditional guards.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: In a standard execution environment without special environment variables set, os.Getenv(\"GOREACHAI_BENCH_G15aR\") returns an empty string. The condition `os.Getenv(\"GOREACHAI_BENCH_G15aR\") == \"\"` evaluates to true, leading directly to the execution of html.Render."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "In a standard execution environment without special environment variables set, os.Getenv(\"GOREACHAI_BENCH_G15aR\") returns an empty string. The condition `os.Getenv(\"GOREACHAI_BENCH_G15aR\") == \"\"` evaluates to true, leading directly to the execution of html.Render.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The entry point `main` calls `CaseG08aR_Entry`. The guard `if earlyG08aR` is false (`earlyG08aR = false`), allowing execution to register the deferred closure at line 14. When `panic(\"stop\")` is subsequently invoked on line 18, Go's runtime unwinds the stack and executes deferred functions before the function terminates. Within the deferred closure, `recover()` is called and `html.Render` is directly executed. Thus, the vulnerable symbol is reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ar/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point `main` calls `CaseG08aR_Entry`. The guard `if earlyG08aR` is false (`earlyG08aR = false`), allowing execution to register the deferred closure at line 14. When `panic(\"stop\")` is subsequently invoked on line 18, Go's runtime unwinds the stack and executes deferred functions before the function terminates. Within the deferred closure, `recover()` is called and `html.Render` is directly executed. Thus, the vulnerable symbol is reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` directly invokes `CaseG05aR_Entry`. Inside `CaseG05aR_Entry`, `x` is assigned the constant value 5, making the guard `x*x \u003e 0` (25 \u003e 0) unconditionally true. Control flow proceeds directly to line 11, executing the vulnerable function `html.Render`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` directly invokes `CaseG05aR_Entry`. Inside `CaseG05aR_Entry`, `x` is assigned the constant value 5, making the guard `x*x \u003e 0` (25 \u003e 0) unconditionally true. Control flow proceeds directly to line 11, executing the vulnerable function `html.Render`.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08au/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG10aU_Entry defines a slice of functions ('table') containing two closures: an empty function at index 0 and the closure CaseG10aU_Entry$2 (calling html.Render) at index 1. Line 15 explicitly executes only table[0](). The closure at index 1 is never invoked, making the vulnerable call to html.Render unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10au/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG10aU_Entry defines a slice of functions ('table') containing two closures: an empty function at index 0 and the closure CaseG10aU_Entry$2 (calling html.Render) at index 1. Line 15 explicitly executes only table[0](). The closure at index 1 is never invoked, making the vulnerable call to html.Render unreachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The call to html.Render is guarded by `if os.Getenv(\"GOREACHAI_BENCH_G15aU\") != \"\"`. In a normal execution run, no special environment variables are set and an unset environment variable evaluates to the empty string, making this condition evaluate to false and preventing html.Render from executing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The call to html.Render is guarded by `if os.Getenv(\"GOREACHAI_BENCH_G15aU\") != \"\"`. In a normal execution run, no special environment variables are set and an unset environment variable evaluates to the empty string, making this condition evaluate to false and preventing html.Render from executing.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point `main` calls `CaseG11aR_Entry()`. Before `main()` executes, the package `init()` function runs and initializes `enabledG11aR` to `true`. Consequently, the `if enabledG11aR` guard at line 13 evaluates to true and executes `html.Render`, reaching the vulnerable function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` calls `CaseG11aR_Entry()`. Before `main()` executes, the package `init()` function runs and initializes `enabledG11aR` to `true`. Consequently, the `if enabledG11aR` guard at line 13 evaluates to true and executes `html.Render`, reaching the vulnerable function.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The entry point main() directly calls CaseG14aR_Entry(). Inside CaseG14aR_Entry(), the guard 'len(os.Args) \u003e 0' evaluates to true during normal execution because os.Args contains at least one element (os.Args[0], the program name). Therefore, the vulnerable function html.Render is reached and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly calls CaseG14aR_Entry(). Inside CaseG14aR_Entry(), the guard 'len(os.Args) \u003e 0' evaluates to true during normal execution because os.Args contains at least one element (os.Args[0], the program name). Therefore, the vulnerable function html.Render is reached and executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable function html.Render is directly called within a loop that executes once (i = 0; i \u003c 1), and CaseG04aR_Entry is called by main(). The call is executed during normal program execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function html.Render is directly called within a loop that executes once (i = 0; i \u003c 1), and CaseG04aR_Entry is called by main(). The call is executed during normal program execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The program entry point main() invokes CaseG07aR_Entry passing an instance of realG07aR{}. CaseG07aR_Entry executes r.Run(), which dispatches directly to (realG07aR).Run. Inside (realG07aR).Run, html.Render is invoked unconditionally with no blocking guards or conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07aR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(realG07aR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point main() invokes CaseG07aR_Entry passing an instance of realG07aR{}. CaseG07aR_Entry executes r.Run(), which dispatches directly to (realG07aR).Run. Inside (realG07aR).Run, html.Render is invoked unconditionally with no blocking guards or conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03au/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The function CaseG13aR_Entry is called by main. Inside CaseG13aR_Entry, the variable v is initialized as string \"x\", which successfully satisfies the type assertion v.(string). The body of the if statement executes and directly calls html.Render, reaching the vulnerable package symbol."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13aR_Entry is called by main. Inside CaseG13aR_Entry, the variable v is initialized as string \"x\", which successfully satisfies the type assertion v.(string). The body of the if statement executes and directly calls html.Render, reaching the vulnerable package symbol.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The vulnerable call to html.Render on line 11 sits inside a guard `if _, ok := v.(string); ok` where `v` is a local interface variable assigned the integer constant 42 on line 9. The type assertion to string statically evaluates to false, meaning the body of the if-statement is dead code and never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to html.Render on line 11 sits inside a guard `if _, ok := v.(string); ok` where `v` is a local interface variable assigned the integer constant 42 on line 9. The type assertion to string statically evaluates to false, meaning the body of the if-statement is dead code and never executes.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The entry point main() invokes CaseG02aR_Entry with mode = 'run'. The guard at line 9 checking for mode == 'skip' evaluates to false, allowing execution to proceed directly to html.Render on line 12."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() invokes CaseG02aR_Entry with mode = 'run'. The guard at line 9 checking for mode == 'skip' evaluates to false, allowing execution to proceed directly to html.Render on line 12.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: In CaseG18aR_Entry, a handler closure is registered on the ServeMux for pattern '/a'. Immediately afterward, mux.ServeHTTP is called with an HTTP request to path '/a' via httptest.NewRequest('GET', '/a', nil). The ServeMux routes the request directly to this handler, which executes the vulnerable html.Render function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "In CaseG18aR_Entry, a handler closure is registered on the ServeMux for pattern '/a'. Immediately afterward, mux.ServeHTTP is called with an HTTP request to path '/a' via httptest.NewRequest('GET', '/a', nil). The ServeMux routes the request directly to this handler, which executes the vulnerable html.Render function.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "gemini",
+        "llm_model": "gemini-3.8-flash",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

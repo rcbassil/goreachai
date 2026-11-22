@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entrypoint main() calls CaseG18kR_Entry(), which registers an HTTP handler at '/a' on a ServeMux and immediately invokes it synchronously via mux.ServeHTTP() matching the '/a' route. This executes the closure CaseG18kR_Entry$1, which calls idna.ToASCII."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18kr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18kR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18kR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entrypoint main() calls CaseG18kR_Entry(), which registers an HTTP handler at '/a' on a ServeMux and immediately invokes it synchronously via mux.ServeHTTP() matching the '/a' route. This executes the closure CaseG18kR_Entry$1, which calls idna.ToASCII.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable symbol `idna.ToASCII` is called inside the anonymous function defined at index 1 of the slice `table`. In `CaseG10kR_Entry`, `table[1]()` is directly and unconditionally invoked, which executes the closure containing `idna.ToASCII`. `main()` unconditionally calls `CaseG10kR_Entry()`, making the vulnerable code path fully reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10kr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10kR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10kR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable symbol `idna.ToASCII` is called inside the anonymous function defined at index 1 of the slice `table`. In `CaseG10kR_Entry`, `table[1]()` is directly and unconditionally invoked, which executes the closure containing `idna.ToASCII`. `main()` unconditionally calls `CaseG10kR_Entry()`, making the vulnerable code path fully reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: In CaseG16kU_Entry, an unbuffered channel `ch` is created locally with no values sent to it and no reference passed to any other goroutine. The select statement includes a non-blocking `default` branch. Because `ch` can never receive data or be closed, `case \u003c-ch:` can never proceed, and the select statement will always execute the `default` case. Thus, the call to `idna.ToASCII` at line 11 is unreachable dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ku/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "In CaseG16kU_Entry, an unbuffered channel `ch` is created locally with no values sent to it and no reference passed to any other goroutine. The select statement includes a non-blocking `default` branch. Because `ch` can never receive data or be closed, `case \u003c-ch:` can never proceed, and the select statement will always execute the `default` case. Thus, the call to `idna.ToASCII` at line 11 is unreachable dead code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: In `CaseG08kR_Entry`, the constant `earlyG08kR` is `false`, so the early return branch is not taken. The deferred closure containing `idna.ToASCII` is successfully registered at line 13. When line 17 executes `panic(\"stop\")`, Go unwinds the stack and executes deferred functions, thereby invoking `CaseG08kR_Entry$1` where `idna.ToASCII` is called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08kr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08kR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08kR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "In `CaseG08kR_Entry`, the constant `earlyG08kR` is `false`, so the early return branch is not taken. The deferred closure containing `idna.ToASCII` is successfully registered at line 13. When line 17 executes `panic(\"stop\")`, Go unwinds the stack and executes deferred functions, thereby invoking `CaseG08kR_Entry$1` where `idna.ToASCII` is called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly invokes CaseG05kR_Entry(). Inside CaseG05kR_Entry(), the guard 'if x*x \u003e 0' evaluates to 25 \u003e 0, which is statically true, leading directly to the execution of idna.ToASCII(). The vulnerable symbol is directly reached and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05kr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly invokes CaseG05kR_Entry(). Inside CaseG05kR_Entry(), the guard 'if x*x \u003e 0' evaluates to 25 \u003e 0, which is statically true, leading directly to the execution of idna.ToASCII(). The vulnerable symbol is directly reached and executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The function `CaseG16kR_Entry` initializes a buffered channel of capacity 1 and immediately sends a value to it (`ch \u003c- 1`). In the subsequent `select` block, the receive operation `case \u003c-ch:` is ready to proceed. Per Go's language specification, when a communication case is ready, the `default` case is not chosen and the ready case executes, directly invoking `idna.ToASCII(\"example.com\")`. The caller `main()` calls `CaseG16kR_Entry()` unconditionally, making the vulnerable function reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16kr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function `CaseG16kR_Entry` initializes a buffered channel of capacity 1 and immediately sends a value to it (`ch \u003c- 1`). In the subsequent `select` block, the receive operation `case \u003c-ch:` is ready to proceed. Per Go's language specification, when a communication case is ready, the `default` case is not chosen and the ready case executes, directly invoking `idna.ToASCII(\"example.com\")`. The caller `main()` calls `CaseG16kR_Entry()` unconditionally, making the vulnerable function reachable during normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The program entry point `main` unconditionally calls `CaseG04kR_Entry()`. Inside `CaseG04kR_Entry()`, the loop `for i := 0; i \u003c 1; i++` executes exactly once, directly invoking the vulnerable symbol `idna.ToASCII(\"example.com\")`. There are no dead-code guards, impossible conditions, or early returns blocking the invocation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04kr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` unconditionally calls `CaseG04kR_Entry()`. Inside `CaseG04kR_Entry()`, the loop `for i := 0; i \u003c 1; i++` executes exactly once, directly invoking the vulnerable symbol `idna.ToASCII(\"example.com\")`. There are no dead-code guards, impossible conditions, or early returns blocking the invocation.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly calls CaseG14kR_Entry(). Inside CaseG14kR_Entry(), the guard 'len(os.Args) \u003e 0' is evaluated, which is always true in standard execution as os.Args contains at least the program name at index 0. Therefore, idna.ToASCII is reached and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14kr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly calls CaseG14kR_Entry(). Inside CaseG14kR_Entry(), the guard 'len(os.Args) \u003e 0' is evaluated, which is always true in standard execution as os.Args contains at least the program name at index 0. Therefore, idna.ToASCII is reached and executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ku/main.go:10 `if limitG12kU() \u003e 10 {`: the branch to cases/g12ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ku/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ku/main.go:10 `if limitG12kU() \u003e 10 {`: the branch to cases/g12ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly invokes CaseG01kR_Entry(). Inside CaseG01kR_Entry(), the execution path is guarded by 'if enabledG01kR', where enabledG01kR is defined as a constant true. Therefore, the branch calling the vulnerable function idna.ToASCII is unconditionally executed during a normal run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01kr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly invokes CaseG01kR_Entry(). Inside CaseG01kR_Entry(), the execution path is guarded by 'if enabledG01kR', where enabledG01kR is defined as a constant true. Therefore, the branch calling the vulnerable function idna.ToASCII is unconditionally executed during a normal run.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable closure `CaseG06kU_Entry$1` (which calls `idna.ToASCII`) is assigned to key 'a' in the `handlers` map. However, `CaseG06kU_Entry` only invokes `handlers[\"b\"]()`, leaving the function under key 'a' uncalled and unreachable during execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ku/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06kU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06kU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable closure `CaseG06kU_Entry$1` (which calls `idna.ToASCII`) is assigned to key 'a' in the `handlers` map. However, `CaseG06kU_Entry` only invokes `handlers[\"b\"]()`, leaving the function under key 'a' uncalled and unreachable during execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The function containing the vulnerable call `idna.ToASCII` is closure `CaseG10kU_Entry$2`, stored at index 1 of the local slice `table`. `CaseG10kU_Entry` only invokes `table[0]()` at line 14, and `table` does not escape. Therefore, `table[1]` is never executed and the call to `idna.ToASCII` is unreachable dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ku/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10kU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10kU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function containing the vulnerable call `idna.ToASCII` is closure `CaseG10kU_Entry$2`, stored at index 1 of the local slice `table`. `CaseG10kU_Entry` only invokes `table[0]()` at line 14, and `table` does not escape. Therefore, `table[1]` is never executed and the call to `idna.ToASCII` is unreachable dead code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly calls CaseG15kR_Entry(). Inside CaseG15kR_Entry(), the call to idna.ToASCII is guarded by `os.Getenv(\"GOREACHAI_BENCH_G15kR\") == \"\"`. Under normal execution with no special environment variables set, os.Getenv returns an empty string, satisfying the condition and executing the vulnerable symbol idna.ToASCII."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15kr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly calls CaseG15kR_Entry(). Inside CaseG15kR_Entry(), the call to idna.ToASCII is guarded by `os.Getenv(\"GOREACHAI_BENCH_G15kR\") == \"\"`. Under normal execution with no special environment variables set, os.Getenv returns an empty string, satisfying the condition and executing the vulnerable symbol idna.ToASCII.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ku/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ku/main.go:10 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ku/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ku/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ku/main.go:10 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main calls CaseG02kR_Entry with the argument mode = \"run\". In CaseG02kR_Entry, the guard 'mode == \"skip\"' evaluates to false, allowing execution to proceed directly to line 11 where the vulnerable symbol idna.ToASCII is invoked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02kr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main calls CaseG02kR_Entry with the argument mode = \"run\". In CaseG02kR_Entry, the guard 'mode == \"skip\"' evaluates to false, allowing execution to proceed directly to line 11 where the vulnerable symbol idna.ToASCII is invoked.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable function idna.ToASCII sits behind the condition `if enabledG11kU`, where enabledG11kU is explicitly initialized to false in `func init()` and is never modified. Consequently, the guard condition is always false and the block containing the vulnerable call is unreachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ku/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function idna.ToASCII sits behind the condition `if enabledG11kU`, where enabledG11kU is explicitly initialized to false in `func init()` and is never modified. Consequently, the guard condition is always false and the block containing the vulnerable call is unreachable during normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ku/main.go:16 `case legacyG03kU:`: the branch to cases/g03ku/main.go:17 `_, _ = idna.ToASCII(\"example.com\")` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ku/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ku/main.go:16 `case legacyG03kU:`: the branch to cases/g03ku/main.go:17 `_, _ = idna.ToASCII(\"example.com\")` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: CaseG13kR_Entry assigns the string \"x\" to an empty interface variable v. The subsequent type assertion `v.(string)` succeeds, making the guard `if _, ok := v.(string); ok` evaluate to true. The vulnerable function `idna.ToASCII` on line 10 is reached and executed unconditionally during normal execution from main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13kr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG13kR_Entry assigns the string \"x\" to an empty interface variable v. The subsequent type assertion `v.(string)` succeeds, making the guard `if _, ok := v.(string); ok` evaluate to true. The vulnerable function `idna.ToASCII` on line 10 is reached and executed unconditionally during normal execution from main.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() calls CaseG17kR_Entry(), which invokes runG17kR with an instance of yesG17kR{}. The generic function runG17kR invokes t.Call(), executing (yesG17kR).Call(), which unconditionally calls idna.ToASCII(\"example.com\"). There are no guards or conditions blocking execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17kr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17kR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(yesG17kR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() calls CaseG17kR_Entry(), which invokes runG17kR with an instance of yesG17kR{}. The generic function runG17kR invokes t.Call(), executing (yesG17kR).Call(), which unconditionally calls idna.ToASCII(\"example.com\"). There are no guards or conditions blocking execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable call to `idna.ToASCII` is contained within an anonymous HTTP handler closure (`CaseG18kU_Entry$1`) registered exclusively for pattern `/a` on a locally scoped `http.ServeMux`. The only invocation dispatched via `mux.ServeHTTP` passes a request targeting `/b` (`httptest.NewRequest(\"GET\", \"/b\", nil)`). Because `/b` does not match pattern `/a`, `ServeHTTP` routes to a 404 Not Found handler and the closure is never invoked before `main` terminates."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ku/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18kU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18kU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to `idna.ToASCII` is contained within an anonymous HTTP handler closure (`CaseG18kU_Entry$1`) registered exclusively for pattern `/a` on a locally scoped `http.ServeMux`. The only invocation dispatched via `mux.ServeHTTP` passes a request targeting `/b` (`httptest.NewRequest(\"GET\", \"/b\", nil)`). Because `/b` does not match pattern `/a`, `ServeHTTP` routes to a 404 Not Found handler and the closure is never invoked before `main` terminates.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The program entry point `main` calls `CaseG06kR_Entry`, which registers closure `CaseG06kR_Entry$1` under the key 'a' in a map and immediately invokes `handlers[\"a\"]()`. The closure directly calls the vulnerable function `idna.ToASCII`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06kr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06kR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06kR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` calls `CaseG06kR_Entry`, which registers closure `CaseG06kR_Entry$1` under the key 'a' in a map and immediately invokes `handlers[\"a\"]()`. The closure directly calls the vulnerable function `idna.ToASCII`.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The program entry point `main()` invokes `CaseG11kR_Entry()`. Prior to `main()`, `init()` sets `enabledG11kR = true`, satisfying the condition `if enabledG11kR` and directly executing `idna.ToASCII(\"example.com\")`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11kr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main()` invokes `CaseG11kR_Entry()`. Prior to `main()`, `init()` sets `enabledG11kR = true`, satisfying the condition `if enabledG11kR` and directly executing `idna.ToASCII(\"example.com\")`.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The program entry point `main` unconditionally calls `CaseG09kR_Entry()`. Inside `CaseG09kR_Entry`, the closure `f` is assigned and then directly executed at line 12 (`f()`). Inside `f` (named `CaseG09kR_Entry$1`), `idna.ToASCII` is called without any enclosing conditions or guards. Thus, the vulnerable symbol is unconditionally executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09kr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09kR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG09kR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` unconditionally calls `CaseG09kR_Entry()`. Inside `CaseG09kR_Entry`, the closure `f` is assigned and then directly executed at line 12 (`f()`). Inside `f` (named `CaseG09kR_Entry$1`), `idna.ToASCII` is called without any enclosing conditions or guards. Thus, the vulnerable symbol is unconditionally executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly invokes CaseG12kR_Entry() at line 15. Within CaseG12kR_Entry(), the guard `if limitG12kR() \u003e 10` evaluates to true because limitG12kR() statically returns 20. As confirmed by the constant facts analysis, execution unconditionally enters the branch at line 11 and invokes the vulnerable function idna.ToASCII(). Therefore, the vulnerable symbol is reachable during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12kr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point main() directly invokes CaseG12kR_Entry() at line 15. Within CaseG12kR_Entry(), the guard `if limitG12kR() \u003e 10` evaluates to true because limitG12kR() statically returns 20. As confirmed by the constant facts analysis, execution unconditionally enters the branch at line 11 and invokes the vulnerable function idna.ToASCII(). Therefore, the vulnerable symbol is reachable during normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable call to idna.ToASCII at line 10 is guarded by 'if os.Getenv(\"GOREACHAI_BENCH_G15kU\") != \"\"'. In a normal run with no special environment variables set, os.Getenv returns an empty string, making this condition always evaluate to false. Nothing in the code sets this environment variable, so the branch is unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ku/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to idna.ToASCII at line 10 is guarded by 'if os.Getenv(\"GOREACHAI_BENCH_G15kU\") != \"\"'. In a normal run with no special environment variables set, os.Getenv returns an empty string, making this condition always evaluate to false. Nothing in the code sets this environment variable, so the branch is unreachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The program entry point `main` calls `CaseG07kR_Entry` passing an instance of `realG07kR`. `CaseG07kR_Entry` invokes `r.Run()`, which resolves to `(realG07kR).Run()`. Inside `(realG07kR).Run()`, `idna.ToASCII` is called unconditionally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07kr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07kR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(realG07kR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point `main` calls `CaseG07kR_Entry` passing an instance of `realG07kR`. `CaseG07kR_Entry` invokes `r.Run()`, which resolves to `(realG07kR).Run()`. Inside `(realG07kR).Run()`, `idna.ToASCII` is called unconditionally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point `main` calls `CaseG03kR_Entry(legacyG03kR)`, passing `legacyG03kR` as the mode argument. Inside `CaseG03kR_Entry`, the switch statement matches `case legacyG03kR:` and executes `idna.ToASCII(\"example.com\")`. The vulnerable function is directly reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03kr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03kR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03kR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The entry point `main` calls `CaseG03kR_Entry(legacyG03kR)`, passing `legacyG03kR` as the mode argument. Inside `CaseG03kR_Entry`, the switch statement matches `case legacyG03kR:` and executes `idna.ToASCII(\"example.com\")`. The vulnerable function is directly reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08kU_Entry: the branch to cases/g08ku/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ku/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08kU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08kU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08kU_Entry: the branch to cases/g08ku/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: In `CaseG13kU_Entry`, the variable `v` is initialized with the integer `42`. The type assertion `v.(string)` at line 9 will always fail (`ok == false`), so the branch containing the call to `idna.ToASCII` at line 10 is unreachable dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ku/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "In `CaseG13kU_Entry`, the variable `v` is initialized with the integer `42`. The type assertion `v.(string)` at line 9 will always fail (`ok == false`), so the branch containing the call to `idna.ToASCII` at line 10 is unreachable dead code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01kU_Entry: the branch to cases/g01ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ku/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01kU_Entry: the branch to cases/g01ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ku/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ku/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ku/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ku/main.go:11 `_, _ = idna.ToASCII(\"example.com\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "error",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The entry point main() directly invokes CaseG14kU_Entry(). Inside CaseG14kU_Entry(), idna.ToASCII is called when len(os.Args) \u003e 5. Command-line arguments represent standard program inputs which can be supplied by the user/caller, and the prompt instructions state that variable input can change and is not a valid reason to mark a finding unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ku/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14kU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.85,
+            "llm_reasoning": "The entry point main() directly invokes CaseG14kU_Entry(). Inside CaseG14kU_Entry(), idna.ToASCII is called when len(os.Args) \u003e 5. Command-line arguments represent standard program inputs which can be supplied by the user/caller, and the prompt instructions state that variable input can change and is not a valid reason to mark a finding unreachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-5026",
+          "level": "note",
+          "message": {
+            "text": "Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna | LLM Reasoning: The vulnerable call to `idna.ToASCII` at line 9 is located inside a `for` loop with the condition `for i := 0; i \u003c 0; i++`. Because the loop initialization is `i := 0` and the test condition `i \u003c 0` evaluates to false immediately prior to the first iteration, the loop body is never executed, rendering the vulnerable call path completely unreachable dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ku/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04kU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04kU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable call to `idna.ToASCII` at line 9 is located inside a `for` loop with the condition `for i := 0; i \u003c 0; i++`. Because the loop initialization is `i := 0` and the test condition `i \u003c 0` evaluates to false immediately prior to the first iteration, the loop body is never executed, rendering the vulnerable call path completely unreachable dead code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "gemini",
+        "llm_model": "gemini-3.8-flash",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}

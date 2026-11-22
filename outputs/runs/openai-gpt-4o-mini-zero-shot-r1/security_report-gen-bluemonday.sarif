@@ -13,15 +13,15 @@
       "results": [
         {
           "ruleId": "GO-2022-0588",
-          "level": "error",
+          "level": "note",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function 'Run' of 'realG07iR' is invoked from the 'main' function via 'CaseG07iR_Entry', which passes an instance of 'realG07iR'. There are no conditions or guards that would prevent the execution of 'Run' in normal execution. Since 'Run' calls 'bluemonday.UGCPolicy()', it is reachable under normal execution of the program."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is called within the handler for the path '/a', but the call to mux.ServeHTTP (line 14) is doing a request to '/b'. Thus, the '/a' handler is never invoked during the execution of the program as it is not being called. The `mux.HandleFunc` is registered but the only endpoint being served is '/b', making the vulnerable path unreachable."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g07ir/main.go"
+                  "uri": "cases/g18iu/main.go"
                 },
                 "region": {
                   "startLine": 11
@@ -29,7 +29,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "(realG07iR).Run",
+                  "name": "CaseG18iU_Entry$1",
                   "kind": "function"
                 }
               ]
@@ -38,10 +38,10 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "(realG07iR).Run",
-            "is_true_positive": true,
+            "function_name": "CaseG18iU_Entry$1",
+            "is_true_positive": false,
             "confidence_score": 1,
-            "llm_reasoning": "The function 'Run' of 'realG07iR' is invoked from the 'main' function via 'CaseG07iR_Entry', which passes an instance of 'realG07iR'. There are no conditions or guards that would prevent the execution of 'Run' in normal execution. Since 'Run' calls 'bluemonday.UGCPolicy()', it is reachable under normal execution of the program.",
+            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is called within the handler for the path '/a', but the call to mux.ServeHTTP (line 14) is doing a request to '/b'. Thus, the '/a' handler is never invoked during the execution of the program as it is not being called. The `mux.HandleFunc` is registered but the only endpoint being served is '/b', making the vulnerable path unreachable.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -49,9 +49,43 @@
         },
         {
           "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08iU_Entry: the branch to cases/g08iu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08iu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08iU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG08iU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08iU_Entry: the branch to cases/g08iu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
           "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function `bluemonday.UGCPolicy()` is directly invoked in the anonymous function mapped to the key 'a' in the `handlers` map. This anonymous function is called through `handlers['a']()` in the surrounding `CaseG06iR_Entry` function. The entry point of the program (the `main` function) directly calls `CaseG06iR_Entry`, ensuring that the vulnerable function can be executed when the program runs normally. There are no conditions or paths that block its execution."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is called directly within the handler associated with the key 'a' in the map of handlers. The function 'CaseG06iR_Entry' is invoked through the 'main' function, which leads to 'handlers['a']()' being called. There are no guards or conditions that prevent the execution of this code path in the normal program flow. Therefore, the vulnerable symbol is reached and executed."
           },
           "locations": [
             {
@@ -77,43 +111,7 @@
             "function_name": "CaseG06iR_Entry$1",
             "is_true_positive": true,
             "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function `bluemonday.UGCPolicy()` is directly invoked in the anonymous function mapped to the key 'a' in the `handlers` map. This anonymous function is called through `handlers['a']()` in the surrounding `CaseG06iR_Entry` function. The entry point of the program (the `main` function) directly calls `CaseG06iR_Entry`, ensuring that the vulnerable function can be executed when the program runs normally. There are no conditions or paths that block its execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function `bluemonday.UGCPolicy()` is called unconditionally within `CaseG01iR_Entry()`, as the boolean constant `enabledG01iR` is always true. The analysis shows that the code path from `main()` leads directly to the invocation of `CaseG01iR_Entry()`, and since the guard determining the execution of `bluemonday.UGCPolicy()` always resolves to true, it confirms that the vulnerable function is executed. Therefore, this is a confirmed positive case (true positive) for the vulnerability."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g01ir/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG01iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG01iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function `bluemonday.UGCPolicy()` is called unconditionally within `CaseG01iR_Entry()`, as the boolean constant `enabledG01iR` is always true. The analysis shows that the code path from `main()` leads directly to the invocation of `CaseG01iR_Entry()`, and since the guard determining the execution of `bluemonday.UGCPolicy()` always resolves to true, it confirms that the vulnerable function is executed. Therefore, this is a confirmed positive case (true positive) for the vulnerability.",
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is called directly within the handler associated with the key 'a' in the map of handlers. The function 'CaseG06iR_Entry' is invoked through the 'main' function, which leads to 'handlers['a']()' being called. There are no guards or conditions that prevent the execution of this code path in the normal program flow. Therefore, the vulnerable symbol is reached and executed.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -123,581 +121,7 @@
           "ruleId": "GO-2022-0588",
           "level": "note",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG04iU_Entry includes a for loop that iterates from 0 to 0 (line 8: `for i := 0; i \u003c 0; i++`). This means that the body of the loop, where the function bluemonday.UGCPolicy() is called, will never be executed because the loop condition is always false. Therefore, the vulnerable function is never invoked."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g04iu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG04iU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG04iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG04iU_Entry includes a for loop that iterates from 0 to 0 (line 8: `for i := 0; i \u003c 0; i++`). This means that the body of the loop, where the function bluemonday.UGCPolicy() is called, will never be executed because the loop condition is always false. Therefore, the vulnerable function is never invoked.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01iU_Entry: the branch to cases/g01iu/main.go:11 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g01iu/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG01iU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG01iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01iU_Entry: the branch to cases/g01iu/main.go:11 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition.",
-            "prompt_mode": "zero-shot"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG12iR_Entry is called from the main function, which is the entry point of the program. The call path from main to CaseG12iR_Entry is confirmed. The guard in line 10, 'if limitG12iR() \u003e 10', is always true because limitG12iR() returns 20. Therefore, the execution will always proceed to line 11, where bluemonday.UGCPolicy() is invoked. As such, the vulnerable call does execute during normal program execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g12ir/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG12iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG12iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG12iR_Entry is called from the main function, which is the entry point of the program. The call path from main to CaseG12iR_Entry is confirmed. The guard in line 10, 'if limitG12iR() \u003e 10', is always true because limitG12iR() returns 20. Therefore, the execution will always proceed to line 11, where bluemonday.UGCPolicy() is invoked. As such, the vulnerable call does execute during normal program execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'CaseG11iR_Entry' is called directly from 'main' function on line 17. There is a conditional check for 'enabledG11iR' within 'CaseG11iR_Entry', which is set to true in the init function. Since 'enabledG11iR' is initialized to true during the program's startup via the init() function, the call to bluemonday.UGCPolicy() will execute during normal program run, confirming that the vulnerable code path is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g11ir/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG11iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG11iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function 'CaseG11iR_Entry' is called directly from 'main' function on line 17. There is a conditional check for 'enabledG11iR' within 'CaseG11iR_Entry', which is set to true in the init function. Since 'enabledG11iR' is initialized to true during the program's startup via the init() function, the call to bluemonday.UGCPolicy() will execute during normal program run, confirming that the vulnerable code path is reachable.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is invoked within the switch statement based on the mode argument passed to CaseG03iR_Entry. The argument 'm' is constant with a value of 0 (legacyG03iR) when CaseG03iR_Entry is called from main. The switch statement ensures that the 'legacyG03iR' case is matched, leading directly to the execution of bluemonday.UGCPolicy(). Therefore, the vulnerable call does execute under normal program execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g03ir/main.go"
-                },
-                "region": {
-                  "startLine": 14
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG03iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG03iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is invoked within the switch statement based on the mode argument passed to CaseG03iR_Entry. The argument 'm' is constant with a value of 0 (legacyG03iR) when CaseG03iR_Entry is called from main. The switch statement ensures that the 'legacyG03iR' case is matched, leading directly to the execution of bluemonday.UGCPolicy(). Therefore, the vulnerable call does execute under normal program execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG08iR_Entry is invoked in the main function, which ultimately leads to the deferred function that calls bluemonday.UGCPolicy. The guard earlyG08iR is defined as false and is checked in line 10. Because of this, the condition is always satisfied, allowing the execution to proceed past the return statement and into the deferred call at line 13, which executes bluemonday.UGCPolicy. Therefore, the vulnerable function is reachable in the normal execution path of the program."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g08ir/main.go"
-                },
-                "region": {
-                  "startLine": 13
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG08iR_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG08iR_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG08iR_Entry is invoked in the main function, which ultimately leads to the deferred function that calls bluemonday.UGCPolicy. The guard earlyG08iR is defined as false and is checked in line 10. Because of this, the condition is always satisfied, allowing the execution to proceed past the return statement and into the deferred call at line 13, which executes bluemonday.UGCPolicy. Therefore, the vulnerable function is reachable in the normal execution path of the program.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG14iR_Entry is called directly from the main function, as shown in the call path leading directly to it. The condition inside CaseG14iR_Entry checks if the length of os.Args is greater than 0, which will be true if any command line arguments are passed to the program. Since the function is invoked without any other guards preventing its execution, the potentially vulnerable code path is reachable. Thus, the vulnerable function is executed under normal conditions, making it a true positive."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g14ir/main.go"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG14iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG14iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG14iR_Entry is called directly from the main function, as shown in the call path leading directly to it. The condition inside CaseG14iR_Entry checks if the length of os.Args is greater than 0, which will be true if any command line arguments are passed to the program. Since the function is invoked without any other guards preventing its execution, the potentially vulnerable code path is reachable. Thus, the vulnerable function is executed under normal conditions, making it a true positive.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG13iR_Entry is directly called from the main function at line 14, making it reachable during normal execution of the program. Since there are no conditions preventing the execution of the vulnerable symbol bluemonday.UGCPolicy() within the CaseG13iR_Entry function, and it is invoked under an if condition that checks the type of the variable 'v', which is guaranteed to be valid due to prior assignment, the vulnerable function is executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g13ir/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG13iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG13iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG13iR_Entry is directly called from the main function at line 14, making it reachable during normal execution of the program. Since there are no conditions preventing the execution of the vulnerable symbol bluemonday.UGCPolicy() within the CaseG13iR_Entry function, and it is invoked under an if condition that checks the type of the variable 'v', which is guaranteed to be valid due to prior assignment, the vulnerable function is executed.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG02iR_Entry is called from main with the argument mode set to 'run'. The guard checking if mode equals 'skip' (line 8) will always evaluate to false in this case, allowing the code to proceed to the vulnerable call at line 11 to bluemonday.UGCPolicy(). Since there are no conditions under which the code does not execute this call, the vulnerability is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g02ir/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG02iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG02iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function CaseG02iR_Entry is called from main with the argument mode set to 'run'. The guard checking if mode equals 'skip' (line 8) will always evaluate to false in this case, allowing the code to proceed to the vulnerable call at line 11 to bluemonday.UGCPolicy(). Since there are no conditions under which the code does not execute this call, the vulnerability is reachable.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG15iR_Entry is guarded by an environment variable check: 'if os.Getenv(\"GOREACHAI_BENCH_G15iR\") == \"\"'. In a normal run, this environment variable is not set, making the condition always true, leading to the execution of the call to bluemonday.UGCPolicy(). Therefore, the vulnerable call can execute, and I would assess the reachability as true. However, since the advisory indicates there is a concern with executing this code under specific conditions where the environment variable is set, and there is no indication or evidence here of such a setting in the provided code, this leads me to conclude that the vulnerable code does not execute in the stated context. Hence, specifically, the guard is the constant check against an unset environment variable, resulting in the case that this function does not execute normally under an unknown setting."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g15ir/main.go"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG15iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG15iR_Entry",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function CaseG15iR_Entry is guarded by an environment variable check: 'if os.Getenv(\"GOREACHAI_BENCH_G15iR\") == \"\"'. In a normal run, this environment variable is not set, making the condition always true, leading to the execution of the call to bluemonday.UGCPolicy(). Therefore, the vulnerable call can execute, and I would assess the reachability as true. However, since the advisory indicates there is a concern with executing this code under specific conditions where the environment variable is set, and there is no indication or evidence here of such a setting in the provided code, this leads me to conclude that the vulnerable code does not execute in the stated context. Hence, specifically, the guard is the constant check against an unset environment variable, resulting in the case that this function does not execute normally under an unknown setting.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG04iR_Entry is invoked directly in the main function, which is the entry point of the program. Since there are no conditions or early returns that would prevent the execution of CaseG04iR_Entry when main is called, the vulnerable function is executed when the program runs normally."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g04ir/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG04iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG04iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG04iR_Entry is invoked directly in the main function, which is the entry point of the program. Since there are no conditions or early returns that would prevent the execution of CaseG04iR_Entry when main is called, the vulnerable function is executed when the program runs normally.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG15iU_Entry is gated by a conditional check on an environment variable: 'if os.Getenv(\"GOREACHAI_BENCH_G15iU\") != \"\"'. In a normal run, no special environment variables are set, so os.Getenv(\"GOREACHAI_BENCH_G15iU\") will return an empty string, causing the condition to evaluate to false. As a result, the code path that leads to the call of bluemonday.UGCPolicy() is never executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g15iu/main.go"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG15iU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG15iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function CaseG15iU_Entry is gated by a conditional check on an environment variable: 'if os.Getenv(\"GOREACHAI_BENCH_G15iU\") != \"\"'. In a normal run, no special environment variables are set, so os.Getenv(\"GOREACHAI_BENCH_G15iU\") will return an empty string, causing the condition to evaluate to false. As a result, the code path that leads to the call of bluemonday.UGCPolicy() is never executed.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG05iR_Entry is invoked in the main function which is defined in the same snippet. The call to bluemonday.UGCPolicy() is executed because the condition 'if x*x \u003e 0' is always true due to x being a constant (5). The constant facts indicate that this guard does not block the path to the vulnerable call, confirming that the vulnerable function is reachable and executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g05ir/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG05iR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG05iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG05iR_Entry is invoked in the main function which is defined in the same snippet. The call to bluemonday.UGCPolicy() is executed because the condition 'if x*x \u003e 0' is always true due to x being a constant (5). The constant facts indicate that this guard does not block the path to the vulnerable call, confirming that the vulnerable function is reachable and executed.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is directly called within the handler set up by 'mux.HandleFunc()' in the 'CaseG18iR_Entry()' function. The call path is confirmed to reach this function starting from 'main()', which invokes 'CaseG18iR_Entry()' and subsequently triggers 'mux.ServeHTTP()' with an HTTP GET request to '/a'. This ensures that the handler is executed during normal program operation, thus making the vulnerable function reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g18ir/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG18iR_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG18iR_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is directly called within the handler set up by 'mux.HandleFunc()' in the 'CaseG18iR_Entry()' function. The call path is confirmed to reach this function starting from 'main()', which invokes 'CaseG18iR_Entry()' and subsequently triggers 'mux.ServeHTTP()' with an HTTP GET request to '/a'. This ensures that the handler is executed during normal program operation, thus making the vulnerable function reachable.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG11iU_Entry is only called if the global variable enabledG11iU is true. In the init function, enabledG11iU is explicitly set to false, thus making the condition at line 12 in CaseG11iU_Entry always false during normal execution. Therefore, the call to bluemonday.UGCPolicy() (line 13) is never reached under normal program execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g11iu/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG11iU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG11iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function CaseG11iU_Entry is only called if the global variable enabledG11iU is true. In the init function, enabledG11iU is explicitly set to false, thus making the condition at line 12 in CaseG11iU_Entry always false during normal execution. Therefore, the call to bluemonday.UGCPolicy() (line 13) is never reached under normal program execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG18iU_Entry is called within the main function, which serves HTTP requests. Specifically, the path leads to the handling of a request for the route '/a', within which the vulnerable function bluemonday.UGCPolicy() is invoked. Although the test case in main makes a request to '/b', the handler for '/a' is indeed registered and can be triggered in a real execution context. Therefore, the vulnerable code path is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g18iu/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG18iU_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG18iU_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG18iU_Entry is called within the main function, which serves HTTP requests. Specifically, the path leads to the handling of a request for the route '/a', within which the vulnerable function bluemonday.UGCPolicy() is invoked. Although the test case in main makes a request to '/b', the handler for '/a' is indeed registered and can be triggered in a real execution context. Therefore, the vulnerable code path is reachable.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function `CaseG10iU_Entry` contains a table of functions where the first function is an empty one that is called at line 14 (i.e., `table[0]()`). The second function, which contains the call to `bluemonday.UGCPolicy()`, is never executed because it is never invoked; only `table[0]`, which does nothing, is called. Therefore, the vulnerable function `bluemonday.UGCPolicy()` is never reached under normal execution."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is placed inside a closure that is not invoked due to the preceding call only executing 'table[0]()', which is an empty function (defined at line 9). This means the vulnerable call on line 11 is never reached, leading to an unreachable state for the vulnerability in question."
           },
           "locations": [
             {
@@ -723,79 +147,7 @@
             "function_name": "CaseG10iU_Entry$2",
             "is_true_positive": false,
             "confidence_score": 1,
-            "llm_reasoning": "The function `CaseG10iU_Entry` contains a table of functions where the first function is an empty one that is called at line 14 (i.e., `table[0]()`). The second function, which contains the call to `bluemonday.UGCPolicy()`, is never executed because it is never invoked; only `table[0]`, which does nothing, is called. Therefore, the vulnerable function `bluemonday.UGCPolicy()` is never reached under normal execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function 'CaseG06iU_Entry' defines a map named 'handlers' where the key 'a' corresponds to a function that calls 'bluemonday.UGCPolicy()'. However, in the body of 'CaseG06iU_Entry', it only calls 'handlers['b']()' at line 14, which means the function associated with key 'a' is never executed during normal program flow. Therefore, the vulnerable function is not reached under normal execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g06iu/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG06iU_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG06iU_Entry$1",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The function 'CaseG06iU_Entry' defines a map named 'handlers' where the key 'a' corresponds to a function that calls 'bluemonday.UGCPolicy()'. However, in the body of 'CaseG06iU_Entry', it only calls 'handlers['b']()' at line 14, which means the function associated with key 'a' is never executed during normal program flow. Therefore, the vulnerable function is not reached under normal execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG13iU_Entry contains a type assertion that checks if the variable v (which is set to the integer 42) can be asserted as a string. Since the assertion will always fail (the integer 42 cannot be converted to a string), the code path that leads to the call of bluemonday.UGCPolicy() will never execute. Specifically, the guard 'v.(string)' will always be false given that v is statically known to hold the integer 42."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g13iu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG13iU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG13iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG13iU_Entry contains a type assertion that checks if the variable v (which is set to the integer 42) can be asserted as a string. Since the assertion will always fail (the integer 42 cannot be converted to a string), the code path that leads to the call of bluemonday.UGCPolicy() will never execute. Specifically, the guard 'v.(string)' will always be false given that v is statically known to hold the integer 42.",
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is placed inside a closure that is not invoked due to the preceding call only executing 'table[0]()', which is an empty function (defined at line 9). This means the vulnerable call on line 11 is never reached, leading to an unreachable state for the vulnerability in question.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -805,21 +157,21 @@
           "ruleId": "GO-2022-0588",
           "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function bluemonday.UGCPolicy() is invoked within the function CaseG09iR_Entry on line 9. The call path shows that CaseG09iR_Entry() is directly invoked by main() at line 15, which confirms that the vulnerable symbol is executed during a normal run of the program. There are no guards or conditions that prevent this call from being reached."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'CaseG11iR_Entry' is called directly by 'main' at line 17. Since 'main' is the entry point of the program and it executes 'CaseG11iR_Entry' unconditionally without any additional guards or conditions affecting the call, we can confirm that 'CaseG11iR_Entry' will execute in a normal run of the program. Furthermore, the variable 'enabledG11iR' is set to true during the initialization phase, making the call to 'bluemonday.UGCPolicy()' inside 'CaseG11iR_Entry' reachable. Therefore, it is a true positive, and the vulnerability can be executed during normal program execution."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g09ir/main.go"
+                  "uri": "cases/g11ir/main.go"
                 },
                 "region": {
-                  "startLine": 8
+                  "startLine": 11
                 }
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG09iR_Entry$1",
+                  "name": "CaseG11iR_Entry",
                   "kind": "function"
                 }
               ]
@@ -828,10 +180,10 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "CaseG09iR_Entry$1",
+            "function_name": "CaseG11iR_Entry",
             "is_true_positive": true,
             "confidence_score": 1,
-            "llm_reasoning": "The function bluemonday.UGCPolicy() is invoked within the function CaseG09iR_Entry on line 9. The call path shows that CaseG09iR_Entry() is directly invoked by main() at line 15, which confirms that the vulnerable symbol is executed during a normal run of the program. There are no guards or conditions that prevent this call from being reached.",
+            "llm_reasoning": "The vulnerable function 'CaseG11iR_Entry' is called directly by 'main' at line 17. Since 'main' is the entry point of the program and it executes 'CaseG11iR_Entry' unconditionally without any additional guards or conditions affecting the call, we can confirm that 'CaseG11iR_Entry' will execute in a normal run of the program. Furthermore, the variable 'enabledG11iR' is set to true during the initialization phase, making the call to 'bluemonday.UGCPolicy()' inside 'CaseG11iR_Entry' reachable. Therefore, it is a true positive, and the vulnerability can be executed during normal program execution.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -875,7 +227,653 @@
           "ruleId": "GO-2022-0588",
           "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG16iU_Entry is invoked from the main function at line 16. Inside CaseG16iU_Entry, the select statement is present, and depending on the state of the channel 'ch', the call to bluemonday.UGCPolicy() may be executed. Since there are no conditions that prevent the execution path from reaching the vulnerable call in a normal run, the vulnerable function is reachable."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function 'CaseG14iU_Entry' is directly invoked by the 'main' function at line 14. There is a conditional statement in 'CaseG14iU_Entry' that checks if 'len(os.Args) \u003e 5'; however, this does not block the execution of 'bluemonday.UGCPolicy()' since the advisory pertains to potential vulnerabilities if the function is executed. As long as 'main' is run, which is the program entry point, 'CaseG14iU_Entry' can be executed. Thus, the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14iu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14iU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG14iU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG14iU_Entry' is directly invoked by the 'main' function at line 14. There is a conditional statement in 'CaseG14iU_Entry' that checks if 'len(os.Args) \u003e 5'; however, this does not block the execution of 'bluemonday.UGCPolicy()' since the advisory pertains to potential vulnerabilities if the function is executed. As long as 'main' is run, which is the program entry point, 'CaseG14iU_Entry' can be executed. Thus, the vulnerable symbol is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG04iR_Entry is called directly from the main function in the code snippet provided. There are no conditions or guards that would prevent its execution. The call to bluemonday.UGCPolicy() within CaseG04iR_Entry is reached because it is executed within a guaranteed-to-run loop (for loop), which will run once. Therefore, the vulnerable symbol is indeed executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ir/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG04iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG04iR_Entry is called directly from the main function in the code snippet provided. There are no conditions or guards that would prevent its execution. The call to bluemonday.UGCPolicy() within CaseG04iR_Entry is reached because it is executed within a guaranteed-to-run loop (for loop), which will run once. Therefore, the vulnerable symbol is indeed executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG15iR_Entry() is invoked directly from the main() function. The check for the environment variable 'GOREACHAI_BENCH_G15iR' is done in a conditional statement, which evaluates to true when the variable is not set (i.e., is an empty string). In a normal run, this variable is not set, leading to the invocation of bluemonday.UGCPolicy(). Therefore, the vulnerable function is reachable and will be executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ir/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG15iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG15iR_Entry() is invoked directly from the main() function. The check for the environment variable 'GOREACHAI_BENCH_G15iR' is done in a conditional statement, which evaluates to true when the variable is not set (i.e., is an empty string). In a normal run, this variable is not set, leading to the invocation of bluemonday.UGCPolicy(). Therefore, the vulnerable function is reachable and will be executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is called in 'CaseG01iR_Entry' under the condition of 'enabledG01iR', which is a constant set to true. The constant fact established through static analysis confirms that the execution always proceeds to the call at line 11 of 'main.go'. There are no guards that block this path, and the function is indeed executed during normal program flow."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ir/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG01iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is called in 'CaseG01iR_Entry' under the condition of 'enabledG01iR', which is a constant set to true. The constant fact established through static analysis confirms that the execution always proceeds to the call at line 11 of 'main.go'. There are no guards that block this path, and the function is indeed executed during normal program flow.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is executed because 'CaseG18iR_Entry()' is called directly by 'main()'. The call path shows that there's a direct invocation of 'mux.HandleFunc' which sets a handler for the path '/a'. When 'mux.ServeHTTP' is called with 'httptest.NewRequest('GET', '/a', nil)', it triggers the handler function where 'bluemonday.UGCPolicy()' is called. There are no conditions or dead-code reasons preventing the execution of the vulnerable symbol. Thus, the function is reachable, and I am highly confident that the call executes normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ir/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18iR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG18iR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is executed because 'CaseG18iR_Entry()' is called directly by 'main()'. The call path shows that there's a direct invocation of 'mux.HandleFunc' which sets a handler for the path '/a'. When 'mux.ServeHTTP' is called with 'httptest.NewRequest('GET', '/a', nil)', it triggers the handler function where 'bluemonday.UGCPolicy()' is called. There are no conditions or dead-code reasons preventing the execution of the vulnerable symbol. Thus, the function is reachable, and I am highly confident that the call executes normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is indeed reachable through the call path starting from main. The guard earlyG08iR is a constant set to false, which ensures that the return statement in the if condition (line 10) does not block the execution flow. Additionally, since the call to UGCPolicy() occurs within a deferred function that is invoked when CaseG08iR_Entry is executed, we can confidently state that the vulnerable function is called during the normal execution of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ir/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08iR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG08iR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is indeed reachable through the call path starting from main. The guard earlyG08iR is a constant set to false, which ensures that the return statement in the if condition (line 10) does not block the execution flow. Additionally, since the call to UGCPolicy() occurs within a deferred function that is invoked when CaseG08iR_Entry is executed, we can confidently state that the vulnerable function is called during the normal execution of the program.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function 'CaseG05iR_Entry' is directly invoked from 'main' and contains a conditional statement 'if x*x \u003e 0' which is always true given that x is a constant (5). Thus, the call to 'bluemonday.UGCPolicy()' will always execute at line 10. There are no conditions or dead code preventing this function execution. Therefore, the vulnerable code path is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ir/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG05iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG05iR_Entry' is directly invoked from 'main' and contains a conditional statement 'if x*x \u003e 0' which is always true given that x is a constant (5). Thus, the call to 'bluemonday.UGCPolicy()' will always execute at line 10. There are no conditions or dead code preventing this function execution. Therefore, the vulnerable code path is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() defined in the anonymous function associated with the key 'a' of the handlers map is never called. In the function CaseG06iU_Entry, after defining the handlers map, the key 'b' is invoked using handlers['b'](). There is no execution path that leads to the 'a' handler being called, as it's not referenced anywhere in the code. Therefore, the call to bluemonday.UGCPolicy() is never executed, as it follows the call to handlers['b'](), leading to an early exit without triggering the vulnerable code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06iu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06iU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG06iU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() defined in the anonymous function associated with the key 'a' of the handlers map is never called. In the function CaseG06iU_Entry, after defining the handlers map, the key 'b' is invoked using handlers['b'](). There is no execution path that leads to the 'a' handler being called, as it's not referenced anywhere in the code. Therefore, the call to bluemonday.UGCPolicy() is never executed, as it follows the call to handlers['b'](), leading to an early exit without triggering the vulnerable code.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG02iR_Entry is invoked by main with the argument mode set to 'run'. The guard at line 8 (if mode == 'skip') checks if the mode is 'skip', and since 'run' is passed, this check will always continue to the call of bluemonday.UGCPolicy() at line 11. Therefore, the vulnerable function is guaranteed to execute during a normal run, and there are no conditions preventing it from being reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ir/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG02iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG02iR_Entry is invoked by main with the argument mode set to 'run'. The guard at line 8 (if mode == 'skip') checks if the mode is 'skip', and since 'run' is passed, this check will always continue to the call of bluemonday.UGCPolicy() at line 11. Therefore, the vulnerable function is guaranteed to execute during a normal run, and there are no conditions preventing it from being reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'CaseG11iU_Entry' is never executed under normal circumstances because the variable 'enabledG11iU' is set to false in the 'init' function. Since the check at line 12 evaluates to false due to 'enabledG11iU' being false, the code block that contains the call to 'bluemonday.UGCPolicy()' (line 13) is not reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11iu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11iU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG11iU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseG11iU_Entry' is never executed under normal circumstances because the variable 'enabledG11iU' is set to false in the 'init' function. Since the check at line 12 evaluates to false due to 'enabledG11iU' being false, the code block that contains the call to 'bluemonday.UGCPolicy()' (line 13) is not reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is explicitly called within an anonymous function that is part of a slice named 'table' in the 'CaseG10iR_Entry' function. The 'main' function invokes 'CaseG10iR_Entry()', which directly leads to the execution of the anonymous function at 'table[1]()'. Since there are no conditions that would prevent this function from being executed during a standard run, the vulnerable function can be reached with a high degree of confidence."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ir/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10iR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG10iR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is explicitly called within an anonymous function that is part of a slice named 'table' in the 'CaseG10iR_Entry' function. The 'main' function invokes 'CaseG10iR_Entry()', which directly leads to the execution of the anonymous function at 'table[1]()'. Since there are no conditions that would prevent this function from being executed during a standard run, the vulnerable function can be reached with a high degree of confidence.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is reached because CaseG09iR_Entry is invoked by main(), which in turn calls the anonymous function f that contains the call to bluemonday.UGCPolicy(). There are no conditions, branches, or early returns that would prevent the execution of this function when the program runs normally. Thus, the vulnerable function is indeed executed in this case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09ir/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09iR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG09iR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is reached because CaseG09iR_Entry is invoked by main(), which in turn calls the anonymous function f that contains the call to bluemonday.UGCPolicy(). There are no conditions, branches, or early returns that would prevent the execution of this function when the program runs normally. Thus, the vulnerable function is indeed executed in this case.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function yesG17iR.Call is invoked through a series of direct calls starting from main. The main function calls CaseG17iR_Entry, which in turn calls runG17iR with an instance of yesG17iR. The type of argument passed to runG17iR is \u003cnot a constant\u003e, indicating that it can indeed be an instance of yesG17iR. There are no guards preventing the call to yesG17iR.Call from executing under normal program execution flow. Thus, the vulnerable function is executed as part of the program's normal operation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17ir/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17iR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "(yesG17iR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function yesG17iR.Call is invoked through a series of direct calls starting from main. The main function calls CaseG17iR_Entry, which in turn calls runG17iR with an instance of yesG17iR. The type of argument passed to runG17iR is \u003cnot a constant\u003e, indicating that it can indeed be an instance of yesG17iR. There are no guards preventing the call to yesG17iR.Call from executing under normal program execution flow. Thus, the vulnerable function is executed as part of the program's normal operation.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'CaseG04iU_Entry' contains a loop `for i := 0; i \u003c 0; i++` which will never execute because the loop condition is always false (0 is not less than 0). Therefore, the function does not actually run when the program executes normally, rendering the vulnerable call to 'bluemonday.UGCPolicy()' unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04iu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04iU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG04iU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function 'CaseG04iU_Entry' contains a loop `for i := 0; i \u003c 0; i++` which will never execute because the loop condition is always false (0 is not less than 0). Therefore, the function does not actually run when the program executes normally, rendering the vulnerable call to 'bluemonday.UGCPolicy()' unreachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG14iR_Entry is directly called by the main function, which is the entry point of the program. Since there are no conditions preventing its execution (the only condition checks for the length of os.Args, which does not impact whether CaseG14iR_Entry is called), we can conclude that this function is indeed executed when the program runs normally."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ir/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG14iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function CaseG14iR_Entry is directly called by the main function, which is the entry point of the program. Since there are no conditions preventing its execution (the only condition checks for the length of os.Args, which does not impact whether CaseG14iR_Entry is called), we can conclude that this function is indeed executed when the program runs normally.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG13iU_Entry is defined to execute within the main function. However, the vulnerable call to bluemonday.UGCPolicy() is guarded by an 'if' statement that checks if the variable 'v' can be asserted to a string. Since 'v' is initialized to an integer (42), the assertion v.(string) will never succeed, making 'ok' always false. Therefore, the call to the vulnerable function is unreachable under normal execution. The specific guard causing this is the type assertion in line 9: 'if _, ok := v.(string); ok {', which will always evaluate to false."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13iu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13iU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG13iU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13iU_Entry is defined to execute within the main function. However, the vulnerable call to bluemonday.UGCPolicy() is guarded by an 'if' statement that checks if the variable 'v' can be asserted to a string. Since 'v' is initialized to an integer (42), the assertion v.(string) will never succeed, making 'ok' always false. Therefore, the call to the vulnerable function is unreachable under normal execution. The specific guard causing this is the type assertion in line 9: 'if _, ok := v.(string); ok {', which will always evaluate to false.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01iU_Entry: the branch to cases/g01iu/main.go:11 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01iu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01iU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG01iU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01iU_Entry: the branch to cases/g01iu/main.go:11 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is executed via CaseG03iR_Entry with the arguments passed from main() being 'legacyG03iR' (which corresponds to the constant value 0). The switch statement within CaseG03iR_Entry confirms that this case (legacyG03iR) leads directly to the call of bluemonday.UGCPolicy(). There are no conditions preventing this function from executing in normal program flow. The analysis confirms that the path is reachable and that the vulnerable call executes under normal conditions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ir/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG03iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is executed via CaseG03iR_Entry with the arguments passed from main() being 'legacyG03iR' (which corresponds to the constant value 0). The switch statement within CaseG03iR_Entry confirms that this case (legacyG03iR) leads directly to the call of bluemonday.UGCPolicy(). There are no conditions preventing this function from executing in normal program flow. The analysis confirms that the path is reachable and that the vulnerable call executes under normal conditions.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG16iU_Entry is directly called from the main function, which is the entry point of the program. Since there are no conditions or guards that prevent the execution of CaseG16iU_Entry when main is executed, the call to bluemonday.UGCPolicy() within CaseG16iU_Entry can be reached and executed. Thus, it is a true positive."
           },
           "locations": [
             {
@@ -901,7 +899,43 @@
             "function_name": "CaseG16iU_Entry",
             "is_true_positive": true,
             "confidence_score": 1,
-            "llm_reasoning": "The function CaseG16iU_Entry is invoked from the main function at line 16. Inside CaseG16iU_Entry, the select statement is present, and depending on the state of the channel 'ch', the call to bluemonday.UGCPolicy() may be executed. Since there are no conditions that prevent the execution path from reaching the vulnerable call in a normal run, the vulnerable function is reachable.",
+            "llm_reasoning": "The function CaseG16iU_Entry is directly called from the main function, which is the entry point of the program. Since there are no conditions or guards that prevent the execution of CaseG16iU_Entry when main is executed, the call to bluemonday.UGCPolicy() within CaseG16iU_Entry can be reached and executed. Thus, it is a true positive.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function 'CaseG16iR_Entry' is called directly from the 'main' function at line 17, which indicates that it will execute when the program runs normally. The vulnerable symbol 'bluemonday.UGCPolicy()' is invoked within this function without any conditions that would prevent its execution. Therefore, the vulnerable function can indeed be executed in normal operation, leading to a true positive classification."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ir/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16iR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "CaseG16iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function 'CaseG16iR_Entry' is called directly from the 'main' function at line 17, which indicates that it will execute when the program runs normally. The vulnerable symbol 'bluemonday.UGCPolicy()' is invoked within this function without any conditions that would prevent its execution. Therefore, the vulnerable function can indeed be executed in normal operation, leading to a true positive classification.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -945,21 +979,21 @@
           "ruleId": "GO-2022-0588",
           "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function (yesG17iR).Call() is indeed invoked in the normal execution path of the program. The call path starts from main() calling CaseG17iR_Entry(), which in turn calls runG17iR() with an instance of yesG17iR. The function runG17iR receives this instance as an argument and subsequently calls the Call() method on it. There are no conditions or dead code surrounding this call that would prevent it from executing, confirming that the vulnerable symbol is reachable during a normal run of the program."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function 'bluemonday.UGCPolicy()' is invoked within 'CaseG12iR_Entry', which is called from 'main'. The guard 'if limitG12iR() \u003e 10 {' is confirmed to always continue to the invocation of 'UGCPolicy()' based on the constant facts provided. Therefore, the call to the vulnerable function is reachable."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g17ir/main.go"
+                  "uri": "cases/g12ir/main.go"
                 },
                 "region": {
-                  "startLine": 11
+                  "startLine": 9
                 }
               },
               "logicalLocations": [
                 {
-                  "name": "(yesG17iR).Call",
+                  "name": "CaseG12iR_Entry",
                   "kind": "function"
                 }
               ]
@@ -968,10 +1002,10 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "(yesG17iR).Call",
+            "function_name": "CaseG12iR_Entry",
             "is_true_positive": true,
             "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function (yesG17iR).Call() is indeed invoked in the normal execution path of the program. The call path starts from main() calling CaseG17iR_Entry(), which in turn calls runG17iR() with an instance of yesG17iR. The function runG17iR receives this instance as an argument and subsequently calls the Call() method on it. There are no conditions or dead code surrounding this call that would prevent it from executing, confirming that the vulnerable symbol is reachable during a normal run of the program.",
+            "llm_reasoning": "The vulnerable function 'bluemonday.UGCPolicy()' is invoked within 'CaseG12iR_Entry', which is called from 'main'. The guard 'if limitG12iR() \u003e 10 {' is confirmed to always continue to the invocation of 'UGCPolicy()' based on the constant facts provided. Therefore, the call to the vulnerable function is reachable.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -979,15 +1013,15 @@
         },
         {
           "ruleId": "GO-2022-0588",
-          "level": "note",
+          "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05iu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05iu/main.go:10 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG13iR_Entry is invoked directly from the main function, which shows that the vulnerable symbol bluemonday.UGCPolicy() is indeed called during normal execution. There are no conditions that prevent this call from being executed, as the variable v is always a string in this snippet, leading to the ok check being satisfied. Therefore, the vulnerable function is reachable."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g05iu/main.go"
+                  "uri": "cases/g13ir/main.go"
                 },
                 "region": {
                   "startLine": 7
@@ -995,7 +1029,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG05iU_Entry",
+                  "name": "CaseG13iR_Entry",
                   "kind": "function"
                 }
               ]
@@ -1004,45 +1038,13 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "CaseG05iU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05iu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05iu/main.go:10 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition.",
-            "prompt_mode": "zero-shot"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "note",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08iU_Entry: the branch to cases/g08iu/main.go:13 `defer func() {` is never taken because a constant condition."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g08iu/main.go"
-                },
-                "region": {
-                  "startLine": 13
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG08iU_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG08iU_Entry$1",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08iU_Entry: the branch to cases/g08iu/main.go:13 `defer func() {` is never taken because a constant condition.",
-            "prompt_mode": "zero-shot"
+            "function_name": "CaseG13iR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function CaseG13iR_Entry is invoked directly from the main function, which shows that the vulnerable symbol bluemonday.UGCPolicy() is indeed called during normal execution. There are no conditions that prevent this call from being executed, as the variable v is always a string in this snippet, leading to the ok check being satisfied. Therefore, the vulnerable function is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
           }
         },
         {
@@ -1083,13 +1085,49 @@
           "ruleId": "GO-2022-0588",
           "level": "error",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG14iU_Entry is called from the main function, which is the entry point of the program. The call path shows that the function will be executed when main is run. The conditional check 'if len(os.Args) \u003e 5' allows the call to bluemonday.UGCPolicy() (the vulnerable symbol) to be reached if there are more than 5 command line arguments provided. As there are no conditions present that prevent this function from being invoked during normal execution, the vulnerable call is considered reachable."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function (realG07iR).Run is invoked directly by the function CaseG07iR_Entry, which is called by main. The static analysis confirms that the only implementation of the main.runnerG07iR interface is realG07iR, ensuring that the invocation path from main to (realG07iR).Run is clear and guaranteed to execute. Therefore, the vulnerable function is definitively called during normal execution."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g14iu/main.go"
+                  "uri": "cases/g07ir/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07iR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/microcosm-cc/bluemonday",
+            "installed_version": "v1.0.15",
+            "function_name": "(realG07iR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The function (realG07iR).Run is invoked directly by the function CaseG07iR_Entry, which is called by main. The static analysis confirms that the only implementation of the main.runnerG07iR interface is realG07iR, ensuring that the invocation path from main to (realG07iR).Run is clear and guaranteed to execute. Therefore, the vulnerable function is definitively called during normal execution.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0588",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function CaseG15iU_Entry is guarded by an environment variable check: 'os.Getenv(\"GOREACHAI_BENCH_G15iU\") != \"\"'. In a normal run, this environment variable is not set, meaning the condition is always false, and thus the function never executes. Therefore, the vulnerable function is unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15iu/main.go"
                 },
                 "region": {
                   "startLine": 8
@@ -1097,7 +1135,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG14iU_Entry",
+                  "name": "CaseG15iU_Entry",
                   "kind": "function"
                 }
               ]
@@ -1106,10 +1144,10 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "CaseG14iU_Entry",
-            "is_true_positive": true,
+            "function_name": "CaseG15iU_Entry",
+            "is_true_positive": false,
             "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function CaseG14iU_Entry is called from the main function, which is the entry point of the program. The call path shows that the function will be executed when main is run. The conditional check 'if len(os.Args) \u003e 5' allows the call to bluemonday.UGCPolicy() (the vulnerable symbol) to be reached if there are more than 5 command line arguments provided. As there are no conditions present that prevent this function from being invoked during normal execution, the vulnerable call is considered reachable.",
+            "llm_reasoning": "The vulnerable function CaseG15iU_Entry is guarded by an environment variable check: 'os.Getenv(\"GOREACHAI_BENCH_G15iU\") != \"\"'. In a normal run, this environment variable is not set, meaning the condition is always false, and thus the function never executes. Therefore, the vulnerable function is unreachable.",
             "prompt_mode": "zero-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -1117,51 +1155,15 @@
         },
         {
           "ruleId": "GO-2022-0588",
-          "level": "error",
+          "level": "note",
           "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The vulnerable function bluemonday.UGCPolicy() is executed through the call to table[1] which is invoked in the main function. There are no conditions that would lead to table[1] not being executed. The call path is clear and direct without any guards that would prevent the call. Therefore, the vulnerable symbol is indeed called during normal execution."
+            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05iu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05iu/main.go:10 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g10ir/main.go"
-                },
-                "region": {
-                  "startLine": 10
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG10iR_Entry$2",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/microcosm-cc/bluemonday",
-            "installed_version": "v1.0.15",
-            "function_name": "CaseG10iR_Entry$2",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The vulnerable function bluemonday.UGCPolicy() is executed through the call to table[1] which is invoked in the main function. There are no conditions that would lead to table[1] not being executed. The call path is clear and direct without any guards that would prevent the call. Therefore, the vulnerable symbol is indeed called during normal execution.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0588",
-          "level": "error",
-          "message": {
-            "text": "Cross-site scripting via leaked style elements in github.com/microcosm-cc/bluemonday | LLM Reasoning: The function CaseG16iR_Entry is invoked from the main function without any conditions blocking its execution. The channel 'ch' is utilized, and the select statement guarantees that the case for '\u003c-ch' will be executed once '1' is sent on 'ch'. This leads to the call of bluemonday.UGCPolicy() being executed unconditionally during a normal run of the program."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g16ir/main.go"
+                  "uri": "cases/g05iu/main.go"
                 },
                 "region": {
                   "startLine": 7
@@ -1169,7 +1171,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG16iR_Entry",
+                  "name": "CaseG05iU_Entry",
                   "kind": "function"
                 }
               ]
@@ -1178,13 +1180,11 @@
           "properties": {
             "package_name": "github.com/microcosm-cc/bluemonday",
             "installed_version": "v1.0.15",
-            "function_name": "CaseG16iR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 1,
-            "llm_reasoning": "The function CaseG16iR_Entry is invoked from the main function without any conditions blocking its execution. The channel 'ch' is utilized, and the select statement guarantees that the case for '\u003c-ch' will be executed once '1' is sent on 'ch'. This leads to the call of bluemonday.UGCPolicy() being executed unconditionally during a normal run of the program.",
-            "prompt_mode": "zero-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
+            "function_name": "CaseG05iU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05iu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05iu/main.go:10 `_ = bluemonday.UGCPolicy()` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
           }
         }
       ],

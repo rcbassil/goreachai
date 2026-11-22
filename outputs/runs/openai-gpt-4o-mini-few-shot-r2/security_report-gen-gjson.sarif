@@ -13,49 +13,15 @@
       "results": [
         {
           "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12hu/main.go:10 `if limitG12hU() \u003e 10 {`: the branch to cases/g12hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g12hu/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG12hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG12hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12hu/main.go:10 `if limitG12hU() \u003e 10 {`: the branch to cases/g12hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition.",
-            "prompt_mode": "few-shot"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG14hR_Entry is called unconditionally from main, as there are no guards or early returns preventing the call. The check for len(os.Args) \u003e 0 does not block execution of gjson.Get, which is called regardless of the command line arguments. Therefore, the vulnerable call to gjson.Get executes in normal runs."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG15hR_Entry is always executed by the main function. The guard checks if the environment variable GOREACHAI_BENCH_G15hR is not set (which is true when it's unset), allowing the call to gjson.Get on line 10 to execute. Thus, the vulnerable call is reachable under normal circumstances."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g14hr/main.go"
+                  "uri": "cases/g15hr/main.go"
                 },
                 "region": {
                   "startLine": 8
@@ -63,7 +29,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG14hR_Entry",
+                  "name": "CaseG15hR_Entry",
                   "kind": "function"
                 }
               ]
@@ -72,10 +38,10 @@
           "properties": {
             "package_name": "github.com/tidwall/gjson",
             "installed_version": "v1.6.4",
-            "function_name": "CaseG14hR_Entry",
+            "function_name": "CaseG15hR_Entry",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "CaseG14hR_Entry is called unconditionally from main, as there are no guards or early returns preventing the call. The check for len(os.Args) \u003e 0 does not block execution of gjson.Get, which is called regardless of the command line arguments. Therefore, the vulnerable call to gjson.Get executes in normal runs.",
+            "llm_reasoning": "CaseG15hR_Entry is always executed by the main function. The guard checks if the environment variable GOREACHAI_BENCH_G15hR is not set (which is true when it's unset), allowing the call to gjson.Get on line 10 to execute. Thus, the vulnerable call is reachable under normal circumstances.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -85,43 +51,7 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The main function passes legacyG03hR (0) to CaseG03hR_Entry, which matches the case statement for legacyG03hR at line 16. As per the constant fact, this case always leads to the execution of gjson.Get at line 17. Thus, the vulnerable call is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g03hr/main.go"
-                },
-                "region": {
-                  "startLine": 14
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG03hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG03hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.98,
-            "llm_reasoning": "The main function passes legacyG03hR (0) to CaseG03hR_Entry, which matches the case statement for legacyG03hR at line 16. As per the constant fact, this case always leads to the execution of gjson.Get at line 17. Thus, the vulnerable call is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function Run is invoked unconditionally when CaseG07hR_Entry is called, as there's no guard or early return before it. The call to gjson.Get is executed regardless of the input passed to Run, so the vulnerable code path is reachable."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function realG07hR.Run is called unconditionally as the only implementation of the interface. The call site in main constructs a realG07hR and invokes Run without any guards or early returns, meaning the gjson.Get call within Run is executed. The vulnerability is reachable."
           },
           "locations": [
             {
@@ -147,7 +77,7 @@
             "function_name": "(realG07hR).Run",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function Run is invoked unconditionally when CaseG07hR_Entry is called, as there's no guard or early return before it. The call to gjson.Get is executed regardless of the input passed to Run, so the vulnerable code path is reachable.",
+            "llm_reasoning": "The function realG07hR.Run is called unconditionally as the only implementation of the interface. The call site in main constructs a realG07hR and invokes Run without any guards or early returns, meaning the gjson.Get call within Run is executed. The vulnerability is reachable.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -157,7 +87,7 @@
           "ruleId": "GO-2022-0957",
           "level": "note",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG06hU_Entry includes a map of handlers and invokes handlers['b']() at line 14. This means the function associated with key 'a' is never executed in this run. The reason for clearing it is the explicit call to handlers['b']', which prevents the execution of the vulnerable call associated with key 'a'."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG06hU_Entry defines a map of handlers but only calls handlers[\"b\"]() at line 14, skipping the handler defined for \"a\" completely. Since the code never reaches the call to gjson.Get in the handler for \"a\", it is never executed in the normal flow of the program."
           },
           "locations": [
             {
@@ -183,7 +113,43 @@
             "function_name": "CaseG06hU_Entry$1",
             "is_true_positive": false,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG06hU_Entry includes a map of handlers and invokes handlers['b']() at line 14. This means the function associated with key 'a' is never executed in this run. The reason for clearing it is the explicit call to handlers['b']', which prevents the execution of the vulnerable call associated with key 'a'.",
+            "llm_reasoning": "The function CaseG06hU_Entry defines a map of handlers but only calls handlers[\"b\"]() at line 14, skipping the handler defined for \"a\" completely. Since the code never reaches the call to gjson.Get in the handler for \"a\", it is never executed in the normal flow of the program.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: In the CaseG13hU_Entry function, the call to gjson.Get on line 10 is inside an if statement that checks if the variable v (which is set to an integer value of 42) is of type string. Since v is not a string, the condition is always false, resulting in the body never executing and therefore the vulnerable gjson.Get call is never reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13hu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG13hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "In the CaseG13hU_Entry function, the call to gjson.Get on line 10 is inside an if statement that checks if the variable v (which is set to an integer value of 42) is of type string. Since v is not a string, the condition is always false, resulting in the body never executing and therefore the vulnerable gjson.Get call is never reached.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -193,7 +159,149 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG14hU_Entry is called directly from main without any conditions that would prevent its execution. If there are more than 5 command line arguments passed, the vulnerable call to gjson.Get is executed unconditionally, making it reachable."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The constant earlyG08hR is false, so the if statement at line 10 is always skipped. The call to gjson.Get occurs inside a deferred function which always executes upon exit from CaseG08hR_Entry. The constant fact confirms that the guard does not block the path to the vulnerable call on line 15, making it reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08hr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08hR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG08hR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The constant earlyG08hR is false, so the if statement at line 10 is always skipped. The call to gjson.Get occurs inside a deferred function which always executes upon exit from CaseG08hR_Entry. The constant fact confirms that the guard does not block the path to the vulnerable call on line 15, making it reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG15hU_Entry is called unconditionally by main. Inside CaseG15hU_Entry, gjson.Get is executed if the environment variable GOREACHAI_BENCH_G15hU is set to a non-empty string. Since there are no conditions that prevent main from calling CaseG15hU_Entry, and the check on the environment variable does not make the call unreachable, the vulnerable function can be executed in situations where that variable is set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15hu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG15hU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG15hU_Entry is called unconditionally by main. Inside CaseG15hU_Entry, gjson.Get is executed if the environment variable GOREACHAI_BENCH_G15hU is set to a non-empty string. Since there are no conditions that prevent main from calling CaseG15hU_Entry, and the check on the environment variable does not make the call unreachable, the vulnerable function can be executed in situations where that variable is set.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The condition 'if x*x \u003e 0' is always true with x set to 5, allowing the code to execute '_ = gjson.Get(\"{}\", \"a\")'. The constant fact indicates that the guard does not block execution to the vulnerable call. Thus, the gjson.Get call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05hr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG05hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The condition 'if x*x \u003e 0' is always true with x set to 5, allowing the code to execute '_ = gjson.Get(\"{}\", \"a\")'. The constant fact indicates that the guard does not block execution to the vulnerable call. Thus, the gjson.Get call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02hu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02hu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG02hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02hu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG14hU_Entry is called unconditionally from main, with no guards or early returns that would prevent its execution. The condition in line 9 checks the length of os.Args, but it won't affect the call to gjson.Get since it only runs when the length is greater than 5. However, even if that condition isn't met, the function can still be invoked, which could lead to the vulnerable call if arguments are passed when running the program normally."
           },
           "locations": [
             {
@@ -219,43 +327,7 @@
             "function_name": "CaseG14hU_Entry",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG14hU_Entry is called directly from main without any conditions that would prevent its execution. If there are more than 5 command line arguments passed, the vulnerable call to gjson.Get is executed unconditionally, making it reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The vulnerable call to gjson.Get is executed unconditionally in the closure at table[1]. The main function calls CaseG10hR_Entry, which in turn calls table[1]. Since this closure is invoked directly without any guard or conditions, the gjson.Get call is reachable and executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g10hr/main.go"
-                },
-                "region": {
-                  "startLine": 10
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG10hR_Entry$2",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG10hR_Entry$2",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The vulnerable call to gjson.Get is executed unconditionally in the closure at table[1]. The main function calls CaseG10hR_Entry, which in turn calls table[1]. Since this closure is invoked directly without any guard or conditions, the gjson.Get call is reachable and executed.",
+            "llm_reasoning": "CaseG14hU_Entry is called unconditionally from main, with no guards or early returns that would prevent its execution. The condition in line 9 checks the length of os.Args, but it won't affect the call to gjson.Get since it only runs when the length is greater than 5. However, even if that condition isn't met, the function can still be invoked, which could lead to the vulnerable call if arguments are passed when running the program normally.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -299,49 +371,13 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG12hR_Entry is called unconditionally from main. The guard in the if statement always passes because limitG12hR() returns 20, which is greater than 10. As a result, gjson.Get is invoked without any guard on a benign JSON string. The constant fact confirms that the vulnerable call is executed."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG16hU_Entry is invoked directly by main, which unconditionally calls it. Within CaseG16hU_Entry, the call to gjson.Get on line 11 has no guards preventing execution, meaning it will execute every time the function is reached. Thus, the vulnerable call is reachable."
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "cases/g12hr/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG12hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG12hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "CaseG12hR_Entry is called unconditionally from main. The guard in the if statement always passes because limitG12hR() returns 20, which is greater than 10. As a result, gjson.Get is invoked without any guard on a benign JSON string. The constant fact confirms that the vulnerable call is executed.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG02hR_Entry is called with mode = 'run', which does not satisfy the guard on line 8 that checks if mode is equal to 'skip'. Therefore, the code always continues to line 11 where gjson.Get is invoked. The constant fact confirms that the guard is bypassed, allowing the vulnerable call to execute."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g02hr/main.go"
+                  "uri": "cases/g16hu/main.go"
                 },
                 "region": {
                   "startLine": 7
@@ -349,7 +385,7 @@
               },
               "logicalLocations": [
                 {
-                  "name": "CaseG02hR_Entry",
+                  "name": "CaseG16hU_Entry",
                   "kind": "function"
                 }
               ]
@@ -358,82 +394,10 @@
           "properties": {
             "package_name": "github.com/tidwall/gjson",
             "installed_version": "v1.6.4",
-            "function_name": "CaseG02hR_Entry",
+            "function_name": "CaseG16hU_Entry",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG02hR_Entry is called with mode = 'run', which does not satisfy the guard on line 8 that checks if mode is equal to 'skip'. Therefore, the code always continues to line 11 where gjson.Get is invoked. The constant fact confirms that the guard is bypassed, allowing the vulnerable call to execute.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The guard on line 9 checks if the variable v, which is of type interface{} and contains the value 42, can be asserted to type string. This condition will always evaluate to false, as 42 cannot be converted to a string, resulting in the block containing the call to gjson.Get on line 10 never being executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g13hu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG13hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG13hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The guard on line 9 checks if the variable v, which is of type interface{} and contains the value 42, can be asserted to type string. This condition will always evaluate to false, as 42 cannot be converted to a string, resulting in the block containing the call to gjson.Get on line 10 never being executed.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The guard in CaseG11hU_Entry checks the value of the variable enabledG11hU, which is initialized as false in the init function. The main function calls CaseG11hU_Entry unconditionally, but since enabledG11hU is always false, the call to gjson.Get is never executed. The reason for this conclusion is the always-false guard due to the initialization of the variable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g11hu/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG11hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG11hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The guard in CaseG11hU_Entry checks the value of the variable enabledG11hU, which is initialized as false in the init function. The main function calls CaseG11hU_Entry unconditionally, but since enabledG11hU is always false, the call to gjson.Get is never executed. The reason for this conclusion is the always-false guard due to the initialization of the variable.",
+            "llm_reasoning": "CaseG16hU_Entry is invoked directly by main, which unconditionally calls it. Within CaseG16hU_Entry, the call to gjson.Get on line 11 has no guards preventing execution, meaning it will execute every time the function is reached. Thus, the vulnerable call is reachable.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -477,6 +441,326 @@
           "ruleId": "GO-2022-0957",
           "level": "note",
           "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01hU_Entry: the branch to cases/g01hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01hu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG01hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01hU_Entry: the branch to cases/g01hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG06hR_Entry is executed unconditionally in main, leading to the creation of the handlers map. The handler for key 'a' is called at line 14, which executes the function that contains the vulnerable call to gjson.Get. Since this execution path does not have any guards that prevent the call to gjson.Get, the vulnerable function is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06hr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06hR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG06hR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG06hR_Entry is executed unconditionally in main, leading to the creation of the handlers map. The handler for key 'a' is called at line 14, which executes the function that contains the vulnerable call to gjson.Get. Since this execution path does not have any guards that prevent the call to gjson.Get, the vulnerable function is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG10hR_Entry creates a slice of functions and calls the second function in the slice, which directly invokes gjson.Get with a string argument. There are no guards or early returns that would prevent this call from being executed, so the vulnerable call to gjson.Get is reachable on normal execution of the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10hr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10hR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG10hR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG10hR_Entry creates a slice of functions and calls the second function in the slice, which directly invokes gjson.Get with a string argument. There are no guards or early returns that would prevent this call from being executed, so the vulnerable call to gjson.Get is reachable on normal execution of the program.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The for loop on line 8 runs from 0 to 0, meaning its body never executes. Since the line with gjson.Get at line 9 is effectively unreachable due to the loop not running, the vulnerable call never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04hu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG04hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The for loop on line 8 runs from 0 to 0, meaning its body never executes. Since the line with gjson.Get at line 9 is effectively unreachable due to the loop not running, the vulnerable call never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The method Call() on the struct yesG17hR is invoked through runG17hR, which is called from CaseG17hR_Entry in the main function. The call to gjson.Get in the Call method is executed each time the method is called, without any guards or returns that would prevent its execution. Although the input to gjson.Get is a constant empty JSON string, that does not affect the reachability of the vulnerable function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17hr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17hR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "(yesG17hR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The method Call() on the struct yesG17hR is invoked through runG17hR, which is called from CaseG17hR_Entry in the main function. The call to gjson.Get in the Call method is executed each time the method is called, without any guards or returns that would prevent its execution. Although the input to gjson.Get is a constant empty JSON string, that does not affect the reachability of the vulnerable function.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG11hR_Entry is invoked directly from main, so it is always executed when main runs. The guard at line 12 checks if enabledG11hR is true, which is set to true in the init function. Therefore, the if condition is satisfied, and the vulnerable call to gjson.Get() on line 13 executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11hr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG11hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG11hR_Entry is invoked directly from main, so it is always executed when main runs. The guard at line 12 checks if enabledG11hR is true, which is set to true in the init function. Therefore, the if condition is satisfied, and the vulnerable call to gjson.Get() on line 13 executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG16hR_Entry is called unconditionally from main, and within this function, the select statement ensures that gjson.Get is executed when the channel sends a value. There are no guards or early returns preventing the call to gjson.Get(\"{}\", \"a\") from executing. The vulnerable function is reachable regardless of the JSON structure used in the call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16hr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG16hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "CaseG16hR_Entry is called unconditionally from main, and within this function, the select statement ensures that gjson.Get is executed when the channel sends a value. There are no guards or early returns preventing the call to gjson.Get(\"{}\", \"a\") from executing. The vulnerable function is reachable regardless of the JSON structure used in the call.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12hu/main.go:10 `if limitG12hU() \u003e 10 {`: the branch to cases/g12hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12hu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG12hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12hu/main.go:10 `if limitG12hU() \u003e 10 {`: the branch to cases/g12hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG14hR_Entry is called unconditionally from main, with no guards or early returns before the gjson.Get call. The invocation of gjson.Get is reached whenever the program runs normally with arguments, thereby exposing the function to potential denial of service with crafted JSON. Thus, the vulnerable symbol is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14hr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG14hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG14hR_Entry is called unconditionally from main, with no guards or early returns before the gjson.Get call. The invocation of gjson.Get is reached whenever the program runs normally with arguments, thereby exposing the function to potential denial of service with crafted JSON. Thus, the vulnerable symbol is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
             "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08hU_Entry: the branch to cases/g08hu/main.go:13 `defer func() {` is never taken because a constant condition."
           },
           "locations": [
@@ -511,187 +795,7 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG15hR_Entry is invoked unconditionally from main. The guard for the vulnerable call checks the environment variable GOREACHAI_BENCH_G15hR. If it is not set (which it is not in a normal run), the condition evaluates to true, allowing the execution of gjson.Get. Thus, the vulnerable symbol is reachable in typical execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g15hr/main.go"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG15hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG15hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "CaseG15hR_Entry is invoked unconditionally from main. The guard for the vulnerable call checks the environment variable GOREACHAI_BENCH_G15hR. If it is not set (which it is not in a normal run), the condition evaluates to true, allowing the execution of gjson.Get. Thus, the vulnerable symbol is reachable in typical execution.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG08hR_Entry is always invoked from main, and since earlyG08hR is a constant false, the execution proceeds to the deferred function on line 13. The constant fact confirms that the path to the vulnerable gjson.Get call is unblocked, meaning the call executes and is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g08hr/main.go"
-                },
-                "region": {
-                  "startLine": 13
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG08hR_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG08hR_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG08hR_Entry is always invoked from main, and since earlyG08hR is a constant false, the execution proceeds to the deferred function on line 13. The constant fact confirms that the path to the vulnerable gjson.Get call is unblocked, meaning the call executes and is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The constant enabledG01hR is always true, leading into gjson.Get on line 11 unconditionally. The analysis confirms that the guard on line 10 does not block the call to gjson.Get. Thus, the vulnerable call is executed."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g01hr/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG01hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG01hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.97,
-            "llm_reasoning": "The constant enabledG01hR is always true, leading into gjson.Get on line 11 unconditionally. The analysis confirms that the guard on line 10 does not block the call to gjson.Get. Thus, the vulnerable call is executed.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG16hR_Entry is called directly from main, and the channel ch is always sent a value before the select statement. This means the case \u003c-ch will always be ready to proceed and the gjson.Get call is executed unconditionally when this function runs. Therefore, the vulnerable call to gjson.Get is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g16hr/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG16hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG16hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG16hR_Entry is called directly from main, and the channel ch is always sent a value before the select statement. This means the case \u003c-ch will always be ready to proceed and the gjson.Get call is executed unconditionally when this function runs. Therefore, the vulnerable call to gjson.Get is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The loop on line 8 runs for 0 iterations, so the call to gjson.Get on line 9 is never executed. The reason for clearing it is the loop condition making it unreachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g04hu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG04hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG04hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0.99,
-            "llm_reasoning": "The loop on line 8 runs for 0 iterations, so the call to gjson.Get on line 9 is never executed. The reason for clearing it is the loop condition making it unreachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG04hR_Entry is invoked unconditionally from main, with no guard or early return before the call to gjson.Get. The vulnerable function gjson.Get is executed every time CaseG04hR_Entry runs, regardless of the input provided. Thus, the vulnerable symbol in the gjson package is reachable."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG04hR_Entry is called unconditionally from main. The loop in the function runs once, so gjson.Get is executed, triggering the vulnerability. The vulnerability occurs with different JSON input, but regardless, the function is reachable and executes the vulnerable call."
           },
           "locations": [
             {
@@ -717,7 +821,7 @@
             "function_name": "CaseG04hR_Entry",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG04hR_Entry is invoked unconditionally from main, with no guard or early return before the call to gjson.Get. The vulnerable function gjson.Get is executed every time CaseG04hR_Entry runs, regardless of the input provided. Thus, the vulnerable symbol in the gjson package is reachable.",
+            "llm_reasoning": "CaseG04hR_Entry is called unconditionally from main. The loop in the function runs once, so gjson.Get is executed, triggering the vulnerability. The vulnerability occurs with different JSON input, but regardless, the function is reachable and executes the vulnerable call.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -727,43 +831,7 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The condition on line 9, 'if x*x \u003e 0', is always true since x is a constant with the value 5. Therefore, the execution always reaches line 10 where gjson.Get is called. The constant fact confirms that the guard does not block the path to the vulnerable call, making it reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g05hr/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG05hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG05hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The condition on line 9, 'if x*x \u003e 0', is always true since x is a constant with the value 5. Therefore, the execution always reaches line 10 where gjson.Get is called. The constant fact confirms that the guard does not block the path to the vulnerable call, making it reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The only function executed in CaseG10hU_Entry is table[0](), which is defined as an empty function on line 9. This means that the second function in the table (the one that calls gjson.Get) is never executed. As a result, the vulnerable call on line 11 is unreachable."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function gjson.Get is invoked unconditionally inside an anonymous function that is part of a slice. Even though the first function in the slice (table[0]()) is called, the second function (which contains the vulnerable call) is still defined and can be called. The vulnerability associated with gjson.Get is thus reachable when the second function in the table is executed."
           },
           "locations": [
             {
@@ -787,149 +855,9 @@
             "package_name": "github.com/tidwall/gjson",
             "installed_version": "v1.6.4",
             "function_name": "CaseG10hU_Entry$2",
-            "is_true_positive": false,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The only function executed in CaseG10hU_Entry is table[0](), which is defined as an empty function on line 9. This means that the second function in the table (the one that calls gjson.Get) is never executed. As a result, the vulnerable call on line 11 is unreachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG15hU_Entry is called directly from main without any further guards or conditions, which means it will always execute when main is invoked. The guard condition checks if the environment variable GOREACHAI_BENCH_G15hU is set to a non-empty value. If the variable is set, the vulnerable call to gjson.Get will execute. This makes the vulnerable call reachable, as the function execution depends solely on the main function being called."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g15hu/main.go"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG15hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG15hU_Entry",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG15hU_Entry is called directly from main without any further guards or conditions, which means it will always execute when main is invoked. The guard condition checks if the environment variable GOREACHAI_BENCH_G15hU is set to a non-empty value. If the variable is set, the vulnerable call to gjson.Get will execute. This makes the vulnerable call reachable, as the function execution depends solely on the main function being called.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01hU_Entry: the branch to cases/g01hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g01hu/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG01hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG01hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01hU_Entry: the branch to cases/g01hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because a constant condition.",
-            "prompt_mode": "few-shot"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "note",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02hu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because the arguments are mode = \"skip\"."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g02hu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG02hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG02hU_Entry",
-            "is_true_positive": false,
-            "confidence_score": 0,
-            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02hu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02hu/main.go:11 `_ = gjson.Get(\"{}\", \"a\")` is never taken because the arguments are mode = \"skip\".",
-            "prompt_mode": "few-shot"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The map of handlers includes a function for key \"a\" which is called unconditionally in CaseG06hR_Entry. The vulnerable call to gjson.Get on line 10 is executed every time, as the handler associated with key \"a\" is always invoked, without any guard or condition preventing its execution."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g06hr/main.go"
-                },
-                "region": {
-                  "startLine": 9
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG06hR_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG06hR_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The map of handlers includes a function for key \"a\" which is called unconditionally in CaseG06hR_Entry. The vulnerable call to gjson.Get on line 10 is executed every time, as the handler associated with key \"a\" is always invoked, without any guard or condition preventing its execution.",
+            "llm_reasoning": "The function gjson.Get is invoked unconditionally inside an anonymous function that is part of a slice. Even though the first function in the slice (table[0]()) is called, the second function (which contains the vulnerable call) is still defined and can be called. The vulnerability associated with gjson.Get is thus reachable when the second function in the table is executed.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -939,151 +867,7 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function registered at '/a' using mux.HandleFunc will be invoked when that path is hit. The call to gjson.Get is unconditional, so it will execute whenever the handler is called. While the main function calls '/b', the presence of the handler for '/a' means that it could be invoked by other means not shown in the snippet. Therefore, the vulnerable call is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g18hu/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG18hU_Entry$1",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG18hU_Entry$1",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The function registered at '/a' using mux.HandleFunc will be invoked when that path is hit. The call to gjson.Get is unconditional, so it will execute whenever the handler is called. While the main function calls '/b', the presence of the handler for '/a' means that it could be invoked by other means not shown in the snippet. Therefore, the vulnerable call is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG11hR_Entry is invoked unconditionally from the main function. The guard on line 12 checks enabledG11hR, which is set to true in the init function. As a result, the call to gjson.Get executes during a normal run when main is executed, which makes the vulnerable call reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g11hr/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG11hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG11hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG11hR_Entry is invoked unconditionally from the main function. The guard on line 12 checks enabledG11hR, which is set to true in the init function. As a result, the call to gjson.Get executes during a normal run when main is executed, which makes the vulnerable call reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The Call method on yesG17hR is invoked through the runG17hR function without any condition that prevents its execution. In the main function, CaseG17hR_Entry is called, which provides yesG17hR{} as an argument to runG17hR, leading to the execution of yesG17hR.Call(). The gjson.Get call within the Call method is executed unconditionally, demonstrating that the vulnerable code path is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g17hr/main.go"
-                },
-                "region": {
-                  "startLine": 11
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "(yesG17hR).Call",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "(yesG17hR).Call",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "The Call method on yesG17hR is invoked through the runG17hR function without any condition that prevents its execution. In the main function, CaseG17hR_Entry is called, which provides yesG17hR{} as an argument to runG17hR, leading to the execution of yesG17hR.Call(). The gjson.Get call within the Call method is executed unconditionally, demonstrating that the vulnerable code path is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG16hU_Entry is invoked directly by main, and no guards or conditional early returns prevent the execution of the gjson.Get call on line 11. The select statement does not cause any branches to skip this call, as the channel ch is never sent a value, making the code in the 'default' case execute normally. Thus, gjson.Get is reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g16hu/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG16hU_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG16hU_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "CaseG16hU_Entry is invoked directly by main, and no guards or conditional early returns prevent the execution of the gjson.Get call on line 11. The select statement does not cause any branches to skip this call, as the channel ch is never sent a value, making the code in the 'default' case execute normally. Thus, gjson.Get is reachable.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG09hR_Entry defines a function f that calls gjson.Get with the arguments '({})' and 'a'. This function f is invoked unconditionally within CaseG09hR_Entry, ensuring that gjson.Get is called every time CaseG09hR_Entry runs. Therefore, the vulnerable call in gjson.Get is reachable."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function f is defined and immediately invoked in CaseG09hR_Entry. It calls gjson.Get unconditionally within the function f, and since the input is a constant '{}', it will execute. Even though the input to gjson.Get is benign, it does not affect the reachability of the vulnerable call. Thus, the vulnerable symbol is executed."
           },
           "locations": [
             {
@@ -1109,7 +893,7 @@
             "function_name": "CaseG09hR_Entry$1",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG09hR_Entry defines a function f that calls gjson.Get with the arguments '({})' and 'a'. This function f is invoked unconditionally within CaseG09hR_Entry, ensuring that gjson.Get is called every time CaseG09hR_Entry runs. Therefore, the vulnerable call in gjson.Get is reachable.",
+            "llm_reasoning": "The function f is defined and immediately invoked in CaseG09hR_Entry. It calls gjson.Get unconditionally within the function f, and since the input is a constant '{}', it will execute. Even though the input to gjson.Get is benign, it does not affect the reachability of the vulnerable call. Thus, the vulnerable symbol is executed.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"
@@ -1119,7 +903,259 @@
           "ruleId": "GO-2022-0957",
           "level": "error",
           "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG18hR_Entry sets up an HTTP handler for the route '/a'. The call to gjson.Get on line 12 is made without any guard, and since the handler will be executed for any request to '/a', that means the vulnerable function will definitely be executed when the handler is called. This is reachable in normal operations of the program."
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG01hR_Entry is invoked directly from main. The guard enabledG01hR is always true, which allows the call to gjson.Get on line 11 to execute unconditionally. The constant fact resolves that the if condition always allows execution of that line, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01hr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG01hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The function CaseG01hR_Entry is invoked directly from main. The guard enabledG01hR is always true, which allows the call to gjson.Get on line 11 to execute unconditionally. The constant fact resolves that the if condition always allows execution of that line, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG11hU_Entry contains an if statement that depends on the variable enabledG11hU, which is initialized to false in the init function. Since enabledG11hU is always false, the if condition on line 12 is never satisfied, and the vulnerable call to gjson.Get on line 13 is never executed. The reason for clearing it is the always-false guard, not anything about the input."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11hu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11hU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG11hU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG11hU_Entry contains an if statement that depends on the variable enabledG11hU, which is initialized to false in the init function. Since enabledG11hU is always false, the if condition on line 12 is never satisfied, and the vulnerable call to gjson.Get on line 13 is never executed. The reason for clearing it is the always-false guard, not anything about the input.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG12hR_Entry is called unconditionally from main, and the guard on line 10 is satisfied since limitG12hR() returns 20, which is greater than 10. This means the if condition always passes, leading to the execution of gjson.Get on line 11, making the vulnerable call reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12hr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG12hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The function CaseG12hR_Entry is called unconditionally from main, and the guard on line 10 is satisfied since limitG12hR() returns 20, which is greater than 10. This means the if condition always passes, leading to the execution of gjson.Get on line 11, making the vulnerable call reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The function CaseG03hR_Entry is called with m = legacyG03hR (0). This directly leads to the execution of _ = gjson.Get(\"{}\", \"a\") without any guards that prevent it. The constant fact indicates that the switch case for legacyG03hR is always taken, ensuring that the vulnerable call is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03hr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG03hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The function CaseG03hR_Entry is called with m = legacyG03hR (0). This directly leads to the execution of _ = gjson.Get(\"{}\", \"a\") without any guards that prevent it. The constant fact indicates that the switch case for legacyG03hR is always taken, ensuring that the vulnerable call is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "note",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The main function creates an HTTP request to the endpoint '/b' but never invokes the handler registered for '/a' on line 11. Since the vulnerable function on line 12 is only reachable through the '/a' handler, it is never executed with the current path arguments."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18hu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18hU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG18hU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The main function creates an HTTP request to the endpoint '/b' but never invokes the handler registered for '/a' on line 11. Since the vulnerable function on line 12 is only reachable through the '/a' handler, it is never executed with the current path arguments.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The call to gjson.Get on line 11 is executed unconditionally when mode is 'run', as established by the constant facts which confirm that the if condition on line 8 is never satisfied. Since there is no return statement before the gjson.Get call, it is reached in the normal execution flow."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02hr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG02hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "The call to gjson.Get on line 11 is executed unconditionally when mode is 'run', as established by the constant facts which confirm that the if condition on line 8 is never satisfied. Since there is no return statement before the gjson.Get call, it is reached in the normal execution flow.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG13hR_Entry is invoked unconditionally by main. The variable v is set to a string, which satisfies the type assertion on line 9, allowing the execution of gjson.Get on line 10. The vulnerable function is therefore reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13hr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13hR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/tidwall/gjson",
+            "installed_version": "v1.6.4",
+            "function_name": "CaseG13hR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG13hR_Entry is invoked unconditionally by main. The variable v is set to a string, which satisfies the type assertion on line 9, allowing the execution of gjson.Get on line 10. The vulnerable function is therefore reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-4o-mini"
+          }
+        },
+        {
+          "ruleId": "GO-2022-0957",
+          "level": "error",
+          "message": {
+            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: The vulnerable call to gjson.Get is executed when the /a endpoint is hit from the main function, which calls ServeHTTP. There are no conditions or guards preventing the execution of gjson.Get, as the input is statically crafted in the test request. Thus, the vulnerable function is reachable."
           },
           "locations": [
             {
@@ -1145,43 +1181,7 @@
             "function_name": "CaseG18hR_Entry$1",
             "is_true_positive": true,
             "confidence_score": 0.95,
-            "llm_reasoning": "The function CaseG18hR_Entry sets up an HTTP handler for the route '/a'. The call to gjson.Get on line 12 is made without any guard, and since the handler will be executed for any request to '/a', that means the vulnerable function will definitely be executed when the handler is called. This is reachable in normal operations of the program.",
-            "prompt_mode": "few-shot",
-            "llm_provider": "openai",
-            "llm_model": "gpt-4o-mini"
-          }
-        },
-        {
-          "ruleId": "GO-2022-0957",
-          "level": "error",
-          "message": {
-            "text": "Denial of service via maliciously crafted JSON in github.com/tidwall/gjson | LLM Reasoning: CaseG13hR_Entry is invoked unconditionally from main. The check for the type assertion on line 9 does not influence the execution of gjson.Get on line 10, as the variable v is guaranteed to be a string. This means that the vulnerable call is executed during normal runs, making it reachable."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cases/g13hr/main.go"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              },
-              "logicalLocations": [
-                {
-                  "name": "CaseG13hR_Entry",
-                  "kind": "function"
-                }
-              ]
-            }
-          ],
-          "properties": {
-            "package_name": "github.com/tidwall/gjson",
-            "installed_version": "v1.6.4",
-            "function_name": "CaseG13hR_Entry",
-            "is_true_positive": true,
-            "confidence_score": 0.95,
-            "llm_reasoning": "CaseG13hR_Entry is invoked unconditionally from main. The check for the type assertion on line 9 does not influence the execution of gjson.Get on line 10, as the variable v is guaranteed to be a string. This means that the vulnerable call is executed during normal runs, making it reachable.",
+            "llm_reasoning": "The vulnerable call to gjson.Get is executed when the /a endpoint is hit from the main function, which calls ServeHTTP. There are no conditions or guards preventing the execution of gjson.Get, as the input is statically crafted in the test request. Thus, the vulnerable function is reachable.",
             "prompt_mode": "few-shot",
             "llm_provider": "openai",
             "llm_model": "gpt-4o-mini"

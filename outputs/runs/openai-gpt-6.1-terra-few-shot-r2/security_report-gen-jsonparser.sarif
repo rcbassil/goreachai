@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG17fR_Entry, which passes yesG17fR{} to runG17fR. The generic function invokes its Call method, and yesG17fR.Call unconditionally calls jsonparser.Delete at line 12. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17fr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17fR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "(yesG17fR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG17fR_Entry, which passes yesG17fR{} to runG17fR. The generic function invokes its Call method, and yesG17fR.Call unconditionally calls jsonparser.Delete at line 12. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12fu/main.go:10 `if limitG12fU() \u003e 10 {`: the branch to cases/g12fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12fu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG12fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12fu/main.go:10 `if limitG12fU() \u003e 10 {`: the branch to cases/g12fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG05fR_Entry, where x is 5, making x*x \u003e 0 true. The guard always permits the call to jsonparser.Delete on line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05fr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG05fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG05fR_Entry, where x is 5, making x*x \u003e 0 true. The guard always permits the call to jsonparser.Delete on line 10.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08fU_Entry: the branch to cases/g08fu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08fu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08fU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG08fU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08fU_Entry: the branch to cases/g08fu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG15fR_Entry, and the environment variable is unset in a normal run. os.Getenv therefore returns an empty string, satisfying the guard and executing jsonparser.Delete at line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15fr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG15fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG15fR_Entry, and the environment variable is unset in a normal run. os.Getenv therefore returns an empty string, satisfying the guard and executing jsonparser.Delete at line 10.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: The loop initializes i to 0 and requires i \u003c 0 to enter. That condition is false on the first check, so the loop body and jsonparser.Delete call on line 9 never execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04fu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG04fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The loop initializes i to 0 and requires i \u003c 0 to enter. That condition is false on the first check, so the loop body and jsonparser.Delete call on line 9 never execute.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG12fR_Entry, and limitG12fR returns 20, making the guard 20 \u003e 10 true. Therefore, jsonparser.Delete executes at line 11. The input's apparent simplicity does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12fr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG12fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG12fR_Entry, and limitG12fR returns 20, making the guard 20 \u003e 10 true. Therefore, jsonparser.Delete executes at line 11. The input's apparent simplicity does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: init sets enabledG11fR to true before main calls CaseG11fR_Entry. The guard at line 12 is therefore satisfied, and jsonparser.Delete executes at line 13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11fr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG11fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "init sets enabledG11fR to true before main calls CaseG11fR_Entry. The guard at line 12 is therefore satisfied, and jsonparser.Delete executes at line 13.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG16fR_Entry at line 17. The buffered channel receives a value before the select, so the receive case is ready and executes jsonparser.Delete at line 12. The default case is not selected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16fr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG16fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG16fR_Entry at line 17. The buffered channel receives a value before the select, so the receive case is ready and executes jsonparser.Delete at line 12. The default case is not selected.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02fu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02fu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG02fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02fu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main passes realG07fR to CaseG07fR_Entry, whose interface call dispatches to realG07fR.Run. That method calls jsonparser.Delete unconditionally. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07fr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07fR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "(realG07fR).Run",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main passes realG07fR to CaseG07fR_Entry, whose interface call dispatches to realG07fR.Run. That method calls jsonparser.Delete unconditionally. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main passes legacyG03fR to CaseG03fR_Entry. The constant fact confirms that this selects the legacyG03fR case, which calls jsonparser.Delete at line 17. The call is reachable regardless of the input's content."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03fr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG03fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main passes legacyG03fR to CaseG03fR_Entry. The constant fact confirms that this selects the legacyG03fR case, which calls jsonparser.Delete at line 17. The call is reachable regardless of the input's content.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG09fR_Entry, which invokes the closure f at line 12. The closure calls jsonparser.Delete unconditionally at line 9. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09fr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09fR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG09fR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG09fR_Entry, which invokes the closure f at line 12. The closure calls jsonparser.Delete unconditionally at line 9. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: CaseG06fU_Entry invokes handlers[\"b\"] at line 14, which selects the empty function. The jsonparser.Delete call is in the separate handler stored under \"a\", which is never invoked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06fu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06fU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG06fU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG06fU_Entry invokes handlers[\"b\"] at line 14, which selects the empty function. The jsonparser.Delete call is in the separate handler stored under \"a\", which is never invoked.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG13fR_Entry at line 14. The type assertion at line 9 succeeds because v contains a string, so jsonparser.Delete executes at line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13fr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG13fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG13fR_Entry at line 14. The type assertion at line 9 succeeds because v contains a string, so jsonparser.Delete executes at line 10.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: The handler registered for /a calls jsonparser.Delete unconditionally. CaseG18fR_Entry dispatches a GET request to /a through the same mux, so the handler and the vulnerable symbol execute. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18fr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18fR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG18fR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The handler registered for /a calls jsonparser.Delete unconditionally. CaseG18fR_Entry dispatches a GET request to /a through the same mux, so the handler and the vulnerable symbol execute. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main invokes CaseG15fU_Entry, but jsonparser.Delete is guarded by os.Getenv(\"GOREACHAI_BENCH_G15fU\") != \"\". In a normal run the variable is unset and reads as an empty string, so the guard is false and the call does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15fu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG15fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main invokes CaseG15fU_Entry, but jsonparser.Delete is guarded by os.Getenv(\"GOREACHAI_BENCH_G15fU\") != \"\". In a normal run the variable is unset and reads as an empty string, so the guard is false and the call does not execute.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main invokes CaseG14fU_Entry, and jsonparser.Delete executes when the program receives at least five command-line arguments. The call path does not constrain os.Args, so the guard can be satisfied."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14fu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG14fU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "main invokes CaseG14fU_Entry, and jsonparser.Delete executes when the program receives at least five command-line arguments. The call path does not constrain os.Args, so the guard can be satisfied.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main passes mode = \"run\" at line 14, so the mode == \"skip\" guard is false. Execution continues to jsonparser.Delete at line 11."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02fr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG02fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main passes mode = \"run\" at line 14, so the mode == \"skip\" guard is false. Execution continues to jsonparser.Delete at line 11.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01fU_Entry: the branch to cases/g01fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01fu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG01fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01fU_Entry: the branch to cases/g01fu/main.go:11 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: The fresh mux registers the handler only for /a, but its sole ServeHTTP call at line 14 dispatches a request for /b. That request does not match the registered handler, so jsonparser.Delete is never called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18fu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18fU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG18fU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The fresh mux registers the handler only for /a, but its sole ServeHTTP call at line 14 dispatches a request for /b. That request does not match the registered handler, so jsonparser.Delete is never called.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG04fR_Entry at line 13. Its loop runs once, executing jsonparser.Delete at line 9. The hardcoded input does not affect call reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04fr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG04fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG04fR_Entry at line 13. Its loop runs once, executing jsonparser.Delete at line 9. The hardcoded input does not affect call reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: CaseG16fU_Entry creates a fresh unbuffered channel with no sender or close operation. Its receive case is never ready, so the select takes the default branch and jsonparser.Delete at line 11 never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16fu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG16fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG16fU_Entry creates a fresh unbuffered channel with no sender or close operation. Its receive case is never ready, so the select takes the default branch and jsonparser.Delete at line 11 never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG06fR_Entry, which invokes handlers[\"a\"] at line 14. That map entry is the closure that calls jsonparser.Delete unconditionally at line 10. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06fr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06fR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG06fR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG06fR_Entry, which invokes handlers[\"a\"] at line 14. That map entry is the closure that calls jsonparser.Delete unconditionally at line 10. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG14fR_Entry, and in a normal run os.Args contains the program name, so len(os.Args) \u003e 0 and jsonparser.Delete executes. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14fr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG14fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG14fR_Entry, and in a normal run os.Args contains the program name, so len(os.Args) \u003e 0 and jsonparser.Delete executes. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03fu/main.go:16 `case legacyG03fU:`: the branch to cases/g03fu/main.go:17 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03fu/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG03fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03fu/main.go:16 `case legacyG03fU:`: the branch to cases/g03fu/main.go:17 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: init sets enabledG11fU to false before main runs. Main directly calls CaseG11fU_Entry, whose guard is therefore false, so jsonparser.Delete at line 13 does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11fu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG11fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.97,
+            "llm_reasoning": "init sets enabledG11fU to false before main runs. Main directly calls CaseG11fU_Entry, whose guard is therefore false, so jsonparser.Delete at line 13 does not execute.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05fu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05fu/main.go:10 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05fu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG05fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05fu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05fu/main.go:10 `_ = jsonparser.Delete([]byte(`{\"a\":1}`), \"a\")` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: At line 8, v contains an int, so the string type assertion at line 9 always fails. Its guarded call to jsonparser.Delete at line 10 never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13fu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13fU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG13fU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "At line 8, v contains an int, so the string type assertion at line 9 always fails. Its guarded call to jsonparser.Delete at line 10 never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG10fR_Entry, which invokes table[1] at line 14. That element is the closure that unconditionally calls jsonparser.Delete at line 11. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10fr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10fR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG10fR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG10fR_Entry, which invokes table[1] at line 14. That element is the closure that unconditionally calls jsonparser.Delete at line 11. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "note",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: CaseG10fU_Entry calls table[0] at line 14, which is the empty function. The closure containing jsonparser.Delete is table[1] and is not invoked, so the vulnerable call never executes on this path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10fu/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10fU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG10fU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG10fU_Entry calls table[0] at line 14, which is the empty function. The closure containing jsonparser.Delete is table[1] and is not invoked, so the vulnerable call never executes on this path.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: earlyG08fR is false, so the early return is skipped and the deferred function is registered. The panic at line 17 executes the defer; recover returns, and jsonparser.Delete is called at line 15."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08fr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08fR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG08fR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "earlyG08fR is false, so the early return is skipped and the deferred function is registered. The panic at line 17 executes the defer; recover returns, and jsonparser.Delete is called at line 15.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2026-4514",
+          "level": "error",
+          "message": {
+            "text": "Denial of service in github.com/buger/jsonparser | LLM Reasoning: main calls CaseG01fR_Entry, and enabledG01fR is true, so the guard always permits the jsonparser.Delete call at line 11. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01fr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01fR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/buger/jsonparser",
+            "installed_version": "v1.1.1",
+            "function_name": "CaseG01fR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG01fR_Entry, and enabledG01fR is true, so the guard always permits the jsonparser.Delete call at line 11. The hardcoded input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-6.1-terra",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}
