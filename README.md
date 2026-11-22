@@ -279,6 +279,16 @@ The run ids (R1-R12) are the ones `compare` and the charts use.
 
 ![Precision against recall](outputs/plots/generated/1_precision_recall_generated.png)
 
+**Improvement over govulncheck**, averaged over each model's four runs (two per prompt mode). govulncheck has 165 false positives, precision 0.55 and recall 1.00 on these cases.
+
+| Model            | Fewer false positives | Precision | Recall |
+| ---------------- | --------------------- | --------- | ------ |
+| gemini-3.8-flash | **94.5%**             | 0.96      | 1.00   |
+| gpt-6.1-terra    | 93.3%                 | 0.95      | 1.00   |
+| gpt-4o-mini      | 75.5%                 | 0.83      | 0.99   |
+
+"Fewer false positives" is the drop from govulncheck's 165 to the model's mean number of false positives. Recall is the mean over the four runs, so gpt-4o-mini's 0.99 comes from R7's seven misses.
+
 **What this shows**
 
 - **Precision is the gain.** govulncheck flags 165 of the 198 unreachable cases and clears 33. The hybrid clears 153-193 of them, depending on the model. With gemini-3.8-flash or gpt-6.1-terra it flags only 5-11.
