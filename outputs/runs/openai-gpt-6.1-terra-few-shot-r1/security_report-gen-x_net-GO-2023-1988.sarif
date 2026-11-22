@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The init function sets enabledG11aU to false, and main directly calls CaseG11aU_Entry. The guard at line 13 is therefore false, so html.Render at line 14 is not executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The init function sets enabledG11aU to false, and main directly calls CaseG11aU_Entry. The guard at line 13 is therefore false, so html.Render at line 14 is not executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG09aR_Entry, which unconditionally invokes the closure f at line 13. The closure calls html.Render at line 10 without a guard. The hardcoded text does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG09aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG09aR_Entry, which unconditionally invokes the closure f at line 13. The closure calls html.Render at line 10 without a guard. The hardcoded text does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: CaseG06aU_Entry stores the closure containing html.Render under key \"a\", but line 15 invokes only handlers[\"b\"], an empty closure. The closure under \"a\" is never invoked on this path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG06aU_Entry stores the closure containing html.Render under key \"a\", but line 15 invokes only handlers[\"b\"], an empty closure. The closure under \"a\" is never invoked on this path.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05au/main.go:10 `if x*x \u003c 0 {`: the branch to cases/g05au/main.go:11 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03au/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03au/main.go:17 `case legacyG03aU:`: the branch to cases/g03au/main.go:18 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: earlyG08aR is false, so the early return is skipped and the defer is registered. The panic at line 18 executes the deferred function, which recovers and then calls html.Render at line 16."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ar/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "earlyG08aR is false, so the early return is skipped and the defer is registered. The panic at line 18 executes the deferred function, which recovers and then calls html.Render at line 16.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main passes realG07aR to CaseG07aR_Entry, whose interface call dispatches to realG07aR.Run. The constant fact confirms that dispatch. Run calls html.Render unconditionally at line 13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07aR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(realG07aR).Run",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main passes realG07aR to CaseG07aR_Entry, whose interface call dispatches to realG07aR.Run. The constant fact confirms that dispatch. Run calls html.Render unconditionally at line 13.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG12aR_Entry, and limitG12aR returns 20, so the condition 20 \u003e 10 is always true. The html.Render call at line 12 executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG12aR_Entry, and limitG12aR returns 20, so the condition 20 \u003e 10 is always true. The html.Render call at line 12 executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG01aR_Entry, and enabledG01aR is true, so the guard always permits the html.Render call at line 12. The fixed text node does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG01aR_Entry, and enabledG01aR is true, so the guard always permits the html.Render call at line 12. The fixed text node does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08au/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG08aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08aU_Entry: the branch to cases/g08au/main.go:14 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02au/main.go:9 `if mode == \"skip\" {`: the branch to cases/g02au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG01aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01aU_Entry: the branch to cases/g01au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG10aR_Entry, which invokes table[1] at line 15. That entry is the closure containing the unguarded html.Render call at line 12, so the vulnerable symbol executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ar/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG10aR_Entry, which invokes table[1] at line 15. That entry is the closure containing the unguarded html.Render call at line 12, so the vulnerable symbol executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The init function sets enabledG11aR to true before main calls CaseG11aR_Entry. The guard at line 13 is therefore satisfied, and html.Render executes at line 14."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG11aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The init function sets enabledG11aR to true before main calls CaseG11aR_Entry. The guard at line 13 is therefore satisfied, and html.Render executes at line 14.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG15aR_Entry directly. In a normal run, GOREACHAI_BENCH_G15aR is unset, so os.Getenv returns an empty string and the guard permits the html.Render call at line 11."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG15aR_Entry directly. In a normal run, GOREACHAI_BENCH_G15aR is unset, so os.Getenv returns an empty string and the guard permits the html.Render call at line 11.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: CaseG18aR_Entry registers the handler for /a, then serves a GET request to /a at line 15. The matching handler calls html.Render unconditionally at line 13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG18aR_Entry registers the handler for /a, then serves a GET request to /a at line 15. The matching handler calls html.Render unconditionally at line 13.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG04aR_Entry at line 14. The loop starts with i = 0, so i \u003c 1 is true and html.Render executes once at line 10. The static text node does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG04aR_Entry at line 14. The loop starts with i = 0, so i \u003c 1 is true and html.Render executes once at line 10. The static text node does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main passes mode = \"run\", so the mode == \"skip\" guard does not return. Execution continues to html.Render at line 12."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG02aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main passes mode = \"run\", so the mode == \"skip\" guard does not return. Execution continues to html.Render at line 12.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12au/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG12aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12au/main.go:11 `if limitG12aU() \u003e 10 {`: the branch to cases/g12au/main.go:12 `_ = html.Render(\u0026bytes.Buffer{}, \u0026html.Node{Type: html.TextNode, Data: \"x\"})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The handler containing html.Render is registered for /a, but line 15 dispatches a request to /b. The new ServeMux has no matching /b handler, so it does not invoke the closure and html.Render never executes on this path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18au/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18aU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG18aU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The handler containing html.Render is registered for /a, but line 15 dispatches a request to /b. The new ServeMux has no matching /b handler, so it does not invoke the closure and html.Render never executes on this path.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG13aU_Entry, but v contains an int, so the string type assertion at line 10 fails and ok is false. The guarded html.Render call at line 11 never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG13aU_Entry, but v contains an int, so the string type assertion at line 10 fails and ok is false. The guarded html.Render call at line 11 never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: CaseG10aU_Entry invokes table[0] at line 15, which is the empty function. html.Render is inside table[1], which is never invoked in the shown entry-point path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10au/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10aU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG10aU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG10aU_Entry invokes table[0] at line 15, which is the empty function. html.Render is inside table[1], which is never invoked in the shown entry-point path.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG13aR_Entry. The interface v contains a string, so the type assertion succeeds and html.Render executes at line 11."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG13aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG13aR_Entry. The interface v contains a string, so the type assertion succeeds and html.Render executes at line 11.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG16aR_Entry. The buffered channel receives a value before the select, so the receive case is ready and html.Render executes at line 13. The default case is not selected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG16aR_Entry. The buffered channel receives a value before the select, so the receive case is ready and html.Render executes at line 13. The default case is not selected.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: At line 23, main passes legacyG03aR to CaseG03aR_Entry. The switch therefore selects the legacy case and executes html.Render at line 18. The constant fact confirms this branch is taken."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ar/main.go"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG03aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "At line 23, main passes legacyG03aR to CaseG03aR_Entry. The switch therefore selects the legacy case and executes html.Render at line 18. The constant fact confirms this branch is taken.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG17aR_Entry, which passes yesG17aR{} to runG17aR. The generic function invokes its Call method, which calls html.Render without a guard. The fixed text input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17ar/main.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17aR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "(yesG17aR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG17aR_Entry, which passes yesG17aR{} to runG17aR. The generic function invokes its Call method, which calls html.Render without a guard. The fixed text input does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main invokes CaseG15aU_Entry, but html.Render is guarded by GOREACHAI_BENCH_G15aU being nonempty. In a normal run the variable is unset, so the guard is false and the call does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG15aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main invokes CaseG15aU_Entry, but html.Render is guarded by GOREACHAI_BENCH_G15aU being nonempty. In a normal run the variable is unset, so the guard is false and the call does not execute.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG06aR_Entry, which invokes handlers[\"a\"] at line 15. That map entry is the closure that calls html.Render unconditionally at line 11. The hardcoded text does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ar/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06aR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG06aR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG06aR_Entry, which invokes handlers[\"a\"] at line 15. That map entry is the closure that calls html.Render unconditionally at line 11. The hardcoded text does not affect reachability.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG14aU_Entry, and html.Render executes when the program receives at least five command-line arguments. The code does not establish that this guard is always false."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14au/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.97,
+            "llm_reasoning": "main calls CaseG14aU_Entry, and html.Render executes when the program receives at least five command-line arguments. The code does not establish that this guard is always false.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG05aR_Entry, where x is 5, so x*x \u003e 0 is always true. The html.Render call at line 11 therefore executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ar/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG05aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG05aR_Entry, where x is 5, so x*x \u003e 0 is always true. The html.Render call at line 11 therefore executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The newly created unbuffered channel has no sender and is never closed. The receive case cannot proceed, so the select always takes the default branch. html.Render at line 12 never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG16aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The newly created unbuffered channel has no sender and is never closed. The receive case cannot proceed, so the select always takes the default branch. html.Render at line 12 never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "error",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: main calls CaseG14aR_Entry directly. In a normal run, os.Args contains the program name, so len(os.Args) \u003e 0 and html.Render executes at line 11."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ar/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14aR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG14aR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG14aR_Entry directly. In a normal run, os.Args contains the program name, so len(os.Args) \u003e 0 and html.Render executes at line 11.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2023-1988",
+          "level": "note",
+          "message": {
+            "text": "Improper rendering of text nodes in golang.org/x/net/html | LLM Reasoning: The loop initializes i to 0 and tests i \u003c 0, which is false immediately. Its body never runs, so html.Render at line 10 is never called, even though main invokes CaseG04aU_Entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04au/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04aU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/net",
+            "installed_version": "v0.10.0",
+            "function_name": "CaseG04aU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The loop initializes i to 0 and tests i \u003c 0, which is false immediately. Its body never runs, so html.Render at line 10 is never called, even though main invokes CaseG04aU_Entry.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-6.1-terra",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

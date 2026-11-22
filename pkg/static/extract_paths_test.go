@@ -4,9 +4,15 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"golang.org/x/tools/go/callgraph/cha"
+	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/go/ssa"
+	"golang.org/x/tools/go/ssa/ssautil"
 )
 
 func intConst(v int64) *ssa.Const {
@@ -68,5 +74,103 @@ func TestFoldCallRequiresDefersAndRecoverToBeAbsent(t *testing.T) {
 	call := &ssa.Call{Call: ssa.CallCommon{Value: &ssa.Parameter{}}}
 	if got := evalConst(call, nil); got != nil {
 		t.Fatalf("dynamic call must be unknown, got %v", got)
+	}
+}
+
+// candidatesFor builds a throwaway module holding vuln/vuln.go and main.go, and runs the
+// extractor over it the way main() does, with the target module "example.com/t/vuln".
+func candidatesFor(t *testing.T, mainSrc string) []SSACandidate {
+	t.Helper()
+	dir := t.TempDir()
+	files := map[string]string{
+		"go.mod":       "module example.com/t\n\ngo 1.21\n",
+		"vuln/vuln.go": "package vuln\n\nfunc Do() {}\n",
+		"main.go":      mainSrc,
+	}
+	for name, body := range files {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pkgs, err := packages.Load(&packages.Config{Mode: packages.LoadAllSyntax, Dir: dir, Fset: token.NewFileSet()}, "./...")
+	if err != nil || packages.PrintErrors(pkgs) > 0 {
+		t.Fatalf("loading the test module: %v", err)
+	}
+	prog, _ := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
+	prog.Build()
+	an := newAnalysis(prog, dir, "example.com/t/vuln")
+	an.run()
+	return extractReachability(prog, cha.CallGraph(prog), dir, "example.com/t/vuln", an)
+}
+
+func interfaceFacts(c SSACandidate) []string {
+	var out []string
+	for _, f := range c.ConstantFacts {
+		if strings.Contains(f, "interface call") {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+const ifaceHeader = `package main
+
+import (
+	"os"
+
+	"example.com/t/vuln"
+)
+
+type runner interface{ Run() }
+type realImpl struct{}
+type noopImpl struct{}
+
+func (realImpl) Run() { vuln.Do() }
+func (noopImpl) Run() {}
+
+func entry(r runner) { r.Run() }
+`
+
+func TestInterfaceCallResolvesToTheOnlyConstructedImplementation(t *testing.T) {
+	cands := candidatesFor(t, ifaceHeader+"func main() { entry(realImpl{}); _ = os.Args }\n")
+	for _, c := range cands {
+		if !strings.Contains(c.FunctionName, "realImpl") {
+			continue
+		}
+		facts := interfaceFacts(c)
+		if len(facts) != 1 || !strings.Contains(facts[0], "can only reach (realImpl).Run") || !strings.Contains(facts[0], "only implementation") {
+			t.Fatalf("want one fact naming (realImpl).Run as the only implementation, got %q", facts)
+		}
+		return
+	}
+	t.Fatalf("no candidate for realImpl.Run in %+v", cands)
+}
+
+func TestInterfaceCallListsEveryConstructedImplementation(t *testing.T) {
+	src := ifaceHeader + "func main() {\n\tif len(os.Args) > 1 {\n\t\tentry(noopImpl{})\n\t}\n\tentry(realImpl{})\n}\n"
+	for _, c := range candidatesFor(t, src) {
+		if !strings.Contains(c.FunctionName, "realImpl") {
+			continue
+		}
+		facts := interfaceFacts(c)
+		if len(facts) != 1 || !strings.Contains(facts[0], "one of these implementations") ||
+			!strings.Contains(facts[0], "(noopImpl).Run") || !strings.Contains(facts[0], "(realImpl).Run") {
+			t.Fatalf("want one fact listing both implementations, got %q", facts)
+		}
+		return
+	}
+	t.Fatal("no candidate for realImpl.Run")
+}
+
+func TestPlainCallGetsNoInterfaceFact(t *testing.T) {
+	src := "package main\n\nimport \"example.com/t/vuln\"\n\nfunc helper() { vuln.Do() }\n\nfunc main() { helper() }\n"
+	for _, c := range candidatesFor(t, src) {
+		if len(interfaceFacts(c)) != 0 {
+			t.Fatalf("a direct call is not an interface call, got %q", c.ConstantFacts)
+		}
 	}
 }

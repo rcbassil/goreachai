@@ -221,57 +221,70 @@ A scorable case whose module was run but that has **no finding at all** in its S
 
 ## Results
 
-### Generated set (396 cases, `gpt-4o-mini`, 4 runs)
+### Generated set (396 cases, 3 models, 12 runs)
 
-Two runs per prompt mode, each scoring all 396 cases (198 reachable, 198 unreachable, in 198 minimal pairs). Regenerate with:
+Three models, each run twice per prompt mode, every run scoring all 396 cases (198 reachable, 198 unreachable, in 198 minimal pairs). Regenerate with:
 
 ```bash
-python3 scripts/benchmark.py run --set generated --model gpt-4o-mini --prompt-mode zero-shot,few-shot --repeat 2
+python3 scripts/benchmark.py run --set generated \
+  --model gemini:gemini-3.8-flash,openai:gpt-4o-mini,openai:gpt-6.1-terra \
+  --prompt-mode zero-shot,few-shot --repeat 2
 python3 scripts/benchmark.py compare --set generated --plots outputs/plots/generated
 ```
 
-| 396 cases                  | TP  | FP  | FN  | TN  | Precision | Recall   |
-| -------------------------- | --- | --- | --- | --- | --------- | -------- |
-| govulncheck                | 198 | 165 | 0   | 33  | 0.55      | **1.00** |
-| Hybrid, few-shot, run 1    | 192 | 38  | 6   | 160 | 0.83      | 0.97     |
-| Hybrid, few-shot, run 2    | 191 | 41  | 7   | 157 | 0.82      | 0.96     |
-| Hybrid, zero-shot, run 1   | 192 | 36  | 6   | 162 | 0.84      | 0.97     |
-| Hybrid, zero-shot, run 2   | 191 | 33  | 7   | 165 | **0.85**  | 0.96     |
+The run ids (R1-R12) are the ones `compare` and the charts use.
 
-![Confusion matrices](outputs/plots/generated/6_confusion_matrix_generated.png)
+| Run | Contender                   | TP  | FP  | FN  | TN  | Precision | Recall   |
+| --- | --------------------------- | --- | --- | --- | --- | --------- | -------- |
+|     | govulncheck                 | 198 | 165 | 0   | 33  | 0.55      | **1.00** |
+| R1  | gemini-3.8-flash, few-shot  | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+| R2  | gemini-3.8-flash, few-shot  | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+| R3  | gemini-3.8-flash, zero-shot | 198 | 9   | 0   | 189 | 0.96      | **1.00** |
+| R4  | gemini-3.8-flash, zero-shot | 198 | 5   | 0   | 193 | **0.98**  | **1.00** |
+| R5  | gpt-4o-mini, few-shot       | 198 | 42  | 0   | 156 | 0.82      | **1.00** |
+| R6  | gpt-4o-mini, few-shot       | 198 | 45  | 0   | 153 | 0.81      | **1.00** |
+| R7  | gpt-4o-mini, zero-shot      | 191 | 36  | 7   | 162 | 0.84      | 0.96     |
+| R8  | gpt-4o-mini, zero-shot      | 198 | 39  | 0   | 159 | 0.84      | **1.00** |
+| R9  | gpt-6.1-terra, few-shot     | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+| R10 | gpt-6.1-terra, few-shot     | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+| R11 | gpt-6.1-terra, zero-shot    | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+| R12 | gpt-6.1-terra, zero-shot    | 198 | 11  | 0   | 187 | 0.95      | **1.00** |
+
+![Precision against recall](outputs/plots/generated/1_precision_recall_generated.png)
 
 **What this shows**
 
-- **Precision is the gain.** govulncheck flags 165 of the 198 unreachable cases and clears 33. The hybrid flags 33-41 of them and clears 157-165.
-- **It costs some recall.** govulncheck finds all 198 reachable cases, because it flags any case whose symbol is called. The hybrid misses 6-7 of them per run. In security triage a miss is usually worse than a false positive, so these are the numbers to watch.
-- **Much of the clearing needs no model.** Constant propagation proves 66 of the unreachable cases unreachable before any LLM call (six mechanisms x 11 symbols), and is right in every run. The hybrid clears 157-165 in total. A further 33 cases (three mechanisms) leave no candidate function at all, so the pipeline reports nothing for them and they are scored as not flagged.
-- **Few-shot and zero-shot are not separable here.** The two runs of one configuration differ by 3-8 cases, as much as the gap between the two configurations (36 and 33 false positives for zero-shot, 38 and 41 for few-shot). Per pair, 150-158 of 198 pairs are answered correctly on both twins, and no run gives inverted answers (reachable twin cleared and unreachable twin flagged).
+- **Precision is the gain.** govulncheck flags 165 of the 198 unreachable cases and clears 33. The hybrid clears 153-193 of them, depending on the model. With gemini-3.8-flash or gpt-6.1-terra it flags only 5-11.
+- **Recall is almost free.** govulncheck finds all 198 reachable cases, because it flags any case whose symbol is called. The hybrid does too in 11 of 12 runs. The one exception is R7 (gpt-4o-mini, zero-shot), which missed 7 reachable cases, all in `env-guard`; its second run (R8) missed none. In security triage a miss is usually worse than a false positive, so this is the number to watch.
+- **The model matters more than the prompt.** gemini-3.8-flash and gpt-6.1-terra reach precision 0.95-0.98 in every run, and gpt-4o-mini 0.81-0.84. Within a model, few-shot and zero-shot differ by little: gpt-6.1-terra gives identical results in all four runs, and gemini-3.8-flash's two zero-shot runs differ from each other by 4 cases (9 and 5 false positives).
+- **Much of the clearing needs no model.** Constant propagation proves 66 of the unreachable cases unreachable before any LLM call (six mechanisms x 11 symbols), and is right in every run. A further 33 cases (three mechanisms) leave no candidate function at all, so the pipeline reports nothing for them and they are scored as not flagged. The LLM clears the remaining 54-94, and that is the part that varies between models.
+- **No run answers a pair backwards.** Per pair, 187-193 of 198 pairs are answered correctly on both twins for gemini-3.8-flash and gpt-6.1-terra, and 153-159 for gpt-4o-mini. The rest are pairs where the model flags both twins, except R7's 7, where it clears both.
 
 ![Verdict sources for the unreachable cases](outputs/plots/generated/3_verdict_sources_generated.png)
 
-**Where the hybrid is wrong**, summed over the four runs (44 run-cases per mechanism and twin):
+**Where the hybrid is wrong**, summed over the four runs of each model (44 run-cases per mechanism and twin):
 
-| Mechanism           | Wrongly flagged (unreachable) | Missed (reachable) | What the cases are                                                           |
-| ------------------- | ----------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `os-args`           | 41                            | 0                  | A guard on `len(os.Args)`; depends on what counts as a normal run            |
-| `select-default`    | 37                            | 0                  | A `select` with a default case                                               |
-| `http-served`       | 25                            | 0                  | A handler reached only if it is served                                       |
-| `env-guard`         | 23                            | 9                  | A guard on an environment variable; the 9 misses are all in zero-shot runs   |
-| `func-table`        | 13                            | 0                  | A function chosen from a table                                               |
-| `type-assert`       | 8                             | 0                  | A type assertion                                                             |
-| `iface-impl`        | 0                             | 16                 | The caller passes an implementation; 13 of the 16 misses are in few-shot runs |
-| `map-lookup`        | 1                             | 0                  |                                                                              |
-| `closure-overwrite` | 0                             | 1                  |                                                                              |
+| Mechanism        | gemini-3.8-flash | gpt-6.1-terra | gpt-4o-mini          | What the cases are                                                |
+| ---------------- | ---------------- | ------------- | -------------------- | ----------------------------------------------------------------- |
+| `os-args`        | 36 flagged       | 44 flagged    | 44 flagged           | A guard on `len(os.Args)`; depends on what counts as a normal run |
+| `select-default` | 0                | 0             | 41 flagged           | A `select` with a default case                                    |
+| `http-served`    | 0                | 0             | 29 flagged           | A handler reached only if it is served                            |
+| `env-guard`      | 0                | 0             | 24 flagged, 7 missed | A guard on an environment variable; the 7 misses are all in R7    |
+| `func-table`     | 0                | 0             | 16 flagged           | A function chosen from a table                                    |
+| `type-assert`    | 0                | 0             | 8 flagged            | A type assertion                                                  |
 
-Every other mechanism is right in all four runs. In the `iface-impl` misses the model reasons about an empty implementation elsewhere in the file instead of the one `main` passes. In the `env-guard` misses it says the variable is unset and the condition satisfied, then answers "not reachable" anyway. I have not examined the `select-default`, `http-served`, `func-table` and `type-assert` false positives case by case.
+"Flagged" is an unreachable case the hybrid wrongly reports; "missed" is a reachable case it clears. Every other mechanism is right in all twelve runs.
+
+The `os-args` cases are the whole of gpt-6.1-terra's errors and nearly all of gemini-3.8-flash's: the unreachable twin only runs when the program is started with more than five arguments, and almost every run flags it. Only gemini-3.8-flash's zero-shot runs clear some (2 of 11 in R3, 6 of 11 in R4). Whether that is a model error depends on what counts as a normal run, and the ground truth takes a run with no extra arguments as the normal one. gpt-4o-mini adds four more mechanisms that the other two models get right. I have not examined these false positives case by case.
 
 ![Wrong answers by mechanism](outputs/plots/generated/5_generated_by_mechanism.png)
 
+![Confusion matrices](outputs/plots/generated/6_confusion_matrix_generated.png)
+
 ### Reading these results
 
-- The hybrid removes most of govulncheck's false positives and gives up a few percent of recall.
-- The numbers come from one model (`gpt-4o-mini`) and two runs per configuration. A stronger or different model, and more repeats, would be needed before ranking few-shot against zero-shot.
-- The cases are written by the author of the tool, so the mechanisms in them are the ones the author thought of. They measure how the tool behaves on those mechanisms, not how often they occur in real code.
+- The hybrid removes most of govulncheck's false positives and, in 11 of 12 runs, loses no true positive.
+- Two runs per configuration is enough to see that gemini-3.8-flash and gpt-6.1-terra beat gpt-4o-mini by a wide margin. It is not enough to rank few-shot against zero-shot, or gemini-3.8-flash against gpt-6.1-terra.
 
 ## Repository layout
 

@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable call ssh.Dial is guarded by `if len(os.Args) \u003e 5`. Command-line arguments constitute dynamic runtime input. Because a call that executes with different input is reachable, and the guard is not an impossible condition or a constant false flag, the branch can execute when command-line arguments are provided."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14bu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG14bU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.95,
+            "llm_reasoning": "The vulnerable call ssh.Dial is guarded by `if len(os.Args) \u003e 5`. Command-line arguments constitute dynamic runtime input. Because a call that executes with different input is reachable, and the guard is not an impossible condition or a constant false flag, the branch can execute when command-line arguments are provided.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03bu/main.go:16 `case legacyG03bU:`: the branch to cases/g03bu/main.go:17 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03bu/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG03bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03bu/main.go:16 `case legacyG03bU:`: the branch to cases/g03bu/main.go:17 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are m = 1.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The init() function automatically executes before main() and sets enabledG11bR = true. When main invokes CaseG11bR_Entry, the condition if enabledG11bR evaluates to true, executing the vulnerable call to ssh.Dial unconditionally on line 13. The call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11br/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG11bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The init() function automatically executes before main() and sets enabledG11bR = true. When main invokes CaseG11bR_Entry, the condition if enabledG11bR evaluates to true, executing the vulnerable call to ssh.Dial unconditionally on line 13. The call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: main instantiates realG07bR and passes it to CaseG07bR_Entry, which executes r.Run(). (realG07bR).Run unconditionally executes ssh.Dial without any guards or early returns. The vulnerable package function is reached during normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07br/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07bR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "(realG07bR).Run",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "main instantiates realG07bR and passes it to CaseG07bR_Entry, which executes r.Run(). (realG07bR).Run unconditionally executes ssh.Dial without any guards or early returns. The vulnerable package function is reached during normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG01bR_Entry is called directly from main. Inside CaseG01bR_Entry, the guard condition enabledG01bR is a boolean constant set to true, making the branch unconditional. Therefore, ssh.Dial and ssh.InsecureIgnoreHostKey are executed upon running the program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01br/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG01bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG01bR_Entry is called directly from main. Inside CaseG01bR_Entry, the guard condition enabledG01bR is a boolean constant set to true, making the branch unconditional. Therefore, ssh.Dial and ssh.InsecureIgnoreHostKey are executed upon running the program.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01bU_Entry: the branch to cases/g01bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01bu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG01bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01bU_Entry: the branch to cases/g01bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In Go, os.Args always contains at least one element (os.Args[0], the executable path or name). Therefore, len(os.Args) \u003e 0 is always true under normal execution, and ssh.Dial is executed unconditionally when CaseG14bR_Entry runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14br/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG14bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "In Go, os.Args always contains at least one element (os.Args[0], the executable path or name). Therefore, len(os.Args) \u003e 0 is always true under normal execution, and ssh.Dial is executed unconditionally when CaseG14bR_Entry runs.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02bu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02bu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG02bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02bu/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function containing the vulnerable call (`ssh.Dial`) is the closure defined at index 1 of the local slice `table` in `CaseG10bU_Entry`. At line 14, `CaseG10bU_Entry` only invokes `table[0]()`, which is the empty closure defined at line 9. The closure at index 1 is never invoked and does not escape the function, making the vulnerable call provably unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10bu/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10bU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG10bU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The function containing the vulnerable call (`ssh.Dial`) is the closure defined at index 1 of the local slice `table` in `CaseG10bU_Entry`. At line 14, `CaseG10bU_Entry` only invokes `table[0]()`, which is the empty closure defined at line 9. The closure at index 1 is never invoked and does not escape the function, making the vulnerable call provably unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: main calls CaseG03bR_Entry passing legacyG03bR (value 0). In CaseG03bR_Entry, the switch statement matches case legacyG03bR, executing ssh.Dial on line 17 unconditionally for that branch. The constant facts confirm this branch is taken. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03br/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG03bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG03bR_Entry passing legacyG03bR (value 0). In CaseG03bR_Entry, the switch statement matches case legacyG03bR, executing ssh.Dial on line 17 unconditionally for that branch. The constant facts confirm this branch is taken. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: A buffered channel of capacity 1 is created and populated with an element immediately before the select statement. In Go, the default case in a select is only chosen if none of the communication cases can proceed without blocking. Because `ch` has a value ready to be received, `case \u003c-ch:` can proceed and is selected, leading directly to the execution of `ssh.Dial`. Therefore, the vulnerable call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16br/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG16bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "A buffered channel of capacity 1 is created and populated with an element immediately before the select statement. In Go, the default case in a select is only chosen if none of the communication cases can proceed without blocking. Because `ch` has a value ready to be received, `case \u003c-ch:` can proceed and is selected, leading directly to the execution of `ssh.Dial`. Therefore, the vulnerable call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: x is assigned the constant value 5, making x*x \u003e 0 (25 \u003e 0) strictly true. The constant fact confirms that this branch is always taken, leading directly to the execution of ssh.Dial at line 10. The vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05br/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG05bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "x is assigned the constant value 5, making x*x \u003e 0 (25 \u003e 0) strictly true. The constant fact confirms that this branch is always taken, leading directly to the execution of ssh.Dial at line 10. The vulnerable symbol is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In a normal run without special environment variables, os.Getenv(\"GOREACHAI_BENCH_G15bR\") returns the empty string (\"\"). The condition os.Getenv(\"GOREACHAI_BENCH_G15bR\") == \"\" evaluates to true, so the body of the if statement executes unconditionally and calls ssh.Dial. The vulnerable symbol is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15br/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG15bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "In a normal run without special environment variables, os.Getenv(\"GOREACHAI_BENCH_G15bR\") returns the empty string (\"\"). The condition os.Getenv(\"GOREACHAI_BENCH_G15bR\") == \"\" evaluates to true, so the body of the if statement executes unconditionally and calls ssh.Dial. The vulnerable symbol is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The anonymous handler CaseG18bU_Entry$1 containing the ssh.Dial call is registered on the ServeMux exclusively for route \"/a\". In CaseG18bU_Entry at line 14, ServeHTTP is called with a request targeting path \"/b\" (httptest.NewRequest(\"GET\", \"/b\", nil)). Because the mux route \"/a\" does not match request path \"/b\", the handler is never invoked and the function terminates. Therefore, the vulnerable call provably never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18bu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18bU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG18bU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The anonymous handler CaseG18bU_Entry$1 containing the ssh.Dial call is registered on the ServeMux exclusively for route \"/a\". In CaseG18bU_Entry at line 14, ServeHTTP is called with a request targeting path \"/b\" (httptest.NewRequest(\"GET\", \"/b\", nil)). Because the mux route \"/a\" does not match request path \"/b\", the handler is never invoked and the function terminates. Therefore, the vulnerable call provably never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG09bR_Entry defines closure f (CaseG09bR_Entry$1) and invokes f() unconditionally on line 12. main invokes CaseG09bR_Entry() on line 15. Inside the closure at line 9, ssh.Dial and ssh.InsecureIgnoreHostKey are executed directly without any guards or early returns. The call path is fully reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09br/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09bR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG09bR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG09bR_Entry defines closure f (CaseG09bR_Entry$1) and invokes f() unconditionally on line 12. main invokes CaseG09bR_Entry() on line 15. Inside the closure at line 9, ssh.Dial and ssh.InsecureIgnoreHostKey are executed directly without any guards or early returns. The call path is fully reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The call to ssh.Dial is enclosed in a guard `os.Getenv(\"GOREACHAI_BENCH_G15bU\") != \"\"`. In a normal run, unset environment variables evaluate to the empty string, and nothing in the program sets this variable. The condition `\"\" != \"\"` is always false, making the branch closed and the vulnerable call provably unreachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15bu/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG15bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The call to ssh.Dial is enclosed in a guard `os.Getenv(\"GOREACHAI_BENCH_G15bU\") != \"\"`. In a normal run, unset environment variables evaluate to the empty string, and nothing in the program sets this variable. The condition `\"\" != \"\"` is always false, making the branch closed and the vulnerable call provably unreachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In CaseG06bU_Entry, the closure containing the vulnerable call to ssh.Dial is stored under key 'a' in a locally scoped map. The function only invokes handlers['b']() at line 14 and immediately returns. Because the map does not escape and handlers['a'] is never called, the closure CaseG06bU_Entry$1 provably never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06bu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06bU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG06bU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "In CaseG06bU_Entry, the closure containing the vulnerable call to ssh.Dial is stored under key 'a' in a locally scoped map. The function only invokes handlers['b']() at line 14 and immediately returns. Because the map does not escape and handlers['a'] is never called, the closure CaseG06bU_Entry$1 provably never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG18bR_Entry registers an HTTP handler closure for path \"/a\" on a ServeMux and immediately dispatches a request to \"/a\" using mux.ServeHTTP. The ServeMux routes the request to the closure, which unconditionally executes ssh.Dial. The vulnerable call is fully reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18br/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18bR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG18bR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "CaseG18bR_Entry registers an HTTP handler closure for path \"/a\" on a ServeMux and immediately dispatches a request to \"/a\" using mux.ServeHTTP. The ServeMux routes the request to the closure, which unconditionally executes ssh.Dial. The vulnerable call is fully reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG06bR_Entry defines a map of handler functions where key 'a' points to the closure containing ssh.Dial. CaseG06bR_Entry explicitly and unconditionally executes handlers[\"a\"]() at line 14, and main invokes CaseG06bR_Entry. There are no guards, flags, or early returns blocking execution. Therefore, the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06br/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06bR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG06bR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG06bR_Entry defines a map of handler functions where key 'a' points to the closure containing ssh.Dial. CaseG06bR_Entry explicitly and unconditionally executes handlers[\"a\"]() at line 14, and main invokes CaseG06bR_Entry. There are no guards, flags, or early returns blocking execution. Therefore, the vulnerable symbol is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG12bR_Entry is called directly from main. Inside CaseG12bR_Entry, the condition limitG12bR() \u003e 10 evaluates to 20 \u003e 10, which is statically true as confirmed by the constant facts. Therefore, the branch containing ssh.Dial unconditionally executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12br/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG12bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG12bR_Entry is called directly from main. Inside CaseG12bR_Entry, the condition limitG12bR() \u003e 10 evaluates to 20 \u003e 10, which is statically true as confirmed by the constant facts. Therefore, the branch containing ssh.Dial unconditionally executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08bU_Entry: the branch to cases/g08bu/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08bu/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08bU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG08bU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08bU_Entry: the branch to cases/g08bu/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable call to ssh.Dial at line 13 is guarded by 'if enabledG11bU'. In the init function at line 9, enabledG11bU is explicitly set to false, and nothing modifies it to true. Consequently, the condition is always false and the vulnerable call never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11bu/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG11bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The vulnerable call to ssh.Dial at line 13 is guarded by 'if enabledG11bU'. In the init function at line 9, enabledG11bU is explicitly set to false, and nothing modifies it to true. Consequently, the condition is always false and the vulnerable call never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12bu/main.go:10 `if limitG12bU() \u003e 10 {`: the branch to cases/g12bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12bu/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG12bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12bu/main.go:10 `if limitG12bU() \u003e 10 {`: the branch to cases/g12bu/main.go:11 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05bu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05bu/main.go:10 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05bu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG05bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05bu/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05bu/main.go:10 `_, _ = ssh.Dial(\"tcp\", \"127.0.0.1:1\", \u0026ssh.ClientConfig{HostKeyCallback: ssh.InsecureIgnoreHostKey()})` is never taken because a constant condition.",
+            "prompt_mode": "few-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The function CaseG04bR_Entry is invoked directly by main. Inside CaseG04bR_Entry, the loop executes for one iteration (i = 0; i \u003c 1), calling ssh.Dial and ssh.InsecureIgnoreHostKey unconditionally. There are no blocking guards, early returns, or dead code paths preventing execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04br/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG04bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The function CaseG04bR_Entry is invoked directly by main. Inside CaseG04bR_Entry, the loop executes for one iteration (i = 0; i \u003c 1), calling ssh.Dial and ssh.InsecureIgnoreHostKey unconditionally. There are no blocking guards, early returns, or dead code paths preventing execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The vulnerable call to ssh.Dial is inside a loop `for i := 0; i \u003c 0; i++`. Since `i` is initialized to 0, the loop condition `0 \u003c 0` is immediately false, so the loop body never executes in any run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04bu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG04bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The vulnerable call to ssh.Dial is inside a loop `for i := 0; i \u003c 0; i++`. Since `i` is initialized to 0, the loop condition `0 \u003c 0` is immediately false, so the loop body never executes in any run.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: main calls CaseG02bR_Entry with mode = \"run\". The early return guard checks if mode == \"skip\", which evaluates to false. Execution proceeds directly to line 11, where ssh.Dial is invoked. Therefore, the vulnerable symbol is executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02br/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG02bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "main calls CaseG02bR_Entry with mode = \"run\". The early return guard checks if mode == \"skip\", which evaluates to false. Execution proceeds directly to line 11, where ssh.Dial is invoked. Therefore, the vulnerable symbol is executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The entry point main calls CaseG17bR_Entry, which invokes the generic function runG17bR with an instance of yesG17bR. Inside runG17bR, t.Call() dispatches directly to (yesG17bR).Call(), which executes ssh.Dial unconditionally. The vulnerable symbol is reachable on normal execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17br/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17bR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "(yesG17bR).Call",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "The entry point main calls CaseG17bR_Entry, which invokes the generic function runG17bR with an instance of yesG17bR. Inside runG17bR, t.Call() dispatches directly to (yesG17bR).Call(), which executes ssh.Dial unconditionally. The vulnerable symbol is reachable on normal execution.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: The channel `ch` is created as an unbuffered channel locally inside `CaseG16bU_Entry` (`ch := make(chan int)`). No other goroutines or references to `ch` exist, so nothing can ever send to or close `ch`. In the non-blocking `select` statement with a `default` case, `case \u003c-ch` will always block and can never be selected; execution provably always takes the `default:` branch. Thus, the call to `ssh.Dial` on line 11 is dead code and never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16bu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG16bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The channel `ch` is created as an unbuffered channel locally inside `CaseG16bU_Entry` (`ch := make(chan int)`). No other goroutines or references to `ch` exist, so nothing can ever send to or close `ch`. In the non-blocking `select` statement with a `default` case, `case \u003c-ch` will always block and can never be selected; execution provably always takes the `default:` branch. Thus, the call to `ssh.Dial` on line 11 is dead code and never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: CaseG10bR_Entry initializes a slice of functions and explicitly calls table[1](), which executes the anonymous closure containing ssh.Dial. The main function unconditionally calls CaseG10bR_Entry, so the call path is fully executable without any guards or conditions blocking it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10br/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10bR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG10bR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "CaseG10bR_Entry initializes a slice of functions and explicitly calls table[1](), which executes the anonymous closure containing ssh.Dial. The main function unconditionally calls CaseG10bR_Entry, so the call path is fully executable without any guards or conditions blocking it.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In CaseG13bR_Entry, the variable v is initialized directly as an interface{} holding the string \"x\". The type assertion v.(string) always succeeds (ok is true), causing the if block to execute. Inside the branch, ssh.Dial is invoked. Since main calls CaseG13bR_Entry unconditionally, the vulnerable package call is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13br/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13bR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG13bR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "In CaseG13bR_Entry, the variable v is initialized directly as an interface{} holding the string \"x\". The type assertion v.(string) always succeeds (ok is true), causing the if block to execute. Inside the branch, ssh.Dial is invoked. Since main calls CaseG13bR_Entry unconditionally, the vulnerable package call is reachable.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "error",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In CaseG08bR_Entry, earlyG08bR is false so the early return does not execute. The deferred closure containing ssh.Dial is registered. When panic(\"stop\") is called immediately afterward, the deferred function executes during stack unwinding, calling ssh.Dial. Thus, the vulnerable symbol is reached and executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08br/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08bR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG08bR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 0.98,
+            "llm_reasoning": "In CaseG08bR_Entry, earlyG08bR is false so the early return does not execute. The deferred closure containing ssh.Dial is registered. When panic(\"stop\") is called immediately afterward, the deferred function executes during stack unwinding, calling ssh.Dial. Thus, the vulnerable symbol is reached and executed.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        },
+        {
+          "ruleId": "GO-2026-6355",
+          "level": "note",
+          "message": {
+            "text": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh | LLM Reasoning: In CaseG13bU_Entry, variable v is initialized as an interface{} holding the integer constant 42. The type assertion v.(string) always fails, setting ok to false. Because the guard 'if _, ok := v.(string); ok' is never satisfied, the call to ssh.Dial on line 10 is inside a dead branch and provably never executes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13bu/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13bU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "golang.org/x/crypto",
+            "installed_version": "v0.19.0",
+            "function_name": "CaseG13bU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "In CaseG13bU_Entry, variable v is initialized as an interface{} holding the integer constant 42. The type assertion v.(string) always fails, setting ok to false. Because the guard 'if _, ok := v.(string); ok' is never satisfied, the call to ssh.Dial on line 10 is inside a dead branch and provably never executes.",
+            "prompt_mode": "few-shot",
+            "llm_provider": "gemini",
+            "llm_model": "gemini-3.8-flash"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "gemini",
+        "llm_model": "gemini-3.8-flash",
+        "prompt_mode": "few-shot"
+      }
+    }
+  ]
+}

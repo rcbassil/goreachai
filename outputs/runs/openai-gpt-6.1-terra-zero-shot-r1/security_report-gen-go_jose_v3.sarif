@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://schemastore.azurewebsites.net/schemas/json/sarif-2.1.0-rtm.5.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Goreachai AI",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/rcbassil/goreachai"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG03jR_Entry with legacyG03jR. The resolved switch case leads directly to jose.ParseSigned at line 17, so the vulnerable symbol is called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03jr/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG03jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG03jR_Entry with legacyG03jR. The resolved switch case leads directly to jose.ParseSigned at line 17, so the vulnerable symbol is called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The program's main function calls CaseG11jR_Entry at line 17. The init function sets enabledG11jR to true before main runs, so the guard at line 12 is satisfied and jose.ParseSigned is called at line 13."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG11jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program's main function calls CaseG11jR_Entry at line 17. The init function sets enabledG11jR to true before main runs, so the guard at line 12 is satisfied and jose.ParseSigned is called at line 13.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: Although main calls CaseG04jU_Entry, jose.ParseSigned is inside a loop initialized with i = 0 and guarded by i \u003c 0. The condition is false on the first check, so the loop body and vulnerable call never execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG04jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "Although main calls CaseG04jU_Entry, jose.ParseSigned is inside a loop initialized with i = 0 and guarded by i \u003c 0. The condition is false on the first check, so the loop body and vulnerable call never execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The program entry point calls CaseG04jR_Entry at line 13. Its loop executes once because i starts at 0 and 0 \u003c 1, so jose.ParseSigned is called at line 9. The hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g04jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG04jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG04jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program entry point calls CaseG04jR_Entry at line 13. Its loop executes once because i starts at 0 and 0 \u003c 1, so jose.ParseSigned is called at line 9. The hardcoded input does not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG16jR_Entry at line 17. The function creates a buffered channel and sends a value before entering the select, so the receive case is ready and calls jose.ParseSigned at line 12. The fixed input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG16jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG16jR_Entry at line 17. The function creates a buffered channel and sends a value before entering the select, so the receive case is ready and calls jose.ParseSigned at line 12. The fixed input does not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ju/main.go:10 `if limitG12jU() \u003e 10 {`: the branch to cases/g12ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG12jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g12ju/main.go:10 `if limitG12jU() \u003e 10 {`: the branch to cases/g12ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: CaseG10jU_Entry stores the closure calling jose.ParseSigned at table index 1, but line 14 invokes only table[0], the empty closure. The ParseSigned closure is therefore never invoked on this call path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10ju/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10jU_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG10jU_Entry$2",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG10jU_Entry stores the closure calling jose.ParseSigned at table index 1, but line 14 invokes only table[0], the empty closure. The ParseSigned closure is therefore never invoked on this call path.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08jU_Entry: the branch to cases/g08ju/main.go:13 `defer func() {` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08ju/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG08jU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "Every call to the function sits behind a branch that constant propagation resolves to never taken, so it is never invoked: in CaseG08jU_Entry: the branch to cases/g08ju/main.go:13 `defer func() {` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG14jR_Entry at line 14. In a normal run, os.Args contains the program name, so len(os.Args) \u003e 0 and jose.ParseSigned is called at line 10. The hardcoded input and any parsing error do not change reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG14jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG14jR_Entry at line 14. In a normal run, os.Args contains the program name, so len(os.Args) \u003e 0 and jose.ParseSigned is called at line 10. The hardcoded input and any parsing error do not change reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ju/main.go:16 `case legacyG03jU:`: the branch to cases/g03ju/main.go:17 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are m = 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g03ju/main.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG03jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG03jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g03ju/main.go:16 `case legacyG03jU:`: the branch to cases/g03ju/main.go:17 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are m = 1.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The program's main function calls CaseG09jR_Entry, which defines the closure and calls it unconditionally at line 12. The closure calls jose.ParseSigned at line 9. The hardcoded argument does not affect whether the vulnerable symbol is reached."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g09jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG09jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG09jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "The program's main function calls CaseG09jR_Entry, which defines the closure and calls it unconditionally at line 12. The closure calls jose.ParseSigned at line 9. The hardcoded argument does not affect whether the vulnerable symbol is reached.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The init function sets enabledG11jU to false before main runs. Main directly calls CaseG11jU_Entry without changing it, so the guard at line 12 is false and jose.ParseSigned at line 13 is not called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g11ju/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG11jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG11jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "The init function sets enabledG11jU to false before main runs. Main directly calls CaseG11jU_Entry without changing it, so the guard at line 12 is false and jose.ParseSigned at line 13 is not called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ju/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ju/main.go:10 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG05jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g05ju/main.go:9 `if x*x \u003c 0 {`: the branch to cases/g05ju/main.go:10 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG14jU_Entry unconditionally. That function calls jose.ParseSigned when len(os.Args) \u003e 5, meaning the program is invoked with at least five additional command-line arguments. The call path does not establish that this condition is always false, so the vulnerable symbol is reachable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g14ju/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG14jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG14jU_Entry",
+            "is_true_positive": true,
+            "confidence_score": 0.94,
+            "llm_reasoning": "main calls CaseG14jU_Entry unconditionally. That function calls jose.ParseSigned when len(os.Args) \u003e 5, meaning the program is invoked with at least five additional command-line arguments. The call path does not establish that this condition is always false, so the vulnerable symbol is reachable.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01jU_Entry: the branch to cases/g01ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG01jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: in CaseG01jU_Entry: the branch to cases/g01ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because a constant condition.",
+            "prompt_mode": "zero-shot"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG15jU_Entry at line 14, but jose.ParseSigned at line 10 is guarded by os.Getenv(\"GOREACHAI_BENCH_G15jU\") != \"\". In a normal run, the variable is unset and reads as an empty string, so the guard is false and the vulnerable call does not execute."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15ju/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG15jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0.99,
+            "llm_reasoning": "main calls CaseG15jU_Entry at line 14, but jose.ParseSigned at line 10 is guarded by os.Getenv(\"GOREACHAI_BENCH_G15jU\") != \"\". In a normal run, the variable is unset and reads as an empty string, so the guard is false and the vulnerable call does not execute.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main passes realG07jR{} to CaseG07jR_Entry, whose interface call resolves to realG07jR.Run. That method unconditionally calls jose.ParseSigned. The hardcoded input and ignored return values do not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g07jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(realG07jR).Run",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "(realG07jR).Run",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main passes realG07jR{} to CaseG07jR_Entry, whose interface call resolves to realG07jR.Run. That method unconditionally calls jose.ParseSigned. The hardcoded input and ignored return values do not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: CaseG06jU_Entry stores the closure calling jose.ParseSigned under map key \"a\", but line 14 invokes only handlers[\"b\"], which is an empty closure. The vulnerable call under key \"a\" is therefore not executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06ju/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG06jU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "CaseG06jU_Entry stores the closure calling jose.ParseSigned under map key \"a\", but line 14 invokes only handlers[\"b\"], which is an empty closure. The vulnerable call under key \"a\" is therefore not executed.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG16jU_Entry, but the select receives from a newly created unbuffered channel with no sender. The receive case cannot proceed, so the default case is selected and jose.ParseSigned at line 11 is never called."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g16ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG16jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG16jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG16jU_Entry, but the select receives from a newly created unbuffered channel with no sender. The receive case cannot proceed, so the default case is selected and jose.ParseSigned at line 11 is never called.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG13jR_Entry directly. The interface v contains a string, so the type assertion at line 9 succeeds and jose.ParseSigned is called at line 10. The hardcoded input and ignored result do not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG13jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG13jR_Entry directly. The interface v contains a string, so the type assertion at line 9 succeeds and jose.ParseSigned is called at line 10. The hardcoded input and ignored result do not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG18jR_Entry, which registers the handler for /a and then directly serves a GET request to /a. The matching handler executes and calls jose.ParseSigned(\"a.b.c\")."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG18jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG18jR_Entry, which registers the handler for /a and then directly serves a GET request to /a. The matching handler executes and calls jose.ParseSigned(\"a.b.c\").",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG01jR_Entry at line 15. The constant enabledG01jR is true, so the guard at line 10 passes and jose.ParseSigned is called at line 11. The hardcoded input does not change the reachability conclusion."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g01jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG01jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG01jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG01jR_Entry at line 15. The constant enabledG01jR is true, so the guard at line 10 passes and jose.ParseSigned is called at line 11. The hardcoded input does not change the reachability conclusion.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG02jR_Entry with mode=\"run\". The mode==\"skip\" guard is false, so execution reaches jose.ParseSigned at line 11."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG02jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG02jR_Entry with mode=\"run\". The mode==\"skip\" guard is false, so execution reaches jose.ParseSigned at line 11.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG17jR_Entry, which passes yesG17jR{} to runG17jR. The generic function invokes t.Call(), dispatching to yesG17jR.Call. That method unconditionally calls jose.ParseSigned at line 12."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g17jr/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "(yesG17jR).Call",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "(yesG17jR).Call",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG17jR_Entry, which passes yesG17jR{} to runG17jR. The generic function invokes t.Call(), dispatching to yesG17jR.Call. That method unconditionally calls jose.ParseSigned at line 12.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG13jU_Entry, but v contains the integer 42. The type assertion v.(string) therefore fails, making ok false and preventing the call to jose.ParseSigned at line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g13ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG13jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG13jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG13jU_Entry, but v contains the integer 42. The type assertion v.(string) therefore fails, making ok false and preventing the call to jose.ParseSigned at line 10.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG12jR_Entry at line 15. limitG12jR returns 20, so the guard at line 10 is true and jose.ParseSigned is called at line 11. The fixed input does not affect call reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g12jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG12jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG12jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG12jR_Entry at line 15. limitG12jR returns 20, so the guard at line 10 is true and jose.ParseSigned is called at line 11. The fixed input does not affect call reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: The closure containing jose.ParseSigned is registered only for the /a route. The sole request dispatched by CaseG18jU_Entry is GET /b at line 14, which does not match /a. The ServeMux therefore does not invoke the closure, and jose.ParseSigned is not called on this program path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g18ju/main.go"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG18jU_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG18jU_Entry$1",
+            "is_true_positive": false,
+            "confidence_score": 1,
+            "llm_reasoning": "The closure containing jose.ParseSigned is registered only for the /a route. The sole request dispatched by CaseG18jU_Entry is GET /b at line 14, which does not match /a. The ServeMux therefore does not invoke the closure, and jose.ParseSigned is not called on this program path.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG06jR_Entry, which invokes handlers[\"a\"] at line 14. That map entry is the closure that calls jose.ParseSigned at line 10. No guard prevents the call; the hardcoded input does not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g06jr/main.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG06jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG06jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG06jR_Entry, which invokes handlers[\"a\"] at line 14. That map entry is the closure that calls jose.ParseSigned at line 10. No guard prevents the call; the hardcoded input does not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG05jR_Entry at line 14. In that function, x is 5, so the condition x*x \u003e 0 is true and jose.ParseSigned is called at line 10. The hardcoded input does not affect the reachability of the call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g05jr/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG05jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG05jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG05jR_Entry at line 14. In that function, x is 5, so the condition x*x \u003e 0 is true and jose.ParseSigned is called at line 10. The hardcoded input does not affect the reachability of the call.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG10jR_Entry, which invokes table[1] at line 14. That entry is the closure containing the call to jose.ParseSigned at line 11. No guard prevents the call; the hardcoded input and ignored result do not affect reachability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g10jr/main.go"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG10jR_Entry$2",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG10jR_Entry$2",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG10jR_Entry, which invokes table[1] at line 14. That entry is the closure containing the call to jose.ParseSigned at line 11. No guard prevents the call; the hardcoded input and ignored result do not affect reachability.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG15jR_Entry at line 14. In a normal run, GOREACHAI_BENCH_G15jR is unset, so os.Getenv returns an empty string and the guard at line 9 is satisfied. The program therefore calls jose.ParseSigned at line 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g15jr/main.go"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG15jR_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG15jR_Entry",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG15jR_Entry at line 14. In a normal run, GOREACHAI_BENCH_G15jR is unset, so os.Getenv returns an empty string and the guard at line 9 is satisfied. The program therefore calls jose.ParseSigned at line 10.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "error",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | LLM Reasoning: main calls CaseG08jR_Entry. Because earlyG08jR is false, the early return is skipped and the deferred closure is registered. The subsequent panic executes the closure, which recovers the panic and calls jose.ParseSigned at line 15."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g08jr/main.go"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG08jR_Entry$1",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG08jR_Entry$1",
+            "is_true_positive": true,
+            "confidence_score": 1,
+            "llm_reasoning": "main calls CaseG08jR_Entry. Because earlyG08jR is false, the early return is skipped and the deferred closure is registered. The subsequent panic executes the closure, which recovers the panic and calls jose.ParseSigned at line 15.",
+            "prompt_mode": "zero-shot",
+            "llm_provider": "openai",
+            "llm_model": "gpt-6.1-terra"
+          }
+        },
+        {
+          "ruleId": "GO-2025-3485",
+          "level": "note",
+          "message": {
+            "text": "DoS in go-jose Parsing in github.com/go-jose/go-jose | Static proof of unreachability: The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ju/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are mode = \"skip\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cases/g02ju/main.go"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CaseG02jU_Entry",
+                  "kind": "function"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "package_name": "github.com/go-jose/go-jose/v3",
+            "installed_version": "v3.0.3",
+            "function_name": "CaseG02jU_Entry",
+            "is_true_positive": false,
+            "confidence_score": 0,
+            "static_proof": "The function is called, but constant arguments make a guard always take the same branch, so the vulnerable call never executes: cases/g02ju/main.go:8 `if mode == \"skip\" {`: the branch to cases/g02ju/main.go:11 `_, _ = jose.ParseSigned(\"a.b.c\")` is never taken because the arguments are mode = \"skip\".",
+            "prompt_mode": "zero-shot"
+          }
+        }
+      ],
+      "properties": {
+        "llm_provider": "openai",
+        "llm_model": "gpt-6.1-terra",
+        "prompt_mode": "zero-shot"
+      }
+    }
+  ]
+}
