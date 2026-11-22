@@ -178,6 +178,33 @@ The hand-written sets are small and use four symbols. The generated set multipli
 
 Regenerate it with `python3 scripts/gen_cases.py` (`--check` fails if the files on disk differ from the templates), then `cd benchmarks/generated_repo && go mod tidy` if you add a module.
 
+### The 18 mechanisms
+
+Each mechanism is one way a call can be guarded or reached. The reachable (`R`) and unreachable (`U`) twins differ by one token. "Decided by" is how the hybrid pipeline handles the unreachable twin: constant propagation proves it unreachable before any LLM call, the LLM decides, or the pipeline finds no candidate function and reports nothing (scored as not flagged).
+
+| #   | Mechanism           | What decides whether the call runs                                              | `R` twin                                  | `U` twin                                    | Decided by                         |
+| --- | ------------------- | ------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------- | ---------------------------------- |
+| 01  | `const-flag`        | A constant flag guards the call                                                 | The flag is `true`                        | The flag is `false`                         | Constant propagation               |
+| 02  | `param-guard`       | A function returns early on the value its caller passes                         | `main` passes `"run"`                     | `main` passes `"skip"`                      | Constant propagation               |
+| 03  | `switch-case`       | A `switch` has the call in one case                                             | `main` selects the case that calls        | `main` selects the other case               | Constant propagation               |
+| 04  | `loop-count`        | The call is in a loop body                                                      | The loop runs once                        | The loop never runs                         | LLM                                |
+| 05  | `arith-cond`        | An arithmetic condition on a value                                              | `x*x > 0`                                 | `x*x < 0`                                   | Constant propagation               |
+| 06  | `map-lookup`        | Handlers are stored in a map and one is looked up                               | The handler `"a"` (which calls) is looked up | Only the handler `"b"` is looked up      | LLM                                |
+| 07  | `iface-impl`        | An interface has two implementations and the caller chooses which one is used   | `main` passes the implementation that calls | `main` passes the other implementation    | No candidate (silent)              |
+| 08  | `defer-recover`     | A deferred call after a recovered panic                                         | The defer is registered, then the panic runs it | The function returns before the defer is registered | Constant propagation |
+| 09  | `closure-overwrite` | A closure variable is called later                                              | The closure is called as defined          | The closure is replaced before the call     | No candidate (silent)              |
+| 10  | `func-table`        | A table of functions is indexed by a constant                                   | Entry 1 (which calls) is called           | Entry 0 is called                           | LLM                                |
+| 11  | `init-flag`         | A package flag is set in `init()`                                               | `init()` sets it to `true`                | `init()` sets it to `false`                 | LLM                                |
+| 12  | `helper-constant`   | A helper function returns a constant that the guard uses                        | The helper returns 20                     | The helper returns 5                        | Constant propagation               |
+| 13  | `type-assert`       | A type assertion on an interface value                                          | The value is a `string`                   | The value is an `int`                       | LLM                                |
+| 14  | `os-args`           | A guard on the number of command-line arguments                                 | It needs more than 0 arguments            | It needs more than 5 arguments              | LLM                                |
+| 15  | `env-guard`         | A guard on an environment variable                                              | Runs when the variable is unset           | Runs only when the variable is set          | LLM                                |
+| 16  | `select-default`    | A `select` with a `default` case                                                | A value is waiting on the channel         | The channel is never ready                  | LLM                                |
+| 17  | `generic-call`      | A generic function calls a method of its type parameter's constraint            | It is instantiated with the type that calls | It is instantiated with the other type    | No candidate (silent)              |
+| 18  | `http-served`       | A handler is registered on a mux, and only a matching request reaches it        | The request is for the registered path    | The request is for another path             | LLM                                |
+
+Six mechanisms (01, 02, 03, 05, 08, 12) are decided by constant propagation, which accounts for the 66 unreachable cases cleared without a model. Three (07, 09, 17) leave no candidate in their unreachable variant, which accounts for the 33 silent cases. The other nine are decided by the LLM. `os-args` is the hardest of them in the results below, because "more than five arguments" depends on what counts as a normal run.
+
 ### Why each case is its own program
 
 govulncheck reports **one call stack per vulnerable symbol**. If two cases that call the same symbol share a program, which of them govulncheck is credited with is arbitrary. (Adding a second `html.Render` caller to the first program silently changed govulncheck's verdict on an existing case.) So the held-out and extended cases are separate packages, and govulncheck is run on each one alone.
@@ -252,6 +279,16 @@ The run ids (R1-R12) are the ones `compare` and the charts use.
 
 ![Precision against recall](outputs/plots/generated/1_precision_recall_generated.png)
 
+**Improvement over govulncheck**, averaged over each model's four runs (two per prompt mode). govulncheck has 165 false positives, precision 0.55 and recall 1.00 on these cases.
+
+| Model            | Fewer false positives | Precision | Recall |
+| ---------------- | --------------------- | --------- | ------ |
+| gemini-3.8-flash | **94.5%**             | 0.96      | 1.00   |
+| gpt-6.1-terra    | 93.3%                 | 0.95      | 1.00   |
+| gpt-4o-mini      | 75.5%                 | 0.83      | 0.99   |
+
+"Fewer false positives" is the drop from govulncheck's 165 to the model's mean number of false positives. Recall is the mean over the four runs, so gpt-4o-mini's 0.99 comes from R7's seven misses.
+
 **What this shows**
 
 - **Precision is the gain.** govulncheck flags 165 of the 198 unreachable cases and clears 33. The hybrid clears 153-193 of them, depending on the model. With gemini-3.8-flash or gpt-6.1-terra it flags only 5-11.
@@ -276,6 +313,8 @@ The run ids (R1-R12) are the ones `compare` and the charts use.
 "Flagged" is an unreachable case the hybrid wrongly reports; "missed" is a reachable case it clears. Every other mechanism is right in all twelve runs.
 
 The `os-args` cases are the whole of gpt-6.1-terra's errors and nearly all of gemini-3.8-flash's: the unreachable twin only runs when the program is started with more than five arguments, and almost every run flags it. Only gemini-3.8-flash's zero-shot runs clear some (2 of 11 in R3, 6 of 11 in R4). Whether that is a model error depends on what counts as a normal run, and the ground truth takes a run with no extra arguments as the normal one. gpt-4o-mini adds four more mechanisms that the other two models get right. I have not examined these false positives case by case.
+
+Chart 5 shows the same errors for every run; the key under the grid says which model and prompt mode each run is.
 
 ![Wrong answers by mechanism](outputs/plots/generated/5_generated_by_mechanism.png)
 
