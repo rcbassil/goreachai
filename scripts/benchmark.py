@@ -1273,14 +1273,16 @@ def plot_family_matrix(plt, out_dir, configs, gv_flagged, subset):
     fam_keys = list(fams)
     n_cols = len(cols)
     fig_w = max(10.5, 3.6 + 2 * (0.52 * n_cols + 0.4))
-    fig_h = 2.1 + 0.3 * len(fam_keys)
+    key = [f"{', '.join(r['id'] for r in c['runs'])}   {c['label']}" for c in configs]
+    foot = 0.3 + 0.2 * (len(key) + 1)
+    fig_h = 2.1 + 0.3 * len(fam_keys) + foot
     fig = plt.figure(figsize=(fig_w, fig_h))
     left = 3.2 / fig_w
     panel_w = (1 - left - 0.015) / 2 - 0.02
     axes = []
     for k, (title, reachable) in enumerate((("Reachable twins\n(should be flagged)", True),
                                             ("Unreachable twins\n(should be cleared)", False))):
-        ax = fig.add_axes([left + k * (panel_w + 0.04), 0.5 / fig_h, panel_w, 1 - (1.75 / fig_h) - 0.5 / fig_h])
+        ax = fig.add_axes([left + k * (panel_w + 0.04), (0.2 + foot) / fig_h, panel_w, 1 - (1.75 / fig_h) - (0.2 + foot) / fig_h])
         ax.set_xlim(0, n_cols)
         ax.set_ylim(len(fam_keys), 0)
         for sp in ax.spines.values():
@@ -1304,6 +1306,9 @@ def plot_family_matrix(plt, out_dir, configs, gv_flagged, subset):
     for r_i, fam in enumerate(fam_keys):
         axes[0].text(-0.03, r_i + 0.5, fams[fam], transform=axes[0].get_yaxis_transform(), ha="right", va="center",
                      fontsize=8.3, color=INK2)
+    fig.text(0.015, (foot - 0.15) / fig_h, "Runs", ha="left", va="top", fontsize=8.5, fontweight="bold", color=INK2)
+    for k, line in enumerate(["gv   govulncheck"] + key):
+        fig.text(0.015, (foot - 0.15 - 0.2 * (k + 1)) / fig_h, line, ha="left", va="top", fontsize=8.5, color=INK2)
     n_sym = len({CASES[l]["symbol"] for l in subset})
     _head(fig, "Generated set: wrong answers by mechanism",
           f"{len(subset)} cases = {len(fam_keys)} mechanisms x {n_sym} symbols x a reachable and an unreachable twin. "
