@@ -165,10 +165,10 @@ Ground truth for all 454 cases (58 written by hand, 396 generated) is in [benchm
 The hand-written sets are small and use four symbols. The generated set multiplies them from templates, so a result rests on hundreds of cases instead of dozens:
 
 - **A case is a mechanism, a symbol and a variant.** A mechanism is what decides whether the call runs: a constant flag, a parameter value the caller passes, a switch case, a loop count, an interface implementation, a map lookup, a deferred call after a panic, a select with a default, an `os.Args` or environment guard, and so on (18 of them, listed by `python3 scripts/gen_cases.py --list`). Each is written once and instantiated for every one of the 11 symbols.
+- **Symbols.** A symbol is which vulnerable function the program calls, for example `html.Render`, `ssh.Dial`, `yaml.Unmarshal` or `jwt.Parse`. There are 11 (letters a–k). Every symbol is tied to a real OSV advisory. The symbol changes the imports and the call, but not the guard around it.
 - **The two variants are a minimal pair.** Variant `R` (the call runs) and variant `U` (it never does) are the same program with one token changed: `const enabled = true` against `false`, the argument `"run"` against `"skip"`, the map key `"a"` against `"b"`. A tool that answers "there is a guard, so unreachable" gets exactly half of every pair right, and a verdict that flips between the twins is attributable to that one token. `compare` reports, per contender, how many pairs it got both right, and how many it answered the same for both twins.
 - **Labels are stable.** `G03bU` is mechanism 03, symbol `b`, variant `U`. New mechanisms and symbols are appended in `gen_cases.py`, so existing labels and any saved results do not move.
 - **Ground truth is checked, not assumed.** All 396 programs are built with `go build -cover` and run by `verify --set generated`, and the call line executed exactly when the manifest says. (That check caught one template bug: a call on the same line as the map entry that builds a closure counts as executed.)
-- **New symbols.** `yaml.v2`, `jsonparser`, `jwt/v4`, `gjson`, `bluemonday`, `go-jose/v3` and `x/net/idna` bring API shapes the hand-written sets do not have. Each was chosen because the vulnerable function is a plain call that needs no set-up, and the vulnerable version is a tagged release. go-jose requires `x/crypto` v0.19.0, so `x/net`, `x/crypto` and `x/text` sit higher than in the other repos; the advisories still cover those versions.
 - **Where it does not help.**
   - The cases are correlated: 11 symbols of one mechanism test one idea 11 times, not 11 ideas.
   - They are written by the same author as the prompts and the analysis, and the generator has the same blind spots.
@@ -178,30 +178,50 @@ The hand-written sets are small and use four symbols. The generated set multipli
 
 Regenerate it with `python3 scripts/gen_cases.py` (`--check` fails if the files on disk differ from the templates), then `cd benchmarks/generated_repo && go mod tidy` if you add a module.
 
+### The 11 symbols
+
+A symbol is the vulnerable function a case calls. The letter in a case label picks it, so `G15cU` calls `norm.NFC.String`. Each one is tracked by an OSV advisory, and the call is a plain one that needs no set-up. The symbol changes the imports and the call, not the guard around it, so the 11 symbols of one mechanism test the same logic 11 times.
+
+| Letter | Symbol                 | Module                               | Advisory     |
+| ------ | ---------------------- | ------------------------------------ | ------------ |
+| a      | `html.Render`          | `golang.org/x/net`                   | GO-2023-1988 |
+| b      | `ssh.Dial`             | `golang.org/x/crypto`                | GO-2026-6355 |
+| c      | `norm.NFC.String`      | `golang.org/x/text`                  | GO-2026-5970 |
+| d      | `protojson.Unmarshal`  | `google.golang.org/protobuf`         | GO-2024-2611 |
+| e      | `yaml.Unmarshal`       | `gopkg.in/yaml.v2`                   | GO-2022-0956 |
+| f      | `jsonparser.Delete`    | `github.com/buger/jsonparser`        | GO-2026-4514 |
+| g      | `jwt.Parse`            | `github.com/golang-jwt/jwt/v4`       | GO-2024-3250 |
+| h      | `gjson.Get`            | `github.com/tidwall/gjson`           | GO-2022-0957 |
+| i      | `bluemonday.UGCPolicy` | `github.com/microcosm-cc/bluemonday` | GO-2022-0588 |
+| j      | `jose.ParseSigned`     | `github.com/go-jose/go-jose/v3`      | GO-2025-3485 |
+| k      | `idna.ToASCII`         | `golang.org/x/net`                   | GO-2026-5026 |
+
+`python3 scripts/gen_cases.py --list` prints both lists. Symbols `a`-`d` are the ones the hand-written sets use.
+
 ### The 18 mechanisms
 
 Each mechanism is one way a call can be guarded or reached. The reachable (`R`) and unreachable (`U`) twins differ by one token. "Decided by" is how the hybrid pipeline handles the unreachable twin: constant propagation proves it unreachable before any LLM call, the LLM decides, or the pipeline finds no candidate function and reports nothing (scored as not flagged).
 
-| #   | Mechanism           | What decides whether the call runs                                              | `R` twin                                  | `U` twin                                    | Decided by                         |
-| --- | ------------------- | ------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------- | ---------------------------------- |
-| 01  | `const-flag`        | A constant flag guards the call                                                 | The flag is `true`                        | The flag is `false`                         | Constant propagation               |
-| 02  | `param-guard`       | A function returns early on the value its caller passes                         | `main` passes `"run"`                     | `main` passes `"skip"`                      | Constant propagation               |
-| 03  | `switch-case`       | A `switch` has the call in one case                                             | `main` selects the case that calls        | `main` selects the other case               | Constant propagation               |
-| 04  | `loop-count`        | The call is in a loop body                                                      | The loop runs once                        | The loop never runs                         | LLM                                |
-| 05  | `arith-cond`        | An arithmetic condition on a value                                              | `x*x > 0`                                 | `x*x < 0`                                   | Constant propagation               |
-| 06  | `map-lookup`        | Handlers are stored in a map and one is looked up                               | The handler `"a"` (which calls) is looked up | Only the handler `"b"` is looked up      | LLM                                |
-| 07  | `iface-impl`        | An interface has two implementations and the caller chooses which one is used   | `main` passes the implementation that calls | `main` passes the other implementation    | No candidate (silent)              |
-| 08  | `defer-recover`     | A deferred call after a recovered panic                                         | The defer is registered, then the panic runs it | The function returns before the defer is registered | Constant propagation |
-| 09  | `closure-overwrite` | A closure variable is called later                                              | The closure is called as defined          | The closure is replaced before the call     | No candidate (silent)              |
-| 10  | `func-table`        | A table of functions is indexed by a constant                                   | Entry 1 (which calls) is called           | Entry 0 is called                           | LLM                                |
-| 11  | `init-flag`         | A package flag is set in `init()`                                               | `init()` sets it to `true`                | `init()` sets it to `false`                 | LLM                                |
-| 12  | `helper-constant`   | A helper function returns a constant that the guard uses                        | The helper returns 20                     | The helper returns 5                        | Constant propagation               |
-| 13  | `type-assert`       | A type assertion on an interface value                                          | The value is a `string`                   | The value is an `int`                       | LLM                                |
-| 14  | `os-args`           | A guard on the number of command-line arguments                                 | It needs more than 0 arguments            | It needs more than 5 arguments              | LLM                                |
-| 15  | `env-guard`         | A guard on an environment variable                                              | Runs when the variable is unset           | Runs only when the variable is set          | LLM                                |
-| 16  | `select-default`    | A `select` with a `default` case                                                | A value is waiting on the channel         | The channel is never ready                  | LLM                                |
-| 17  | `generic-call`      | A generic function calls a method of its type parameter's constraint            | It is instantiated with the type that calls | It is instantiated with the other type    | No candidate (silent)              |
-| 18  | `http-served`       | A handler is registered on a mux, and only a matching request reaches it        | The request is for the registered path    | The request is for another path             | LLM                                |
+| #   | Mechanism           | What decides whether the call runs                                            | `R` twin                                        | `U` twin                                            | Decided by            |
+| --- | ------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------- | --------------------- |
+| 01  | `const-flag`        | A constant flag guards the call                                               | The flag is `true`                              | The flag is `false`                                 | Constant propagation  |
+| 02  | `param-guard`       | A function returns early on the value its caller passes                       | `main` passes `"run"`                           | `main` passes `"skip"`                              | Constant propagation  |
+| 03  | `switch-case`       | A `switch` has the call in one case                                           | `main` selects the case that calls              | `main` selects the other case                       | Constant propagation  |
+| 04  | `loop-count`        | The call is in a loop body                                                    | The loop runs once                              | The loop never runs                                 | LLM                   |
+| 05  | `arith-cond`        | An arithmetic condition on a value                                            | `x*x > 0`                                       | `x*x < 0`                                           | Constant propagation  |
+| 06  | `map-lookup`        | Handlers are stored in a map and one is looked up                             | The handler `"a"` (which calls) is looked up    | Only the handler `"b"` is looked up                 | LLM                   |
+| 07  | `iface-impl`        | An interface has two implementations and the caller chooses which one is used | `main` passes the implementation that calls     | `main` passes the other implementation              | No candidate (silent) |
+| 08  | `defer-recover`     | A deferred call after a recovered panic                                       | The defer is registered, then the panic runs it | The function returns before the defer is registered | Constant propagation  |
+| 09  | `closure-overwrite` | A closure variable is called later                                            | The closure is called as defined                | The closure is replaced before the call             | No candidate (silent) |
+| 10  | `func-table`        | A table of functions is indexed by a constant                                 | Entry 1 (which calls) is called                 | Entry 0 is called                                   | LLM                   |
+| 11  | `init-flag`         | A package flag is set in `init()`                                             | `init()` sets it to `true`                      | `init()` sets it to `false`                         | LLM                   |
+| 12  | `helper-constant`   | A helper function returns a constant that the guard uses                      | The helper returns 20                           | The helper returns 5                                | Constant propagation  |
+| 13  | `type-assert`       | A type assertion on an interface value                                        | The value is a `string`                         | The value is an `int`                               | LLM                   |
+| 14  | `os-args`           | A guard on the number of command-line arguments                               | It needs more than 0 arguments                  | It needs more than 5 arguments                      | LLM                   |
+| 15  | `env-guard`         | A guard on an environment variable                                            | Runs when the variable is unset                 | Runs only when the variable is set                  | LLM                   |
+| 16  | `select-default`    | A `select` with a `default` case                                              | A value is waiting on the channel               | The channel is never ready                          | LLM                   |
+| 17  | `generic-call`      | A generic function calls a method of its type parameter's constraint          | It is instantiated with the type that calls     | It is instantiated with the other type              | No candidate (silent) |
+| 18  | `http-served`       | A handler is registered on a mux, and only a matching request reaches it      | The request is for the registered path          | The request is for another path                     | LLM                   |
 
 Six mechanisms (01, 02, 03, 05, 08, 12) are decided by constant propagation, which accounts for the 66 unreachable cases cleared without a model. Three (07, 09, 17) leave no candidate in their unreachable variant, which accounts for the 33 silent cases. The other nine are decided by the LLM. `os-args` is the hardest of them in the results below, because "more than five arguments" depends on what counts as a normal run.
 
