@@ -1,0 +1,92 @@
+\documentclass{article}
+
+% For arXiv / draft / preprint mode (non-anonymized, removes line numbers):
+\usepackage[preprint]{neurips_2026}
+
+% For camera-ready (final version):
+% \usepackage[final]{neurips_2026}
+
+% For initial double-blind submission:
+% \usepackage{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{amsmath}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5}
+}
+
+\title{Beyond Call Graphs: Grounding LLM Semantic Triage in Static Program Analysis for Go Vulnerability Reachability}
+
+\author{%
+  Author One \\
+  Department of Computer Science \\
+  Institution \\
+  \texttt{author1@institution.edu} \\
+  \And
+  Author Two \\
+  Department of Computer Science \\
+  Institution \\
+  \texttt{author2@institution.edu} \\
+  \And
+  Author Three \\
+  Department of Computer Science \\
+  Institution \\
+  \texttt{author3@institution.edu} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA in \texttt{govulncheck}) over-approximates reachability, achieving a precision of only 54.5\% on real-world and synthetic benchmarks. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves 97.5\% precision, reducing false positives by 94.5\% while maintaining 1.00 recall across 11 of 12 experimental runs. Crucially, deterministic constant propagation clears 50\% of all unreachable candidates prior to triage, incurring zero LLM inference cost.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Modern software engineering depends heavily on open-source dependencies...
+
+\section{Related Work}
+\label{sec:related}
+...
+
+\section{System Architecture}
+\label{sec:architecture}
+...
+
+\section{Empirical Benchmark \& Methodology}
+\label{sec:methodology}
+...
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+...
+
+\section{Discussion, Limitations, and Broader Impact}
+\label{sec:discussion}
+...
+
+\section{Conclusion}
+\label{sec:conclusion}
+...
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+
+\end{document}
