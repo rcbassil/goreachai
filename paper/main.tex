@@ -1,13 +1,16 @@
 \documentclass{article}
 
-% For arXiv / draft / preprint mode (non-anonymized, removes line numbers):
+
+\PassOptionsToPackage{numbers}{natbib}
+
+% NeurIPS 2026 Style Options:
+% - Default (Anonymous Submission): \usepackage{neurips_2026}
+% - Preprint Version (Non-anonymous): \usepackage[preprint]{neurips_2026}
+% - Camera-Ready Version:             \usepackage[final]{neurips_2026}
+% - Disable natbib (if package clash):\usepackage[nonatbib]{neurips_2026}
+
 \usepackage[preprint]{neurips_2026}
 
-% For camera-ready (final version):
-% \usepackage[final]{neurips_2026}
-
-% For initial double-blind submission:
-% \usepackage{neurips_2026}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -54,7 +57,7 @@
 \maketitle
 
 \begin{abstract}
-Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves 97.5\% precision, reducing false positives by 94.5\% while maintaining 1.00 recall across 11 of 12 experimental runs. Crucially, deterministic constant propagation clears 50\% of all unreachable candidates prior to triage, incurring zero LLM inference cost.
+Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck} \cite{govulncheck_docs}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves 97.5\% precision, reducing false positives by 94.5\% while maintaining 1.00 recall across 11 of 12 experimental runs. Crucially, deterministic constant propagation clears 50\% of all unreachable candidates prior to triage, incurring zero LLM inference cost.
 \end{abstract}
 
 \section{Introduction}
@@ -85,7 +88,7 @@ Modern software engineering depends heavily on open-source dependencies...
 \label{sec:conclusion}
 ...
 
-\bibliographystyle{plainnat}
+\bibliographystyle{unsrtnat}
 \bibliography{references}
 
 
