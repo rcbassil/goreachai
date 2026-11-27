@@ -71,9 +71,9 @@ With the rise of Large Language Models (LLMs) possessing deep code comprehension
 
 To resolve this dilemma, we introduce \texttt{goreachai}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. Rather than replacing static analysis, \texttt{goreachai} uses it as a logically valid filter. The framework operates in three distinct layers:
 \begin{enumerate}
-  \item \textbf{Advisory Matching}: Fast, manifest-level filtering against OSV records ensures that non-affected modules incur zero static analysis or LLM inference overhead.
+  \item \textbf{Advisory Matching}: Fast, manifest-level filtering against OSV records \cite{osv2021} ensures that non-affected modules incur zero static analysis or LLM inference overhead.
   \item \textbf{Deterministic Constant Propagation}: On affected modules, an interprocedural RTA call-graph walk propagates constant arguments and folds branching conditions. When an execution path leading to a vulnerable symbol is provably blocked by closed guards, the finding is formally proved unreachable and dropped from triage with zero LLM invocation.
-  \item \textbf{Bounded LLM Semantic Triage}: For remaining candidates where static analysis cannot fold the guard, \texttt{goreachai} extracts a bounded call path (the candidate function and its three nearest callers, augmented with evaluated constant facts) and prompts an LLM to evaluate \emph{reachability} rather than exploitability.
+  \item \textbf{Bounded LLM Semantic Triage}: For remaining candidates where static analysis cannot fold the guard, \texttt{goreachai} extracts a bounded call path (the candidate function and its three nearest callers, augmented with evaluated constant facts) and prompts an LLM to evaluate \emph{reachability} rather than exploitability. Findings are exported in standard SARIF format \cite{oasis2019sarif}
 \end{enumerate}
 
 \section{Related Work}
