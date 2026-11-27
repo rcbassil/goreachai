@@ -36,20 +36,22 @@
 \title{Beyond Call Graphs: Grounding LLM Semantic Triage in Static Program Analysis for Go Vulnerability Reachability}
 
 \author{%
-  Author One \\
-  Department of Computer Science \\
-  Institution \\
-  \texttt{author1@institution.edu} \\
+  \textbf{Rodrigo Correa Bassil} \\
+  Student ID: 300513529 \\
+  Master of Interdisciplinary AI (MIAI) \\
+  University of Ottawa \\
+  \texttt{rcorr034@uottawa.ca} \\
   \And
-  Author Two \\
-  Department of Computer Science \\
-  Institution \\
-  \texttt{author2@institution.edu} \\
+  \textbf{Kyle Rogers-Brodeur} \\
+  Student ID: 300516814 \\
+  Master of Interdisciplinary AI (MIAI) \\
+  University of Ottawa \\
   \And
-  Author Three \\
-  Department of Computer Science \\
-  Institution \\
-  \texttt{author3@institution.edu} \\
+  \textbf{Smita Pinjan} \\
+  Student ID: 300512001 \\
+  Master of Interdisciplinary AI (MIAI) \\
+  University of Ottawa \\
+  \texttt{spinj006@uottawa.ca} \\
 }
 
 \begin{document}
@@ -66,6 +68,13 @@ Modern software engineering depends heavily on open-source dependencies. In ecos
 To mitigate this hurdle, the security community has turned to \emph{reachability analysis} \cite{jia2025}. Rather than querying manifest files alone, reachability scanners construct call graphs to ascertain whether an execution path exists from the application's entry points (e.g., \texttt{main()} or \texttt{init()}) to the vulnerable symbol. In the Go ecosystem, the official static analysis tool \texttt{govulncheck} builds Static Single Assignment (SSA) representations \cite{cytron1991efficiently} and walks call graphs constructed via Class Hierarchy Analysis (CHA) or Rapid Type Analysis (RTA) \cite{tip2000scalable,govulncheck_docs}. However, pure static reachability is constrained by the classical trade-off between reliability and precision. To avoid false negatives, static tools over-approximate dynamic dispatch, interface method resolution, and runtime branching. In practice, vulnerable calls often reside behind conditions that are never satisfied at runtime, such as configuration flags, environment variable checks, or unexercised CLI parameters. As a result, static reachability remains noisy: in our empirical baseline evaluation on 396 ground-truth programs, \texttt{govulncheck} flags 165 unreachable cases as reachable, achieving an empirical precision of only $54.5\%$.
 
 With the rise of Large Language Models (LLMs) possessing deep code comprehension \cite{achiam2023gpt,team2023gemini}, an appealing alternative is automated semantic triage \cite{pearce2022examining,li2026}. However, delegating end-to-end vulnerability reachability to LLMs across an entire repository is impractical. Real-world codebases easily exceed context window limits, whole-repository token consumption is financially prohibitive, and unguided LLMs suffer from non-deterministic reasoning and hallucinations. Furthermore, when prompted naïvely LLMs frequently misidentify harmless-looking inputs with code unreachability, incorrectly dismissing genuine vulnerabilities.
+
+To resolve this dilemma, we introduce \texttt{goreachai}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. Rather than replacing static analysis, \texttt{goreachai} uses it as a logically valid filter. The framework operates in three distinct tiers:
+\begin{enumerate}
+  \item
+  \item
+  \item
+\end{enumerate}
 
 \section{Related Work}
 \label{sec:related}
