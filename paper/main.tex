@@ -69,7 +69,7 @@ To mitigate this hurdle, the security community has turned to \emph{reachability
 
 With the rise of Large Language Models (LLMs) possessing deep code comprehension \cite{achiam2023gpt,team2023gemini}, an appealing alternative is automated semantic triage \cite{pearce2022examining,li2026}. However, delegating end-to-end vulnerability reachability to LLMs across an entire repository is impractical. Real-world codebases easily exceed context window limits, whole-repository token consumption is financially prohibitive, and unguided LLMs suffer from non-deterministic reasoning and hallucinations. Furthermore, when prompted naïvely LLMs frequently misidentify harmless-looking inputs with code unreachability, incorrectly dismissing genuine vulnerabilities.
 
-To resolve this dilemma, we introduce \texttt{goreachai}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. Rather than replacing static analysis, \texttt{goreachai} uses it as a logically valid filter. The framework operates in three distinct tiers:
+To resolve this dilemma, we introduce \texttt{goreachai}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. Rather than replacing static analysis, \texttt{goreachai} uses it as a logically valid filter. The framework operates in three distinct layers:
 \begin{enumerate}
   \item
   \item
