@@ -76,6 +76,16 @@ To resolve this dilemma, we introduce \texttt{goreachai}, a hybrid neuro-symboli
   \item \textbf{Bounded LLM Semantic Triage}: For remaining candidates where static analysis cannot fold the guard, \texttt{goreachai} extracts a bounded call path (the candidate function and its three nearest callers, augmented with evaluated constant facts) and prompts an LLM to evaluate \emph{reachability} rather than exploitability. Findings are exported in standard SARIF format \cite{oasis2019sarif}
 \end{enumerate}
 
+We evaluate \texttt{goreachai} against \texttt{govulncheck} using a newly constructed minimal-pairs benchmark comprising 396 Go programs across 18 distinct control-flow mechanisms and 11 real-world CVE-tracked symbols, with ground-truth execution verified via automated coverage profiling. Our results demonstrate that the hybrid approach eliminates up to $94.5\%$ of \texttt{govulncheck}'s false positives, elevating precision from $54.5\%$ to $97.5\%$ while maintaining perfect ($1.00$) recall across 11 of 12 experimental runs spanning multiple frontier and lightweight models (\texttt{gemini-3.8-flash}, \texttt{gpt-6.1-terra}, and \texttt{gpt-4o-mini}). Deterministic constant propagation clears $50\%$ of all unreachable candidates prior to triage, demonstrating that neuro-symbolic coupling delivers both high precision and extreme token efficiency.
+
+In summary, this study makes the following contributions:
+\begin{itemize}
+  \item \textbf{Hybrid Neuro-Symbolic Architecture}: We design and implement \texttt{goreachai}, an open-source reachability pipeline combining SSA-based constant propagation with bounded LLM semantic triage exporting standardized SARIF 2.1.0 reports.
+  \item \textbf{Minimal-Pairs Reachability Benchmark}: We curate a ground-truth dataset of 396 isolated Go programs modeling 18 language and control-flow mechanisms (including dynamic dispatch, channel selects, closure overwrites, and environment guards) paired into reachable and unreachable twins.
+  \item \textbf{Empirical Evaluation \& Failure Analysis}: We conduct an empirical study across three LLM families and two prompting paradigms (zero-shot and few-shot), providing a granular accounting of where lightweight models fail and identifying semantic boundary challenges such as CLI argument interpretation.
+\end{itemize}
+
+
 \section{Related Work}
 \label{sec:related}
 ...
