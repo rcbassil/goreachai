@@ -61,8 +61,9 @@ Software Composition Analysis (SCA) often overwhelms developers with false-posit
 \end{abstract}
 
 \section{Introduction}
-\label{sec:intro}
-Modern software engineering depends heavily on open-source dependencies...
+Modern software engineering depends heavily on open-source dependencies. In ecosystems such as Go, a single application frequently incorporates hundreds of third-party dependencies \cite{zimmermann2019small,ladisa2023taxonomy}. While this dramatically accelerates product delivery, it exposes software systems to severe supply-chain security risks. When a vulnerability is cataloged in the National Vulnerability Database (NVD) or Open Source Vulnerabilities (OSV) repository \cite{osv2021}, developers rely on Software Composition Analysis (SCA) scanners to assess their exposure. Traditional SCA tools simply check whether an imported package matches an affected semantic version range. Consequently, they trigger hundreds of security alerts regardless of whether the vulnerable functions are ever invoked, creating acute \emph{alert fatigue} \cite{imtiaz2021developers,alfadel2021empirical}that leads developers to ignore legitimate threats.
+
+To mitigate this hurdle, the security community has turned to \emph{reachability analysis} \cite{jia2025}. Rather than querying manifest files alone, reachability scanners construct call graphs to ascertain whether an execution path exists from the application's entry points (e.g., \texttt{main()} or \texttt{init()}) to the vulnerable symbol. In the Go ecosystem, the official static analysis tool \texttt{govulncheck} builds Static Single Assignment (SSA) representations \cite{cytron1991efficiently} and walks call graphs constructed via Class Hierarchy Analysis (CHA) or Rapid Type Analysis (RTA) \cite{tip2000scalable,govulncheck_docs}.
 
 \section{Related Work}
 \label{sec:related}
