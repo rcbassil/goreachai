@@ -57,7 +57,7 @@
 \maketitle
 
 \begin{abstract}
-  Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck} \cite{govulncheck_docs}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves $97.5\%$ precision, reducing false positives by $94.5\%$ while maintaining 1.00 recall across 11 of 12 experimental runs.
+  Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck} \cite{govulncheck_docs}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{GoReachAI}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{GoReachAI} achieves $97.5\%$ precision, reducing false positives by $94.5\%$ while maintaining 1.00 recall across 11 of 12 experimental runs.
 \end{abstract}
 
 \section{Introduction}
@@ -67,14 +67,14 @@ To mitigate this hurdle, the security community has turned to \emph{reachability
 
 With the rise of Large Language Models (LLMs) possessing deep code comprehension \cite{achiam2023gpt,team2023gemini}, an appealing alternative is automated semantic triage \cite{pearce2022examining,li2026}. However, delegating end-to-end vulnerability reachability to LLMs across an entire repository is impractical. Real-world codebases easily exceed context window limits, whole-repository token consumption is financially prohibitive, and unguided LLMs suffer from non-deterministic reasoning and hallucinations. Furthermore, when prompted naïvely LLMs frequently misidentify harmless-looking inputs with code unreachability, incorrectly dismissing genuine vulnerabilities.
 
-We introduce \texttt{goreachai}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. The framework operates in three distinct layers:
+We introduce \texttt{GoReachAI}, a hybrid neuro-symbolic reachability engine that combines advisory version matching and static reachability analysis with the contextual semantic reasoning of LLMs. The framework operates in three distinct layers:
 \begin{enumerate}
   \item \textbf{Advisory Matching}: Fast, manifest-level filtering against OSV records \cite{osv2021} ensures that non-affected modules incur zero static analysis or LLM inference overhead.
   \item \textbf{Deterministic Constant Propagation}: On affected modules, an interprocedural RTA call-graph walk propagates constant arguments and folds branching conditions. When an execution path leading to a vulnerable symbol is provably blocked by closed guards, the finding is formally proved unreachable and dropped from triage with zero LLM invocation.
-  \item \textbf{Bounded LLM Semantic Triage}: For remaining candidates where static analysis cannot fold the guard, \texttt{goreachai} extracts a bounded call path (the candidate function and its three nearest callers, augmented with evaluated constant facts) and prompts an LLM to evaluate \emph{reachability} rather than exploitability. Findings are exported in standard SARIF format \cite{oasis2019sarif}
+  \item \textbf{Bounded LLM Semantic Triage}: For remaining candidates where static analysis cannot fold the guard, \texttt{GoReachAI} extracts a bounded call path (the candidate function and its three nearest callers, augmented with evaluated constant facts) and prompts an LLM to evaluate \emph{reachability} rather than exploitability. Findings are exported in standard SARIF format \cite{oasis2019sarif}
 \end{enumerate}
 
-We evaluate \texttt{goreachai} against \texttt{govulncheck} using a constructed minimal-pairs benchmark comprising 396 Go programs. Our results demonstrate that the hybrid approach eliminates up to $94.5\%$ of \texttt{govulncheck}'s false positives, elevating precision up to $97.5\%$ while maintaining ($1.00$) recall across 11 of 12 runs spanning frontier and lightweight models. Deterministic constant propagation clears $50\%$ of all unreachable candidates prior to triage, delivering both high precision and extreme token efficiency.
+We evaluate \texttt{GoReachAI} against \texttt{govulncheck} using a constructed minimal-pairs benchmark comprising 396 Go programs. Our results demonstrate that the hybrid approach eliminates up to $94.5\%$ of \texttt{govulncheck}'s false positives, elevating precision up to $97.5\%$ while maintaining ($1.00$) recall across 11 of 12 runs spanning frontier and lightweight models. Deterministic constant propagation clears $50\%$ of all unreachable candidates prior to triage, delivering both high precision and extreme token efficiency.
 
 In summary, this study makes the following contributions:
 \begin{itemize}
@@ -85,45 +85,45 @@ In summary, this study makes the following contributions:
 
 \section{Related Work}
 \label{sec:related}
-Software Composition Analysis (SCA) tools (e.g., Dependabot, Trivy) traditionally operate at the package manifest level, matching declared dependency versions against vulnerability advisories~\cite{zimmermann2019small,ladisa2023taxonomy}. While computationally inexpensive, manifest-based matching generates extensive false alarms because application code rarely exercises every function in an imported library~\cite{alfadel2021empirical,imtiaz2021developers}.
-To reduce alert volume, recent studies investigate fine-grained, call-graph reachability~\cite{ponta2020method,latendresse2022dependencies}. In~\cite{zapata2018towards}, the authors demonstrate that assessing execution paths from application entry points to vulnerable functions can filter up to $70\%$ of irrelevant alerts in npm JavaScript packages. Similar call-graph dependency networks have been explored across JavaScript~\cite{boldi2020finegrained} and Python. In Go, the official vulnerability scanner \texttt{govulncheck}~\cite{govulncheck_docs} represents the state of the art in static reachability. However, as demonstrated in our empirical baseline, static reachability tools still over-report unexecutable code paths when execution depends on runtime values, configuration flags, or environment variables.
+\paragraph{SCA and Call-Graph Reachability.}
+Software Composition Analysis (SCA) tools (e.g., Dependabot, Trivy) traditionally flag vulnerabilities via version manifestss~\cite{zimmermann2019small,ladisa2023taxonomy}, generating extensive false alarms because application code rarely exercises every function in an imported library~\cite{alfadel2021empirical,imtiaz2021developers}.
+To reduce alert volume, recent studies investigate fine-grained, call-graph reachability~\cite{ponta2020method,latendresse2022dependencies}. In~\cite{zapata2018towards}, the authors demonstrate that assessing execution paths from application entry points to vulnerable functions can filter up to $70\%$ of irrelevant alerts in npm JavaScript packages. In Go, the official vulnerability scanner \texttt{govulncheck}~\cite{govulncheck_docs} represents the state of the art in static reachability. However, as demonstrated in our empirical baseline, static reachability tools still over-report unexecutable code paths when execution depends on runtime values, configuration flags, or environment variables.
 
-\subsection{Static Analysis Limits in Go}
+\paragraph{Static Analysis Limits in Go.}
 Building call graphs requires balancing algorithmic complexity and precision. Algorithms such as Class Hierarchy Analysis (CHA) and Rapid Type Analysis (RTA)~\cite{tip2000scalable,bacon1996fast} build call graphs by resolving virtual or interface dispatches to all compatible implementations. Variable Type Analysis (VTA) computes tighter approximations but face scalability hurdles on large dependency graphs.
-In Go, static analysis faces unique hurdles: interface method dispatch without explicit class hierarchies, first-class anonymous closures, deferred calls executed during stack unwinding (\texttt{defer/recover}), and concurrent communication via channel \texttt{select} operations. To maintain reliability, \texttt{govulncheck} builds Static Single Assignment (SSA) forms and walks VTA/CHA graphs under conservative assumptions. When a vulnerable function resides in a branch guarded by runtime values (e.g., conditional checks on constants, CLI arguments, or environment variables), static graph traversal marks the node reachable. While constant propagation~\cite{wegman1991constant} can fold trivial literals, static engines cannot reason about complex branch semantics, resulting in substantial false-positive rates.
-\subsection{Large Language Models in Software Security}
+In Go, static analysis faces unique hurdles: interface method dispatch without explicit class hierarchies, first-class anonymous closures, deferred calls executed during stack unwinding (\texttt{defer/recover}), and concurrent communication via channel \texttt{select} operations. To maintain reliability, \texttt{govulncheck} builds Static Single Assignment (SSA) forms and walks VTA/CHA graphs under conservative assumptions. While constant propagation~\cite{wegman1991constant} can fold trivial literals, static engines cannot reason about complex branch semantics, resulting in substantial false-positive rates.
+\paragraph{Large Language Models in Software Security}
 The use of LLMs in software security has advanced rapidly, including automated vulnerability detection~\cite{pearce2022examining,jiang2024investigating}. Prior studies show that frontier models possess sophisticated semantic comprehension of code syntax, control flow, and idiomatic API usage~\cite{achiam2023gpt,team2023gemini}.
-However, deploying LLMs for repository-scale vulnerability triage faces fundamental bottlenecks. First, codebases span thousands of lines of code, rendering end-to-end repository ingestion economically unfeasible. Second, LLMs remain prone to hallucinating variable types, execution states, and non-existent dependencies. Third, LLMs frequently assume benign execution environments and dismiss reachable vulnerabilities~\cite{haddad2025prompting}. In \texttt{goreachai}, we avoid whole-repo analysis by utilizing static analysis to extract minimal, bounded call paths, and explicitly query \emph{reachability} rather than exploitability.
-\subsection{Neuro-Symbolic and Hybrid Program Analysis}
+However, deploying LLMs for repository-scale vulnerability triage faces fundamental bottlenecks. First, codebases span thousands of lines of code, rendering end-to-end repository ingestion economically unfeasible. Second, LLMs remain prone to hallucinating variable types, execution states, and non-existent dependencies. Third, LLMs frequently assume benign execution environments and dismiss reachable vulnerabilities~\cite{haddad2025prompting}. In \texttt{GoReachAI}, we avoid whole-repo analysis by utilizing static analysis to extract minimal, bounded call paths, and explicitly query \emph{reachability} rather than exploitability.
+\paragraph{Neuro-Symbolic and Hybrid Program Analysis}
 Bridging formal program analysis with neural networks is a rapidly evolving area of research in computer science~\cite{chaudhuri2021neurosymbolic}. In verification and program synthesis, neural models frequently guide symbolic engines by proposing loop invariants, guiding constraint solvers, or generating inputs~\cite{deng2023large}. On the other hand, static analysis has been used as a pre-filtering mechanism to index code snippets prior to LLM evaluation~\cite{jaoua2025combining}.
-Rather than treating the LLM as an unconstrained source of truth or using static analysis only for syntactic chunking, \texttt{goreachai} implements a two-phase pipeline:
+Rather than treating the LLM as an unconstrained source of truth or using static analysis only for syntactic chunking, \texttt{GoReachAI} implements a two-phase pipeline:
 \begin{enumerate}
   \item \textbf{Sound Deterministic Reduction}: Interprocedural constant propagation evaluates branch conditions along the RTA call graph. If a guard prevents execution, the finding is formally proven unreachable with zero LLM inference.
   \item \textbf{Targeted Semantic Inference}: Remaining findings are dispatched to the LLM, enriched with caller context and verified constant facts.
 \end{enumerate}
-This ensures that formal guarantees are preserved where static analysis succeeds, while reserving expensive neural inference for the semantic frontier.
 
 \section{System Architecture}
 %\label{sec:architecture}
 
-\texttt{goreachai} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating surviving semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
+\texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating surviving semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/architecture.pdf}
-  \caption{\textbf{The \texttt{goreachai} Pipeline.} Dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Surviving candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
+  \caption{\textbf{The \texttt{GoReachAI} Pipeline.} Dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Surviving candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
   \label{fig:architecture}
   \vspace{-1em}
 \end{figure}
 \paragraph{Advisory Filtering and SSA Candidate Extraction.}
-The pipeline first parses \texttt{go.mod} and matches direct and transitive dependencies against an in-memory OSV advisory index~\cite{osv2021}. Dependencies outside affected SemVer ranges incur zero downstream analysis. For affected modules, \texttt{goreachai} builds a Static Single Assignment (SSA) representation using \texttt{golang.org/x/tools/go/ssa} and constructs a Class Hierarchy Analysis (CHA) call graph rooted at \texttt{main()} and package \texttt{init()}s. Functions referencing the vulnerable symbol on the CHA graph are flagged as candidates; statically unreachable functions are dropped immediately.
+The pipeline first parses \texttt{go.mod} and matches direct and transitive dependencies against an in-memory OSV advisory index~\cite{osv2021}. Dependencies outside affected SemVer ranges incur zero downstream analysis. For affected modules, \texttt{GoReachAI} builds a Static Single Assignment (SSA) representation using \texttt{golang.org/x/tools/go/ssa} and constructs a Class Hierarchy Analysis (CHA) call graph rooted at \texttt{main()} and package \texttt{init()}s. Functions referencing the vulnerable symbol on the CHA graph are flagged as candidates; statically unreachable functions are dropped immediately.
 \paragraph{Deterministic Constant Propagation on RTA Graphs.}
-Because CHA over-approximates dynamic dispatch, \texttt{goreachai} executes an interprocedural state-space walk over a Rapid Type Analysis (RTA) call graph~\cite{tip2000scalable}. The engine maintains an abstract environment mapping SSA values to lattice constants (strings, booleans, integers, nil). Traversing from \texttt{main()}, it propagates constants across call boundaries and evaluates conditional branches (\texttt{ssa.If}, \texttt{ssa.Switch}). It inlines leaf helper functions returning constant values up to three calls deep (excluding \texttt{defer/recover}). To prevent state explosions, the walk caps exploration at $200{,}000$ states and $16$ parameter signatures per function.
+Because CHA over-approximates dynamic dispatch, \texttt{GoReachAI} executes an interprocedural state-space walk over a Rapid Type Analysis (RTA) call graph~\cite{tip2000scalable}. The engine maintains an abstract environment mapping SSA values to lattice constants (strings, booleans, integers, nil). Traversing from \texttt{main()}, it propagates constants across call boundaries and evaluates conditional branches (\texttt{ssa.If}, \texttt{ssa.Switch}). It inlines leaf helper functions returning constant values up to three calls deep (excluding \texttt{defer/recover}). To prevent state explosions, the walk caps exploration at $200{,}000$ states and $16$ parameter signatures per function.
 \begin{itemize}
   \item \textbf{Formal Unreachability Proof}: If no feasible state reaches the basic block enclosing the vulnerable call (e.g., a constant guard evaluates to \texttt{false}), the finding is marked \texttt{proven\_unreachable} and cleared with \textbf{zero LLM cost}.
   \item \textbf{Constant Fact Extraction}: If the call block remains reachable, the analyzer records the path and extracts \emph{constant facts} (guards verified open, e.g., ``\texttt{always continues to line 42}'').
 \end{itemize}
 \paragraph{Bounded LLM Semantic Triage.}
-Candidates surviving static reduction present semantic ambiguities (dynamic strings, environment variables, interface type assertions). To avoid context overflow and hallucination, \texttt{goreachai} avoids whole-repository prompting and synthesizes a bounded context:
+Candidates surviving static reduction present semantic ambiguities (dynamic strings, environment variables, interface type assertions). To avoid context overflow and hallucination, \texttt{GoReachAI} avoids whole-repository prompting and synthesizes a bounded context:
 \begin{enumerate}
   \item \textbf{Candidate Body}: Source code bounded to a 120-line window.
   \item \textbf{Bounded Call Path}: The 3 nearest in-repo callers (oldest first), specifying call-site line numbers and resolved constant arguments.
@@ -150,7 +150,7 @@ A critical methodological requirement is packaging each benchmark test as an \te
 \paragraph{Automated Ground-Truth Verification.}
 To ensure zero labeling bias, ground truth is verified dynamically. Every program is compiled with branch coverage instrumentation (\texttt{go build -cover}) and executed under default runtime parameters (no flags, empty environment). An automated harness verifies that the exact source line executing the vulnerable call fires in all 198 reachable twin instances and remains dormant in all 198 unreachable twin instances.
 \subsection{Experimental Setup and Baseline}
-We evaluate \texttt{goreachai} against the official Go vulnerability scanner, \texttt{govulncheck} (v0.2.0, RTA/CHA call graph engine). For the LLM triage layer, we benchmark three model architectures representing frontier and lightweight capabilities:
+We evaluate \texttt{GoReachAI} against the official Go vulnerability scanner, \texttt{govulncheck} (v0.2.0, RTA/CHA call graph engine). For the LLM triage layer, we benchmark three model architectures representing frontier and lightweight capabilities:
 \begin{enumerate}
   \item \textbf{Google Gemini 3.8 Flash} (high-speed reasoning frontier)
   \item \textbf{OpenAI GPT-6.1-Terra} (frontier reasoning engine)
@@ -163,7 +163,7 @@ Each model is tested under both \textbf{few-shot} (in-context exemplars of true/
 
 We structure our evaluation around four core research questions:
 \begin{itemize}
-  \item \textbf{RQ1 (Detection Performance)}: How does \texttt{goreachai} compare to \texttt{govulncheck} in precision, recall, and false-positive reduction?
+  \item \textbf{RQ1 (Detection Performance)}: How does \texttt{GoReachAI} compare to \texttt{govulncheck} in precision, recall, and false-positive reduction?
   \item \textbf{RQ2 (Ablation and Token Economics)}: How much unreachable code is pruned statically without consuming LLM tokens?
   \item \textbf{RQ3 (Model and Prompt Sensitivity)}: How consistent are frontier models versus lightweight models across zero-shot and few-shot paradigms?
   \item \textbf{RQ4 (Mechanism-Level Failure Analysis)}: Which control-flow patterns induce reasoning failures in static and neural triage?
@@ -171,7 +171,7 @@ We structure our evaluation around four core research questions:
 \begin{table*}[t]
   \centering
   \small
-  \caption{\textbf{Benchmark Results on 396 Generated Minimal Pairs.} Comparison of \texttt{govulncheck} against \texttt{goreachai} across 12 experimental runs (R1--R12). Constant propagation (CP) cleared 66 cases deterministically in all hybrid runs.}
+  \caption{\textbf{Benchmark Results on 396 Generated Minimal Pairs.} Comparison of \texttt{govulncheck} against \texttt{GoReachAI} across 12 experimental runs (R1--R12). Constant propagation (CP) cleared 66 cases deterministically in all hybrid runs.}
   \label{tab:main_results}
   \begin{tabular}{llccccccc}
     \toprule
@@ -194,7 +194,7 @@ We structure our evaluation around four core research questions:
 \end{table*}
 \subsection{RQ1: Detection Performance vs. \texttt{govulncheck}}
 Table~\ref{tab:main_results} reports precision and recall across all contenders. \texttt{govulncheck} achieves perfect recall ($1.000$) by construction but suffers from severe over-approximation: it flags 165 of the 198 unreachable cases, resulting in a precision of only $54.5\%$.
-In contrast, \texttt{goreachai} driven by frontier models (\texttt{gemini-3.8-flash} and \texttt{gpt-6.1-terra}) elevates precision to \textbf{94.7\%--97.5\%}, eliminating up to \textbf{97.0\%} of \texttt{govulncheck}'s false alarms (reducing false positives from 165 down to 5). Crucially, this precision gain incurs \textbf{zero recall penalty} across 11 of 12 runs, verifying that targeted triage preserves security guarantees.
+In contrast, \texttt{GoReachAI} driven by frontier models (\texttt{gemini-3.8-flash} and \texttt{gpt-6.1-terra}) elevates precision to \textbf{94.7\%--97.5\%}, eliminating up to \textbf{97.0\%} of \texttt{govulncheck}'s false alarms (reducing false positives from 165 down to 5). Crucially, this precision gain incurs \textbf{zero recall penalty} across 11 of 12 runs, verifying that targeted triage preserves security guarantees.
 \begin{figure}[t]
   \centering
   \begin{subfigure}[b]{0.48\linewidth}
