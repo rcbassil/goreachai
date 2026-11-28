@@ -1,6 +1,5 @@
 \documentclass{article}
 
-
 \PassOptionsToPackage{numbers}{natbib}
 
 % NeurIPS 2026 Style Options:
@@ -10,7 +9,6 @@
 % - Disable natbib (if package clash):\usepackage[nonatbib]{neurips_2026}
 
 \usepackage[preprint]{neurips_2026}
-
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -59,7 +57,7 @@
 \maketitle
 
 \begin{abstract}
-Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck} \cite{govulncheck_docs}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves $97.5\%$ precision, reducing false positives by $94.5\%$ while maintaining 1.00 recall across 11 of 12 experimental runs. Crucially, deterministic constant propagation clears $50\%$ of all unreachable candidates prior to triage, incurring zero LLM inference cost.
+  Software Composition Analysis (SCA) often overwhelms developers with false-positive alerts by flagging vulnerable dependencies that are never invoked in practice. Pure static call-graph analysis (e.g., CHA/RTA, or VTA in \texttt{govulncheck} \cite{govulncheck_docs}) conservatively over-approximates dynamic dispatch and interface calls, often yielding substantial false-positive rates. Conversely, delegating reachability triage entirely to Large Language Models (LLMs) is cost-prohibitive and susceptible to hallucinations. We present \texttt{goreachai}, a hybrid neuro-symbolic framework that couples static interprocedural constant propagation with targeted LLM semantic triage. Evaluated on a ground-truth verified benchmark of 396 minimal-pair Go programs spanning 18 control-flow mechanisms and 11 CVE-tracked symbols, \texttt{goreachai} achieves $97.5\%$ precision, reducing false positives by $94.5\%$ while maintaining 1.00 recall across 11 of 12 experimental runs. Crucially, deterministic constant propagation clears $50\%$ of all unreachable candidates prior to triage, incurring zero LLM inference cost.
 \end{abstract}
 
 \section{Introduction}
@@ -85,10 +83,12 @@ In summary, this study makes the following contributions:
   \item \textbf{Empirical Evaluation \& Failure Analysis}: We conduct an empirical study across three LLM families and two prompting paradigms (zero-shot and few-shot), providing a granular accounting of where lightweight models fail and identifying semantic boundary challenges such as CLI argument interpretation.
 \end{itemize}
 
-
 \section{Related Work}
 \label{sec:related}
-...
+Software Composition Analysis (SCA) tools (e.g., Dependabot, Trivy) traditionally operate at the package manifest level, matching declared dependency versions against vulnerability advisories~\cite{zimmermann2019small,ladisa2023taxonomy}. While computationally inexpensive, manifest-based matching generates extensive false alarms because application code rarely exercises every function in an imported library~\cite{alfadel2021empirical,imtiaz2021developers}.
+In Go, they fire alerts whenever a vulnerable dependency version appears in a manifest file (such as go.mod), regardless of whether the vulnerable function within that library is ever executed by the host application.
+
+To reduce alert volume, recent studies investigate fine-grained, call-graph reachability~\cite{ponta2020method,latendresse2022dependencies}. In~\cite{zapata2018towards}, the authors demonstrate that assessing execution paths from application entry points to vulnerable functions can filter up to $70\%$ of irrelevant alerts in npm JavaScript packages. Similar call-graph dependency networks have been explored across JavaScript~\cite{boldi2020finegrained} and Python. In Go, the official vulnerability scanner \texttt{govulncheck}~\cite{govulncheck_docs} represents the state of the art in static reachability. However, as demonstrated in our empirical baseline, static reachability tools still over-report unexecutable code paths when execution depends on runtime values, configuration flags, or environment variables.
 
 \section{System Architecture}
 \label{sec:architecture}
@@ -112,6 +112,5 @@ In summary, this study makes the following contributions:
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
-
 
 \end{document}
