@@ -256,4 +256,41 @@ In this paper, we presented \texttt{GoReachAI}, a hybrid neuro-symbolic framewor
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
+\newpage
+\appendix
+\section{Team Member Contributions}
+\label{sec:contributions}
+Following standard academic attribution guidelines (the CRediT taxonomy), the specific contributions of each team member are detailed below:
+\paragraph{Rodrigo Correa Bassil}
+\begin{itemize}
+  \item \textbf{System Architecture \& Implementation}: Designed and implemented the \texttt{GoReachAI} pipeline, including the static SSA candidate extractor, the interprocedural RTA walk, and constant propagation folding.
+  \item \textbf{LLM Orchestration}: Developed the multi-backend LLM provider interface (OpenAI, Gemini, Ollama), system prompts, and structured SARIF 2.1.0 telemetry export.
+  \item \textbf{Writing \& Reporting}: Drafted the System Architecture, Introduction, and overall paper structuring in \LaTeX.
+\end{itemize}
+\paragraph{Kyle Rogers-Brodeur}
+\begin{itemize}
+  \item \textbf{Benchmark Design \& Generation}: Developed the automated test generation framework for the 396 minimal-pair programs across the 18 control-flow mechanisms.
+  \item \textbf{LLM Orchestration}: Developed the multi-backend LLM provider interface (OpenAI, Gemini, Ollama), system prompts (zero-shot and few-shot), and structured SARIF 2.1.0 telemetry export.
+  \item \textbf{Writing \& Documentation}: Drafted Section 4 (Empirical Benchmark \& Methodology) and contributed to benchmark taxonomy definitions.
+\end{itemize}
+\paragraph{Smita Pinjan}
+\begin{itemize}
+  \item \textbf{Experimental Evaluation \& Baselines}: Executed the benchmark suite across all 12 model runs (R1--R12) and configured the baseline \texttt{govulncheck} evaluations.
+  \item \textbf{Data Analysis \& Visualization}: Analyzed precision/recall trade-offs, mechanism failure modes, and generated the evaluation plots and confusion matrices.
+  \item \textbf{Writing \& Review}: Drafted Section 5 (Experimental Results) and Section 2 (Related Work), and managed bibliography citations.
+\end{itemize}
+\vspace{1em}
+\noindent\textbf{Shared Responsibilities:} All authors contributed to ideation, experimental debugging, iterative proofreading, and final report review and presentation.
+
+\section{Tools and Infrastructure Utilized}
+\label{sec:tools}
+This study utilized a combination of static analysis toolchains, LLM inference APIs, data visualization software and AI assistance:
+\begin{itemize}
+  \item \textbf{Program Analysis \& Language Runtime}: Implemented in \texttt{Go} (v1.27) leveraging the official \texttt{golang.org/x/tools} ecosystem. Specifically, we used \texttt{go/ssa} for Static Single Assignment intermediate representation, \texttt{callgraph/cha} for Class Hierarchy Analysis, and \texttt{callgraph/rta} for Rapid Type Analysis and state-space walks. Dynamic branch coverage for ground-truth verification was executed using \texttt{go build -cover}.
+  \item \textbf{Vulnerability Baselines \& Standards}: Vulnerability advisories were queried from the \texttt{Open Source Vulnerabilities (OSV)} database. We benchmarked against the official Go security scanner \texttt{govulncheck} (v0.2.0). Diagnostic findings and audit notes were exported conforming to the \texttt{OASIS SARIF 2.1.0} standard.
+  \item \textbf{Large Language Model Providers}: Triage evaluations were conducted using the \texttt{Google Gemini API} (\texttt{gemini-3.8-flash}) and \texttt{OpenAI API} (\texttt{gpt-6.1-terra}, \texttt{gpt-4o-mini}), alongside local inference support via \texttt{Ollama}.
+  \item \textbf{Benchmark Automation \& Plotting}: Benchmark orchestration, trial repetition (R1--R12), and statistical scoring were built with AI assistance (\texttt{Claude 5.5 Sonnet}) and managed with \texttt{Python 3.12} and \texttt{uv}. Evaluation charts (precision-recall curves, confusion matrices, and attribution breakdowns) were rendered using \texttt{Matplotlib}, while vector architecture schematics were designed in \texttt{Draw.io} and compiled via \texttt{rsvg-convert} also with AI assistance.
+  \item \textbf{Bug Fixes \& README}: AI assistance (\texttt{Claude 5.5 Sonnet}) were used to fix bugs in the code and to create the README file.
+\end{itemize}
+
 \end{document}
