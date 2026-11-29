@@ -103,7 +103,7 @@ Rather than treating the LLM as an unconstrained source of truth or using static
   \item \textbf{Targeted Semantic Inference}: Remaining findings are dispatched to the LLM, enriched with caller context and verified constant facts.
 \end{enumerate}
 
-\section{System Architecture}
+\section{Method and System Architecture}
 %\label{sec:architecture}
 
 \texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating remaining semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
@@ -158,7 +158,7 @@ We evaluate \texttt{GoReachAI} against the official Go vulnerability scanner, \t
 \end{enumerate}
 Each model is tested under both \textbf{few-shot} (in-context exemplars of true/false positive reachability) and \textbf{zero-shot} prompt configurations.
 
-\section{Experimental Evaluation}
+\section{Experiments and Results}
 \label{sec:experiments}
 
 We structure our evaluation around four core research questions:
