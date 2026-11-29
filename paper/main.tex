@@ -106,11 +106,11 @@ Rather than treating the LLM as an unconstrained source of truth or using static
 \section{System Architecture}
 %\label{sec:architecture}
 
-\texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating surviving semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
+\texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating remaining semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/architecture.pdf}
-  \caption{\textbf{The \texttt{GoReachAI} Pipeline.} Dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Surviving candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
+  \caption{\textbf{The \texttt{GoReachAI} Pipeline.} Dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Remaining candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
   \label{fig:architecture}
   \vspace{-1em}
 \end{figure}
