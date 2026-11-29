@@ -236,6 +236,8 @@ Inspecting errors across the 18 mechanisms reveals the root causes of misclassif
   \item \textbf{Control-Flow Failures in Small Models}: \texttt{gpt-4o-mini} struggled with Go-specific concurrency and dispatch constructs, wrongly flagging \texttt{select-default} (41 errors), \texttt{http-served} (29 errors), and \texttt{func-table} (16 errors) where frontier models achieved perfect accuracy.
 \end{itemize}
 
+Overall, the generated benchmark results show that the hybrid neuro-symbolic pipeline substantially reduces the false positives produced by \texttt{govulncheck} while maintaining high recall. However, with only two runs per configuration and evaluation limited to the generated benchmark, these findings should be interpreted as benchmark-specific results rather than a definitive ranking of models or prompting strategies.
+
 \section{Discussion, Limitations, and Broader Impact}
 \label{sec:discussion}
 
