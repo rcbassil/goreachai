@@ -238,7 +238,7 @@ Inspecting errors across the 18 mechanisms reveals the root causes of misclassif
 
 Overall, the generated benchmark results show that the hybrid neuro-symbolic pipeline substantially reduces the false positives produced by \texttt{govulncheck} while maintaining high recall. However, with only two runs per configuration and evaluation limited to the generated benchmark, these findings should be interpreted as benchmark-specific results rather than a definitive ranking of models or prompting strategies.
 
-\section{Discussion, Limitations, and Broader Impact}
+\section{Limitations}
 \label{sec:discussion}
 
 \paragraph{Technical Limitations.}
@@ -249,13 +249,11 @@ While \texttt{GoReachAI} achieves high precision, some limitations remain:
   \item \textbf{Bounded Context}: The 3-caller window ensures token efficiency, but complex registry-dispatch patterns (e.g., closures stored in global maps where lookup occurs across distant packages) can lack sufficient context for the LLM, prompting it to default safely to true positives.
   \item \textbf{Dataset Size}: We evaluated \texttt{GoReachAI} on a benchmark of 396 Go programs, with varying coverage of language mechanisms. A larger and more diverse benchmark would provide a more comprehensive evaluation of \texttt{GoReachAI}'s performance.
 \end{itemize}
-\paragraph{Broader Impact.}
-In open-source software supply chains, developer alert fatigue from noisy SCA tools causes critical security advisories to be ignored. By cutting false-positive rates by up to $94.5\%$ without compromising recall, \texttt{GoReachAI} helps security teams allocate scarce remediation resources to genuine vulnerabilities. However, automated vulnerability triage carries inherent risks: relying solely on lightweight LLMs (such as \texttt{gpt-4o-mini}) can introduce false negatives under zero-shot prompting. For safety-critical systems, automated reachability triage should be deployed with conservative fail-safe defaults and audit trails, as enabled by our structured SARIF reporting.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-In this paper, we presented \texttt{GoReachAI}, a hybrid neuro-symbolic framework that resolves the dilemma between static call-graph over-approximation and LLM cost/hallucination in Go vulnerability reachability. By combining SSA-based interprocedural constant propagation with targeted, bounded LLM semantic triage, \texttt{GoReachAI} achieves $97.5\%$ precision on a ground-truth benchmark of 396 Go programs, eliminating up to $94.5\%$ of \texttt{govulncheck}'s false alarms while preserving $1.00$ recall across 11 of 12 runs. Furthermore, deterministic constant propagation clears $50\%$ of all unreachable candidates before invoking any LLM, demonstrating that grounding LLM triage in formal static analysis yields both high security assurance and extreme token efficiency. Future work will investigate extending constant propagation across multi-module boundaries, incorporating lightweight symbolic solvers for CLI and environment constraints and increasing the number of runs for each model/prompt configuration to increase the statistical significance of the results.
+In open-source software supply chains, developer alert fatigue from noisy SCA tools causes critical security advisories to be ignored. In this paper, we presented \texttt{GoReachAI}, a hybrid neuro-symbolic framework that resolves the dilemma between static call-graph over-approximation and LLM cost/hallucination in Go vulnerability reachability. By combining SSA-based interprocedural constant propagation with targeted, bounded LLM semantic triage, \texttt{GoReachAI} achieves $97.5\%$ precision on a ground-truth benchmark of 396 Go programs, eliminating up to $94.5\%$ of \texttt{govulncheck}'s false alarms while preserving $1.00$ recall across 11 of 12 runs. Furthermore, deterministic constant propagation clears $50\%$ of all unreachable candidates before invoking any LLM, demonstrating that grounding LLM triage in formal static analysis yields both high security assurance and extreme token efficiency. Future work will investigate extending constant propagation across multi-module boundaries, incorporating lightweight symbolic solvers for CLI and environment constraints and increasing the number of runs for each model/prompt configuration to increase the statistical significance of the results.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
