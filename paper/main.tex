@@ -127,8 +127,8 @@ Crucially, prompts enforce a strict \emph{reachability} criterion: \emph{``Does 
 \paragraph{SARIF 2.1.0 Export.}
 Findings are aggregated into standard SARIF reports~\cite{oasis2019sarif}. Reachable calls are emitted as \texttt{error}-level findings with call-site stack traces. Cleared findings (both static proofs and LLM decisions) are preserved as informational \texttt{note} entries with embedded telemetry for auditability.
 
-\section{Empirical Benchmark \& Methodology}
-\label{sec:methodology}
+\section{Experiments and results}
+\label{sec:experiments}
 
 Evaluating vulnerability reachability requires a dataset with unambiguous ground truth. Existing public CVE benchmarks frequently lack fine-grained, dynamic execution ground truth. We therefore construct a rigorous, ground-truth-verified benchmark based on the principle of \emph{minimal pairs}.
 \subsection{Minimal-Pairs Benchmark Design}
@@ -151,8 +151,8 @@ We evaluate \texttt{GoReachAI} against the official Go vulnerability scanner, \t
 \end{enumerate}
 Each model is tested under both \textbf{few-shot} (in-context exemplars of true/false positive reachability) and \textbf{zero-shot} prompt configurations.
 
-\section{Experiments and Results}
-\label{sec:experiments}
+\section{Analysis and discussion}
+\label{sec:discussion}
 
 We structure our evaluation around four core research questions:
 \begin{itemize}
@@ -232,7 +232,7 @@ Inspecting errors across the 18 mechanisms reveals the root causes of misclassif
 Overall, the generated benchmark results show that the hybrid neuro-symbolic pipeline substantially reduces the false positives produced by \texttt{govulncheck} while maintaining high recall. However, with only two runs per configuration and evaluation limited to the generated benchmark, these findings should be interpreted as benchmark-specific results rather than a definitive ranking of models or prompting strategies.
 
 \section{Limitations}
-\label{sec:discussion}
+\label{sec:limitations}
 
 \paragraph{Technical Limitations.}
 While \texttt{GoReachAI} achieves high precision, some limitations remain:
