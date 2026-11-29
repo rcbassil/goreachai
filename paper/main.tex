@@ -168,30 +168,31 @@ We structure our evaluation around four core research questions:
   \item \textbf{RQ3 (Model and Prompt Sensitivity)}: How consistent are frontier models versus lightweight models across zero-shot and few-shot paradigms?
   \item \textbf{RQ4 (Mechanism-Level Failure Analysis)}: Which control-flow patterns induce reasoning failures in static and neural triage?
 \end{itemize}
-\begin{table*}[t]
+\begin{table}[t]
   \centering
-  \small
   \caption{\textbf{Benchmark Results on 396 Generated Minimal Pairs.} Comparison of \texttt{govulncheck} against \texttt{GoReachAI} across 12 experimental runs (R1--R12). Constant propagation (CP) cleared 66 cases deterministically in all hybrid runs.}
   \label{tab:main_results}
-  \begin{tabular}{llccccccc}
-    \toprule
-    \textbf{Run} & \textbf{Contender} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Precision} & \textbf{Recall} & \textbf{FP Reduction} \\
-    \midrule
-    --- & \texttt{govulncheck} & 198 & 165 & 0 & 33 & 0.545 & \textbf{1.000} & Baseline \\
-    \midrule
-    R1--R2 & \texttt{gemini-3.8-flash} (few-shot) & 198 & 11 & 0 & 187 & 0.947 & \textbf{1.000} & 93.3\% \\
-    R3 & \texttt{gemini-3.8-flash} (zero-shot) & 198 & 9 & 0 & 189 & 0.957 & \textbf{1.000} & 94.5\% \\
-    R4 & \texttt{gemini-3.8-flash} (zero-shot) & 198 & \textbf{5} & 0 & 193 & \textbf{0.975} & \textbf{1.000} & \textbf{97.0\%} \\
-    \midrule
-    R9--R12 & \texttt{gpt-6.1-terra} (zero/few-shot) & 198 & 11 & 0 & 187 & 0.947 & \textbf{1.000} & 93.3\% \\
-    \midrule
-    R5--R6 & \texttt{gpt-4o-mini} (few-shot) & 198 & 42--45 & 0 & 153--156 & 0.815--0.825 & \textbf{1.000} & 73.3\% \\
-    R7 & \texttt{gpt-4o-mini} (zero-shot) & 191 & 36 & \textbf{7} & 162 & 0.841 & 0.965 & 78.2\% \\
-    R8 & \texttt{gpt-4o-mini} (zero-shot) & 198 & 39 & 0 & 159 & 0.835 & \textbf{1.000} & 76.4\% \\
-    \bottomrule
-  \end{tabular}
+  \resizebox{\linewidth}{!}{%
+    \begin{tabular}{llccccccc}
+      \toprule
+      \textbf{Run} & \textbf{Contender} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Precision} & \textbf{Recall} & \textbf{FP Reduction} \\
+      \midrule
+      --- & \texttt{govulncheck} & 198 & 165 & 0 & 33 & 0.545 & \textbf{1.000} & Baseline \\
+      \midrule
+      R1--R2 & \texttt{gemini-3.8-flash} (few-shot) & 198 & 11 & 0 & 187 & 0.947 & \textbf{1.000} & 93.3\% \\
+      R3 & \texttt{gemini-3.8-flash} (zero-shot) & 198 & 9 & 0 & 189 & 0.957 & \textbf{1.000} & 94.5\% \\
+      R4 & \texttt{gemini-3.8-flash} (zero-shot) & 198 & \textbf{5} & 0 & 193 & \textbf{0.975} & \textbf{1.000} & \textbf{97.0\%} \\
+      \midrule
+      R9--R12 & \texttt{gpt-6.1-terra} (zero/few-shot) & 198 & 11 & 0 & 187 & 0.947 & \textbf{1.000} & 93.3\% \\
+      \midrule
+      R5--R6 & \texttt{gpt-4o-mini} (few-shot) & 198 & 42--45 & 0 & 153--156 & 0.815--0.825 & \textbf{1.000} & 73.3\% \\
+      R7 & \texttt{gpt-4o-mini} (zero-shot) & 191 & 36 & \textbf{7} & 162 & 0.841 & 0.965 & 78.2\% \\
+      R8 & \texttt{gpt-4o-mini} (zero-shot) & 198 & 39 & 0 & 159 & 0.835 & \textbf{1.000} & 76.4\% \\
+      \bottomrule
+    \end{tabular}%
+  }
   \vspace{-0.5em}
-\end{table*}
+\end{table}
 \subsection{RQ1: Detection Performance vs. \texttt{govulncheck}}
 Table~\ref{tab:main_results} reports precision and recall across all contenders. \texttt{govulncheck} achieves perfect recall ($1.000$) by construction but suffers from severe over-approximation: it flags 165 of the 198 unreachable cases, resulting in a precision of only $54.5\%$.
 In contrast, \texttt{GoReachAI} driven by frontier models (\texttt{gemini-3.8-flash} and \texttt{gpt-6.1-terra}) elevates precision to \textbf{94.7\%--97.5\%}, eliminating up to \textbf{97.0\%} of \texttt{govulncheck}'s false alarms (reducing false positives from 165 down to 5). Crucially, this precision gain incurs \textbf{zero recall penalty} across 11 of 12 runs, verifying that targeted triage preserves security guarantees.
