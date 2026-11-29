@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"reachability-test-repo/pkg/osv"
+	"github.com/rcbassil/goreachai/pkg/osv"
 )
 
 // VulnerabilityIndex provides fast in-memory lookups for package vulnerabilities.

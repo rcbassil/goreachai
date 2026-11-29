@@ -786,7 +786,7 @@ wheels = [
 ]
 
 [[package]]
-name = "reachability-test-repo"
+name = "goreachai"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

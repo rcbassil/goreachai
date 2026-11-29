@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"reachability-test-repo/pkg/osv"
-	"reachability-test-repo/pkg/vulndb"
+	"github.com/rcbassil/goreachai/pkg/osv"
+	"github.com/rcbassil/goreachai/pkg/vulndb"
 )
 
 // SSACandidate matches the JSON structure outputted by your extract_paths.go script

@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
-	"reachability-test-repo/pkg/analyzer"
-	"reachability-test-repo/pkg/llm"
-	"reachability-test-repo/pkg/sarif"
-	"reachability-test-repo/pkg/vulndb"
+	"github.com/rcbassil/goreachai/pkg/analyzer"
+	"github.com/rcbassil/goreachai/pkg/llm"
+	"github.com/rcbassil/goreachai/pkg/sarif"
+	"github.com/rcbassil/goreachai/pkg/vulndb"
 
 	"github.com/spf13/cobra"
 )
