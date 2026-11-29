@@ -138,8 +138,6 @@ The benchmark consists of \textbf{396 isolated Go programs} systematically gener
   \item \textbf{Unreachable Twin}: Syntactically identical to the reachable twin except for a minimal semantic mutation (e.g., an altered constant argument, an unpopulated environment variable, or an unmet interface assertion) that provably prevents execution.
 \end{itemize}
 The 18 mechanisms encompass static constant guards (cases 01--06), interprocedural helper returns (12), defer/recover unwinding (08), and complex runtime semantics such as channel \texttt{select} defaults (16), dynamic HTTP routing (18), and CLI argument boundaries (14).
-\paragraph{Differential Program Isolation.}
-A critical methodological requirement is packaging each benchmark test as an \textbf{independent program}. Go's official scanner, \texttt{govulncheck}, reports at most \emph{one call stack per vulnerable symbol}. If multiple test cases reside within the same package, \texttt{govulncheck}'s reported finding is non-deterministic and biased by traversal order. Isolating each case into its own Go module guarantees independent, reproducible evaluation.
 \paragraph{Automated Ground-Truth Verification.}
 To ensure zero labeling bias, ground truth is verified dynamically. Every program is compiled with branch coverage instrumentation (\texttt{go build -cover}) and executed under default runtime parameters (no flags, empty environment). An automated harness verifies that the exact source line executing the vulnerable call fires in all 198 reachable twin instances and remains dormant in all 198 unreachable twin instances.
 \subsection{Experimental Setup and Baseline}
