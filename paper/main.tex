@@ -187,26 +187,8 @@ We structure our evaluation around four core research questions:
 \subsection{RQ1: Detection Performance vs. \texttt{govulncheck}}
 Table~\ref{tab:main_results} reports precision and recall across all contenders. \texttt{govulncheck} achieves perfect recall ($1.000$) by construction but suffers from severe over-approximation: it flags 165 of the 198 unreachable cases, resulting in a precision of only $54.5\%$.
 In contrast, \texttt{GoReachAI} driven by frontier models (\texttt{gemini-3.8-flash} and \texttt{gpt-6.1-terra}) elevates precision to \textbf{94.7\%--97.5\%}, eliminating up to \textbf{97.0\%} of \texttt{govulncheck}'s false alarms (reducing false positives from 165 down to 5). Crucially, this precision gain incurs \textbf{zero recall penalty} across 11 of 12 runs, verifying that targeted triage preserves security guarantees.
-\begin{figure}[t]
-  \centering
-  \begin{subfigure}[b]{0.48\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/1_precision_recall_generated.pdf}
-    \caption{Precision vs. Recall spread.}
-    \label{fig:pr_scatter}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.48\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/3_verdict_sources_generated.pdf}
-    \caption{Attribution on unreachable cases.}
-    \label{fig:verdict_sources}
-  \end{subfigure}
-  \caption{\textbf{Empirical Trade-offs and Decision Attribution.} (a) Frontier models maintain $1.00$ recall while clustering tightly at high precision. (b) 50\% of unreachable cases are cleared deterministically ($0$ LLM tokens).}
-  \vspace{-1em}
-\end{figure}
 \subsection{RQ2: Component Attribution and Token Economics}
-Figure~\ref{fig:verdict_sources} analyzes the resolution mechanism for all 198 unreachable cases:
+Appendix Figure~\ref{fig:verdict_sources} analyzes the resolution mechanism for all 198 unreachable cases:
 \begin{itemize}
   \item \textbf{Deterministic Constant Propagation}: Proves 66 cases unreachable without LLM invocation ($33.3\%$). Because proofs rely on closed lattice invariants, they are $100\%$ sound across all runs.
   \item \textbf{Candidate Absence}: 33 cases ($16.7\%$) leave no candidate instruction on the CHA graph from \texttt{main()}, requiring no LLM processing.
@@ -214,7 +196,7 @@ Figure~\ref{fig:verdict_sources} analyzes the resolution mechanism for all 198 u
 \end{itemize}
 Combined, deterministic static analysis resolves exactly \textbf{50.0\% of all unreachable findings (99/198) with zero token expenditure}, proving that neuro-symbolic coupling drastically bounds operational costs.
 \subsection{RQ3: Model Architecture and Prompt Sensitivity}
-As visualized in Figure~\ref{fig:pr_scatter}, model capability is the primary determinant of triage quality, overshadowing prompt engineering:
+As visualized in Appendix Figure~\ref{fig:pr_scatter}, model capability is the primary determinant of triage quality, overshadowing prompt engineering:
 \begin{itemize}
   \item \textbf{Frontier Parity}: \texttt{gpt-6.1-terra} behaves identically across all four runs (11 FPs in R9--R12). \texttt{gemini-3.8-flash} achieves the highest individual run precision ($0.975$ in R4, only 5 FPs).
   \item \textbf{Lightweight Degradation}: \texttt{gpt-4o-mini} exhibits significant imprecision (precision $0.815$--$0.841$). In Run 7, it missed 7 reachable cases ($\text{FN}=7$, all in \texttt{env-guard}), demonstrating that smaller models can violate safety guarantees under zero-shot prompting.
@@ -252,6 +234,12 @@ In open-source software supply chains, developer alert fatigue from noisy SCA to
 
 \newpage
 \appendix
+
+\begin{center}
+  {\LARGE \textbf{Supplementary Material and Appendix}}
+\end{center}
+\vspace{1.5em}
+
 \setcounter{figure}{0}
 \renewcommand{\thefigure}{A.\arabic{figure}}
 
@@ -263,6 +251,29 @@ Figure~\ref{fig:architecture} illustrates the end-to-end data flow of \texttt{Go
   \includegraphics[width=0.95\linewidth]{figures/architecture.pdf}
   \caption{\textbf{The \texttt{GoReachAI} Pipeline Architecture.} Manifest dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Surviving candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
   \label{fig:architecture}
+\end{figure}
+
+\newpage
+\section{Extended Benchmark Evaluation Visualizations}
+\label{sec:app_plots}
+Figure~\ref{fig:eval_plots} provides visual trade-offs for the 396 minimal-pair evaluations across all experimental configurations.
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/1_precision_recall_generated.pdf}
+    \caption{Precision vs. Recall spread across runs.}
+    \label{fig:pr_scatter}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/3_verdict_sources_generated.pdf}
+    \caption{Attribution on unreachable cases.}
+    \label{fig:verdict_sources}
+  \end{subfigure}
+  \caption{\textbf{Empirical Trade-offs and Decision Attribution.} (a) Frontier models maintain $1.00$ recall while clustering tightly at high precision ($\ge 95\%$). (b) Exactly 50\% of unreachable cases are cleared deterministically with zero LLM token consumption.}
+  \label{fig:eval_plots}
 \end{figure}
 
 \section{Team Member Contributions}
