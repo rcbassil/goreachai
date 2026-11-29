@@ -106,14 +106,7 @@ Rather than treating the LLM as an unconstrained source of truth or using static
 \section{Method and System Architecture}
 %\label{sec:architecture}
 
-\texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating remaining semantic ambiguities to targeted LLM triage (Figure~\ref{fig:architecture}).
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=\linewidth]{figures/architecture.pdf}
-  \caption{\textbf{The \texttt{GoReachAI} Pipeline.} Dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Remaining candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
-  \label{fig:architecture}
-  \vspace{-1em}
-\end{figure}
+\texttt{GoReachAI} employs a \emph{tiered reduction funnel}: sound, low-cost static analysis eliminates unambiguous paths before delegating remaining semantic ambiguities to targeted LLM triage (detailed pipeline schematic illustrated in Appendix Figure~\ref{fig:architecture}).
 \paragraph{Advisory Filtering and SSA Candidate Extraction.}
 The pipeline first parses \texttt{go.mod} and matches direct and transitive dependencies against an in-memory OSV advisory index~\cite{osv2021}. Dependencies outside affected SemVer ranges incur zero downstream analysis. For affected modules, \texttt{GoReachAI} builds a Static Single Assignment (SSA) representation using \texttt{golang.org/x/tools/go/ssa} and constructs a Class Hierarchy Analysis (CHA) call graph rooted at \texttt{main()} and package \texttt{init()}s. Functions referencing the vulnerable symbol on the CHA graph are flagged as candidates; statically unreachable functions are dropped immediately.
 \paragraph{Deterministic Constant Propagation on RTA Graphs.}
@@ -260,6 +253,17 @@ In open-source software supply chains, developer alert fatigue from noisy SCA to
 
 \newpage
 \appendix
+
+\section{System Architecture Schematic}
+\label{sec:app_arch}
+Figure~\ref{fig:architecture} illustrates the end-to-end data flow of \texttt{GoReachAI}, spanning OSV advisory matching, Static Single Assignment (SSA) intermediate representation, interprocedural constant propagation on RTA call graphs, bounded LLM semantic triage, and SARIF 2.1.0 export.
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/architecture.pdf}
+  \caption{\textbf{The \texttt{GoReachAI} Pipeline Architecture.} Manifest dependencies in \texttt{go.mod} are screened against OSV records. Affected modules undergo SSA constant propagation; provably blocked paths are cleared deterministically ($0$ LLM tokens). Surviving candidates are enriched with bounded 3-caller paths and constant facts for LLM triage, outputting SARIF 2.1.0.}
+  \label{fig:architecture}
+\end{figure}
+
 \section{Team Member Contributions}
 \label{sec:contributions}
 Following standard academic attribution guidelines (the CRediT taxonomy), the specific contributions of each team member are detailed below:
