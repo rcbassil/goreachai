@@ -242,11 +242,12 @@ Overall, the generated benchmark results show that the hybrid neuro-symbolic pip
 \label{sec:discussion}
 
 \paragraph{Technical Limitations.}
-While \texttt{GoReachAI} achieves high precision, several static analysis limitations remain:
+While \texttt{GoReachAI} achieves high precision, some limitations remain:
 \begin{itemize}
   \item \textbf{Dynamic Features}: The static extractor does not model Go reflection (\texttt{reflect}), assembly routines, or CGo bindings, treating them conservatively as reachable.
   \item \textbf{Global State and Concurrency}: The constant propagation engine tracks lattice constants through sequential call stacks, but does not model concurrent race conditions or mutable global variables modified across goroutines.
   \item \textbf{Bounded Context}: The 3-caller window ensures token efficiency, but complex registry-dispatch patterns (e.g., closures stored in global maps where lookup occurs across distant packages) can lack sufficient context for the LLM, prompting it to default safely to true positives.
+  \item \textbf{Dataset Size}: We evaluated \texttt{GoReachAI} on a benchmark of 396 Go programs, with varying coverage of language mechanisms. A larger and more diverse benchmark would provide a more comprehensive evaluation of \texttt{GoReachAI}'s performance.
 \end{itemize}
 \paragraph{Broader Impact.}
 In open-source software supply chains, developer alert fatigue from noisy SCA tools causes critical security advisories to be ignored. By cutting false-positive rates by up to $94.5\%$ without compromising recall, \texttt{GoReachAI} helps security teams allocate scarce remediation resources to genuine vulnerabilities. However, automated vulnerability triage carries inherent risks: relying solely on lightweight LLMs (such as \texttt{gpt-4o-mini}) can introduce false negatives under zero-shot prompting. For safety-critical systems, automated reachability triage should be deployed with conservative fail-safe defaults and audit trails, as enabled by our structured SARIF reporting.
