@@ -380,3 +380,9 @@ outputs/plots/              charts and summary.csv written by `benchmark.py comp
 - **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`. Check for that before trusting a clean report.
 - **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach from `main()` is silent, not reported as cleared. A finding that constant propagation proves unreachable is different: it is kept as a `note` with its `static_proof`.
 - **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory tracks. The reported results all use OpenAI; the Gemini and Ollama clients exist but were not used for them.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The Apache 2.0 license covers the source code only (`cmd/`, `pkg/`, `scripts/`). The paper (`paper/`) and the benchmark data (`data/`, `benchmarks/`, `outputs/`) are not licensed under it and keep their own terms.

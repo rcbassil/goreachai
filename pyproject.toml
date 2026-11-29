@@ -1,5 +1,5 @@
 [project]
-name = "reachability-test-repo"
+name = "goreachai"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [

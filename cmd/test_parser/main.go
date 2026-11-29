@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"reachability-test-repo/pkg/osv"
+	"github.com/rcbassil/goreachai/pkg/osv"
 )
 
 func main() {

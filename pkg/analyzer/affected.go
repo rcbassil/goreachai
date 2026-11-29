@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"reachability-test-repo/pkg/osv"
-	"reachability-test-repo/pkg/vulndb"
+	"github.com/rcbassil/goreachai/pkg/osv"
+	"github.com/rcbassil/goreachai/pkg/vulndb"
 )
 
 // AffectedModule is a dependency from go.mod that has at least one advisory whose affected

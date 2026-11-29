@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"reachability-test-repo/pkg/analyzer"
-	"reachability-test-repo/pkg/llm"
+	"github.com/rcbassil/goreachai/pkg/analyzer"
+	"github.com/rcbassil/goreachai/pkg/llm"
 )
 
 func TestReportRecordsProviderAndModel(t *testing.T) {

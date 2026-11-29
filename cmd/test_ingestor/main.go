@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"reachability-test-repo/pkg/vulndb"
+	"github.com/rcbassil/goreachai/pkg/vulndb"
 )
 
 func main() {

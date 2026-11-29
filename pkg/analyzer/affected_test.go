@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"reachability-test-repo/pkg/vulndb"
+	"github.com/rcbassil/goreachai/pkg/vulndb"
 )
 
 func osvRecord(id, module, fixed string) string {

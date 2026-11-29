@@ -1,4 +1,4 @@
-module reachability-test-repo
+module github.com/rcbassil/goreachai
 
 go 1.27.1
 
