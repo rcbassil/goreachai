@@ -23,6 +23,7 @@
 \usepackage{listings}
 \usepackage{subcaption}
 \usepackage{amsmath}
+\usepackage{float}
 
 \lstset{
   basicstyle=\ttfamily\small,
@@ -144,19 +145,9 @@ We evaluate \texttt{GoReachAI} against the official Go vulnerability scanner, \t
 \end{enumerate}
 Each model is tested under both \textbf{few-shot} (in-context exemplars of true/false positive reachability) and \textbf{zero-shot} prompt configurations.
 
-\section{Analysis and discussion}
-\label{sec:discussion}
-
-We structure our evaluation around four core research questions:
-\begin{itemize}
-  \item \textbf{RQ1 (Detection Performance)}: How does \texttt{GoReachAI} compare to \texttt{govulncheck} in precision, recall, and false-positive reduction?
-  \item \textbf{RQ2 (Ablation and Token Economics)}: How much unreachable code is pruned statically without consuming LLM tokens?
-  \item \textbf{RQ3 (Model and Prompt Sensitivity)}: How consistent are frontier models versus lightweight models across zero-shot and few-shot paradigms?
-  \item \textbf{RQ4 (Mechanism-Level Failure Analysis)}: Which control-flow patterns induce reasoning failures in static and neural triage?
-\end{itemize}
-\begin{table}[t]
+\begin{table}[H]
   \centering
-  \caption{\textbf{Benchmark Results on 396 Generated Minimal Pairs.} Comparison of \texttt{govulncheck} against \texttt{GoReachAI} across 12 experimental runs (R1--R12).}
+  \caption{\textbf{Benchmark Results on 396 Generated Minimal Pairs.}}
   \label{tab:main_results}
   \resizebox{\linewidth}{!}{%
     \begin{tabular}{llccccccc}
@@ -179,6 +170,18 @@ We structure our evaluation around four core research questions:
   }
   \vspace{-0.5em}
 \end{table}
+
+\section{Analysis and discussion}
+\label{sec:discussion}
+
+We structure our evaluation around four core research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Detection Performance)}: How does \texttt{GoReachAI} compare to \texttt{govulncheck} in precision, recall, and false-positive reduction?
+  \item \textbf{RQ2 (Ablation and Token Economics)}: How much unreachable code is pruned statically without consuming LLM tokens?
+  \item \textbf{RQ3 (Model and Prompt Sensitivity)}: How consistent are frontier models versus lightweight models across zero-shot and few-shot paradigms?
+  \item \textbf{RQ4 (Mechanism-Level Failure Analysis)}: Which control-flow patterns induce reasoning failures in static and neural triage?
+\end{itemize}
+
 \subsection{RQ1: Detection Performance vs. \texttt{govulncheck}}
 Table~\ref{tab:main_results} reports precision and recall across all contenders. \texttt{govulncheck} achieves perfect recall ($1.000$) by construction but suffers from severe over-approximation: it flags 165 of the 198 unreachable cases, resulting in a precision of only $54.5\%$.
 In contrast, \texttt{GoReachAI} driven by frontier models (\texttt{gemini-3.8-flash} and \texttt{gpt-6.1-terra}) elevates precision to \textbf{94.7\%--97.5\%}, eliminating up to \textbf{97.0\%} of \texttt{govulncheck}'s false alarms (reducing false positives from 165 down to 5). Crucially, this precision gain incurs \textbf{zero recall penalty} across 11 of 12 runs, verifying that targeted triage preserves security guarantees.
@@ -221,7 +224,7 @@ While \texttt{GoReachAI} achieves high precision, some limitations remain:
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-In open-source software supply chains, developer alert fatigue from noisy SCA tools causes critical security advisories to be ignored. In this paper, we presented \texttt{GoReachAI}, a hybrid neuro-symbolic framework that resolves the dilemma between static call-graph over-approximation and LLM cost/hallucination in Go vulnerability reachability. By combining SSA-based interprocedural constant propagation with targeted, bounded LLM semantic triage, \texttt{GoReachAI} achieves $97.5\%$ precision on a ground-truth benchmark of 396 Go programs, eliminating up to $94.5\%$ of \texttt{govulncheck}'s false alarms while preserving $1.00$ recall across 11 of 12 runs. Furthermore, deterministic constant propagation clears $50\%$ of all unreachable candidates before invoking any LLM, demonstrating that grounding LLM triage in formal static analysis yields both high security assurance and extreme token efficiency. Future work will investigate extending constant propagation across multi-module boundaries, incorporating lightweight symbolic solvers for CLI and environment constraints and increasing the number of runs for each model/prompt configuration to increase the statistical significance of the results.
+In open-source software supply chains, developer alert fatigue from noisy SCA tools causes critical security advisories to be ignored. In this paper, we presented \texttt{GoReachAI}, a hybrid neuro-symbolic framework that resolves the dilemma between static call-graph over-approximation and LLM cost/hallucination in Go vulnerability reachability. By combining SSA-based interprocedural constant propagation with targeted, bounded LLM semantic triage, \texttt{GoReachAI} achieves $97.5\%$ precision on a ground-truth benchmark of 396 Go programs, eliminating up to $94.5\%$ of \texttt{govulncheck}'s false alarms while preserving $1.00$ recall across 11 of 12 runs. Furthermore, deterministic constant propagation clears $50\%$ of all unreachable candidates before invoking any LLM, demonstrating that grounding LLM triage in formal static analysis yields both high security assurance and extreme token efficiency. Future work will investigate extending constant propagation across multi-module boundaries and increasing the number of runs for each model/prompt configuration to increase the statistical significance of the results.
 
 \newpage
 \bibliographystyle{unsrtnat}
