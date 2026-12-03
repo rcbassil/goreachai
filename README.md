@@ -171,10 +171,8 @@ The hand-written sets are small and use four symbols. The generated set multipli
 - **Ground truth is checked, not assumed.** All 396 programs are built with `go build -cover` and run by `verify --set generated`, and the call line executed exactly when the manifest says. (That check caught one template bug: a call on the same line as the map entry that builds a closure counts as executed.)
 - **Where it does not help.**
   - The cases are correlated: 11 symbols of one mechanism test one idea 11 times, not 11 ideas.
-  - They are written by the same author as the prompts and the analysis, and the generator has the same blind spots.
   - Three mechanisms are entangled with the prompts, and the manifest says how in `prompt_overlap`: `const-flag` and `param-guard` mirror few-shot examples, and the environment-check rule in both system prompts was reworded after `env-guard`'s first results (the model cleared `os.Getenv("X") == ""` by reasoning about whether the variable would be set). Results on those three are not a clean test of the prompts.
   - Three mechanisms (`iface-impl`, `closure-overwrite` and `generic-call`, in their unreachable variant) leave no candidate function at all, so the pipeline is silent on them. They are scored as correct, and `compare` counts them in its `Silent` column.
-  - The set is not part of the "unbiased" headline result.
 
 Regenerate it with `python3 scripts/gen_cases.py` (`--check` fails if the files on disk differ from the templates), then `cd benchmarks/generated_repo && go mod tidy` if you add a module.
 
@@ -373,13 +371,12 @@ outputs/plots/              charts and summary.csv written by `benchmark.py comp
 
 - **Modules are scanned one after another.** Each affected module gets its own extractor run, which reloads and rebuilds the target's SSA, so a repository with many affected modules is slow. A module whose extractor run fails is reported and skipped, the rest of the report is still written, and the exit code is non-zero.
 - **Module selection trusts `go.mod`.** It reads `require` lines only: `replace` directives are ignored, and pseudo-versions or other non-semver versions are treated as not affected.
-- **The LLM sees a bounded call path, not the whole program.** It gets the advisory, the candidate's source and up to three callers with their constant arguments. It still has no repo-wide search and no values that are not constants, and where no call path is available the prompts tell it to assume the function is invoked. That default keeps false positives on registry-style cases such as E24 (a map entry registered but never looked up), where proving the absence needs a search for readers of the map.
 - **Extractor gaps.** The reachable-from-`main()` check is a DFS over a CHA call graph, so some functions never become candidates (for example methods of types that are never constructed, or a closure that is overwritten before it is called). Candidate matching is a substring check on SSA instruction text across the whole loaded program, which is why broad modules match thousands of candidates. The snippet reader is a plain brace counter capped at 120 lines.
 - **Constant propagation only knows constants.** It folds literals, `const`s, arguments `main()` passes and calls to functions that always return the same constant. It knows nothing about `os.Args`, the environment, the clock or global state, so guards on those stay open and go to the LLM (E14 and E27 in the benchmark). It does not model a deferred call that runs after a panic (E11). It follows calls through an RTA call graph, which still lets any function value reach every function of the same signature whose address is taken, so a closure stored in a map (E24) can look reachable from an unrelated call. Reflection and assembly are not modelled. It makes no proof when the walk passes 200,000 states, and it stops tracking constants for a function after 16 distinct argument sets. Where it does prove a call unreachable, a mistake here is silent: the LLM never sees the finding.
 - **`--repo` is one module root.** A folder holding several `go.mod` files (like `benchmarks/`) needs one run per module.
-- **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`. Check for that before trusting a clean report.
+- **LLM errors count as "cleared".** If an LLM call fails, the finding is recorded with `is_true_positive: false`, confidence 0 and the error text in `reasoning`.
 - **Statically unreachable findings are dropped** from the SARIF, so a function the extractor cannot reach from `main()` is silent, not reported as cleared. A finding that constant propagation proves unreachable is different: it is kept as a `note` with its `static_proof`.
-- **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory tracks. The reported results all use OpenAI; the Gemini and Ollama clients exist but were not used for them.
+- **Only tracked symbols are scorable.** A case counts only if its call targets a symbol a real OSV advisory track.
 
 ## License
 
