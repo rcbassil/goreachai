@@ -78,7 +78,7 @@ func main() {
 	}
 
 	// 2. Build SSA program representation
-	prog, _ := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
+	prog, repoPkgs := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
 	prog.Build()
 
 	// 3. Build Call Graph using Class Hierarchy Analysis (CHA)
@@ -90,7 +90,7 @@ func main() {
 	an.run()
 
 	// 5. Trace reachability from main entries to target module symbols
-	candidates := extractReachability(prog, cg, absDir, *moduleFlag, an)
+	candidates := extractReachability(prog, repoPkgs, cg, absDir, *moduleFlag, an)
 
 	// 6. Output JSON payload
 	result := SSAResult{
@@ -107,7 +107,7 @@ func main() {
 	fmt.Println(string(outJSON))
 }
 
-func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string, targetModule string, an *analysis) []SSACandidate {
+func extractReachability(prog *ssa.Program, repoPkgs []*ssa.Package, cg *callgraph.Graph, rootDir string, targetModule string, an *analysis) []SSACandidate {
 	var candidates []SSACandidate
 	visited := make(map[*callgraph.Node]bool)
 
@@ -116,6 +116,11 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 	for _, node := range cg.Nodes {
 		if node.Func != nil && node.Func.Pkg != nil && node.Func.Pkg.Pkg.Name() == "main" && node.Func.Name() == "main" {
 			entryNodes = append(entryNodes, node)
+			// Inits run before main(). The package's synthetic init initializes its
+			// variables and calls its declared inits and the inits of its imports.
+			if init := cg.Nodes[node.Func.Pkg.Func("init")]; init != nil {
+				entryNodes = append(entryNodes, init)
+			}
 		}
 	}
 
@@ -128,6 +133,17 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 		}
 	}
 
+	// A dependency cannot import the repository, so its init cannot call back into it.
+	// Following one would only let CHA link the dynamic calls inside it to every
+	// function with a matching signature, including uncalled ones in the repository.
+	inRepo := make(map[*ssa.Package]bool)
+	for _, pkg := range repoPkgs {
+		inRepo[pkg] = true
+	}
+	isDependencyInit := func(fn *ssa.Function) bool {
+		return fn != nil && fn.Pkg != nil && !inRepo[fn.Pkg] && fn == fn.Pkg.Func("init")
+	}
+
 	// Traverse call graph using DFS to determine reachability
 	var dfs func(node *callgraph.Node)
 	dfs = func(node *callgraph.Node) {
@@ -137,7 +153,9 @@ func extractReachability(prog *ssa.Program, cg *callgraph.Graph, rootDir string,
 		visited[node] = true
 
 		for _, edge := range node.Out {
-			dfs(edge.Callee)
+			if !isDependencyInit(edge.Callee.Func) {
+				dfs(edge.Callee)
+			}
 		}
 	}
 
