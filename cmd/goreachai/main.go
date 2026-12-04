@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/rcbassil/goreachai/pkg/analyzer"
 	"github.com/rcbassil/goreachai/pkg/llm"
@@ -25,6 +26,9 @@ func main() {
 	var filterOSV string
 	var maxLLMCalls int
 	var dryRun bool
+	var llmConcurrency int
+	var llmRetries int
+	var llmTimeout time.Duration
 
 	var rootCmd = &cobra.Command{
 		Use:   "goreachai",
@@ -35,6 +39,11 @@ func main() {
 				cmd.Help()
 				os.Exit(1)
 			}
+			if llmConcurrency < 0 || llmRetries < 0 || llmTimeout < 0 {
+				fmt.Fprintln(os.Stderr, "Error: --llm-concurrency, --llm-retries and --llm-timeout cannot be negative.")
+				os.Exit(1)
+			}
+			concurrency := resolveConcurrency(llmConcurrency, provider)
 
 			fmt.Println("Step 1: Loading OSV Vulnerability Database Index...")
 			index := vulndb.NewVulnerabilityIndex()
@@ -129,49 +138,18 @@ func main() {
 			fmt.Println()
 
 			fmt.Printf("Step 4: Initializing LLM Provider (%s / Mode: %s)...\n", provider, promptMode)
-			llmClient, err := llm.GetProvider(provider, model)
+			llmClient, err := llm.GetProvider(provider, model, llm.Options{
+				Timeout:    llmTimeout,
+				MaxRetries: llmRetries,
+				MaxConns:   concurrency,
+			})
 			if err != nil {
 				fmt.Printf("Failed to initialize LLM provider: %v\n", err)
 				os.Exit(1)
 			}
 
-			var augmentedReports []sarif.AugmentedFinding
-
-			parsedPromptMode := llm.PromptMode(promptMode)
-
-			fmt.Println("\nExecuting Semantic Triage Loop...")
-			for _, finding := range findings {
-				augmented := sarif.AugmentedFinding{UnifiedFinding: finding, PromptMode: parsedPromptMode}
-
-				if !finding.NeedsLLMTriage {
-					augmentedReports = append(augmentedReports, augmented)
-					continue
-				}
-
-				userPrompt := buildUserPrompt(finding)
-
-				analysisResult, err := llmClient.Analyze(parsedPromptMode, userPrompt)
-				if err != nil {
-					fmt.Printf("LLM Triage failed for %s: %v\n", finding.VulnerabilityID, err)
-					augmented.LLMAssessment = &llm.Assessment{
-						IsTruePositive:    false,
-						Reasoning:         fmt.Sprintf("Error during LLM invocation: %v", err),
-						ConfidenceScore:   0.0,
-						AmbiguityResolved: false,
-					}
-				} else {
-					augmented.LLMAssessment = analysisResult.Assessment
-					augmented.LLMProvider = analysisResult.ProviderName
-					augmented.LLMModel = analysisResult.Model
-					if analysisResult.Assessment.IsTruePositive {
-						fmt.Printf("   [TRUE POSITIVE] %s (Confidence: %.2f)\n", finding.VulnerabilityID, analysisResult.Assessment.ConfidenceScore)
-					} else {
-						fmt.Printf("   [FALSE POSITIVE ELIMINATED] %s (Confidence: %.2f)\n", finding.VulnerabilityID, analysisResult.Assessment.ConfidenceScore)
-					}
-				}
-
-				augmentedReports = append(augmentedReports, augmented)
-			}
+			fmt.Printf("\nExecuting Semantic Triage Loop (%d concurrent)...\n", concurrency)
+			augmentedReports, triageFailures := triageFindings(llmClient, llm.PromptMode(promptMode), findings, concurrency, os.Stdout)
 
 			fmt.Printf("\nStep 5: Generating SARIF Report -> %s\n", output)
 			if err := sarif.GenerateSARIFReport(augmentedReports, output); err != nil {
@@ -181,6 +159,11 @@ func main() {
 
 			if len(failedModules) > 0 {
 				fmt.Printf("Scan finished, but %d module(s) failed and are missing from the report: %v\n", len(failedModules), failedModules)
+			}
+			if triageFailures > 0 {
+				fmt.Printf("Scan finished, but LLM triage failed for %d finding(s); they are in the report as warnings that need review.\n", triageFailures)
+			}
+			if len(failedModules) > 0 || triageFailures > 0 {
 				os.Exit(1)
 			}
 			fmt.Println("Scan completed successfully!")
@@ -199,6 +182,9 @@ func main() {
 	rootCmd.Flags().StringVar(&filterOSV, "filter-osv", "", "Comma-separated OSV IDs to keep before LLM triage (empty = no filtering)")
 	rootCmd.Flags().IntVar(&maxLLMCalls, "max-llm-calls", 0, "Refuse to start if more than this many LLM calls would be needed (0 = no limit)")
 	rootCmd.Flags().BoolVar(&dryRun, "dry-run", false, "Do everything except the LLM calls: report which modules and how many findings would be triaged, then stop")
+	rootCmd.Flags().IntVar(&llmConcurrency, "llm-concurrency", 0, fmt.Sprintf("Number of LLM calls to run at once (0 = %d, or 1 for ollama)", defaultConcurrency))
+	rootCmd.Flags().IntVar(&llmRetries, "llm-retries", llm.DefaultMaxRetries, "Retries per LLM call for network errors, timeouts, 429 and 5xx responses (0 = none)")
+	rootCmd.Flags().DurationVar(&llmTimeout, "llm-timeout", 0, fmt.Sprintf("Timeout for one LLM attempt, e.g. 90s (0 = %s, or %s for ollama)", llm.DefaultTimeout, llm.DefaultOllamaTimeout))
 	rootCmd.Flags().StringVar(&output, "output", "results.sarif", "Output path for SARIF v2.1.0 report")
 
 	if err := rootCmd.Execute(); err != nil {

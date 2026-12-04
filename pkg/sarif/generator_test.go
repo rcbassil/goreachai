@@ -46,3 +46,13 @@ func TestReportRecordsProviderAndModel(t *testing.T) {
 		t.Errorf("statically cleared result should name no model: %+v", got)
 	}
 }
+
+func TestFailedTriageIsNotAFalsePositive(t *testing.T) {
+	got := convertResults([]AugmentedFinding{{
+		UnifiedFinding: analyzer.UnifiedFinding{VulnerabilityID: "GO-1", StaticReachable: true},
+		TriageError:    "HTTP 429",
+	}})[0]
+	if got.Level != "warning" || !got.Properties.IsTruePositive || got.Properties.TriageError != "HTTP 429" {
+		t.Errorf("result = %+v", got)
+	}
+}

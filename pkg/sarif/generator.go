@@ -80,6 +80,10 @@ type AugmentedFinding struct {
 	PromptMode    llm.PromptMode  `json:"prompt_mode,omitempty"`
 	LLMProvider   string          `json:"llm_provider,omitempty"`
 	LLMModel      string          `json:"llm_model,omitempty"`
+
+	// TriageError is set when the LLM call failed. Such a finding has no verdict: it is
+	// reported as needing review, never as a false positive.
+	TriageError string `json:"triage_error,omitempty"`
 }
 
 // ResultProperties represents custom properties attached to each SARIF result
@@ -94,6 +98,7 @@ type ResultProperties struct {
 	PromptMode       string  `json:"prompt_mode,omitempty"`
 	LLMProvider      string  `json:"llm_provider,omitempty"`
 	LLMModel         string  `json:"llm_model,omitempty"`
+	TriageError      string  `json:"triage_error,omitempty"` // the LLM call failed; is_true_positive stays true until reviewed
 }
 
 func GenerateSARIFReport(findings []AugmentedFinding, outputPath string) error {
@@ -143,6 +148,11 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 			level = "note"
 		}
 
+		if f.TriageError != "" {
+			isTP = true
+			level = "warning" // no verdict: needs review
+		}
+
 		// Skip reporting if it wasn't even statically reachable
 		if !f.StaticReachable {
 			continue
@@ -154,6 +164,10 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 		}
 		if f.CandidateFunction.ProvenUnreachable {
 			msg = f.Summary + " | Static proof of unreachability: " + f.CandidateFunction.UnreachableReason
+		}
+
+		if f.TriageError != "" {
+			msg = f.Summary + " | Needs review, LLM triage failed: " + f.TriageError
 		}
 
 		result := SARIFResult{
@@ -191,6 +205,7 @@ func convertResults(findings []AugmentedFinding) []SARIFResult {
 				LLMProvider:      f.LLMProvider,
 				LLMModel:         f.LLMModel,
 				StaticProof:      f.CandidateFunction.UnreachableReason,
+				TriageError:      f.TriageError,
 			},
 		}
 

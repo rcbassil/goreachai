@@ -21,7 +21,8 @@ type AnalysisResult struct {
 	ProviderName string
 }
 
-// Provider interface abstracts multi-LLM backend support
+// Provider interface abstracts multi-LLM backend support. Analyze must be safe to call
+// from several goroutines at once.
 type Provider interface {
 	Analyze(promptMode PromptMode, userPrompt string) (*AnalysisResult, error)
 }

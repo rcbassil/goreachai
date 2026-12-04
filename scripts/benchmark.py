@@ -288,6 +288,8 @@ def load_hybrid(paths: List[Path]) -> Tuple[Dict[str, bool], Set[str]]:
         for run in sarif.get("runs") or []:
             for result in run.get("results") or []:
                 props = result.get("properties", {})
+                if props.get("triage_error"):  # the LLM call failed: no verdict to score
+                    continue
                 names = result_function_names(result)
                 for label, case in CASES.items():
                     if case["symbol"] is None or result.get("ruleId") != case["osv_id"]:
@@ -339,6 +341,27 @@ def sarif_name(set_name: str, module: str, osv: Optional[str] = None) -> str:
     return f"{sarif_stem(set_name, module)}{'-' + osv if osv else ''}.sarif"
 
 
+def triage_error_cases(paths: List[Path]) -> Set[str]:
+    """Cases with a result whose LLM call failed (properties.triage_error)."""
+    errored: Set[str] = set()
+    for path in paths:
+        for run in json.loads(path.read_text(encoding="utf-8")).get("runs") or []:
+            for result in run.get("results") or []:
+                if not result.get("properties", {}).get("triage_error"):
+                    continue
+                names = result_function_names(result)
+                errored |= {label for label, case in CASES.items()
+                            if result.get("ruleId") == case["osv_id"]
+                            and any(matches_case(n, case["function_names"]) for n in names)}
+    return errored
+
+
+def has_triage_errors(path: Path) -> bool:
+    return any(r.get("properties", {}).get("triage_error")
+               for run in json.loads(path.read_text(encoding="utf-8")).get("runs") or []
+               for r in run.get("results") or [])
+
+
 def mark_missing_as_not_flagged(verdicts: Dict[str, bool], sarifs: List[Path]) -> Set[str]:
     """A scorable case whose module WAS run through the pipeline but that has no result at all
     in that SARIF means the pipeline produced no finding for it (the extractor emitted no
@@ -346,9 +369,10 @@ def mark_missing_as_not_flagged(verdicts: Dict[str, bool], sarifs: List[Path]) -
     user that is the pipeline saying "not reachable", so it is scored as not flagged - but
     returned so it is listed explicitly."""
     ran = {p.name for p in sarifs}
+    errored = triage_error_cases(sarifs)
     missing = set()
     for label, c in CASES.items():
-        if c["symbol"] is None or label in verdicts:
+        if c["symbol"] is None or label in verdicts or label in errored:
             continue
         stem = sarif_stem(c["set"], c["module"])
         if any(n == f"{stem}.sarif" or n.startswith(f"{stem}-GO-") for n in ran):
@@ -926,7 +950,7 @@ def cmd_run(args) -> int:
                     # closures are reported as <name>$1, <name>$2...; include those variants
                     names += [f"{n}${i}" for n in names if "$" not in n for i in (1, 2)]
                     out = out_dir / sarif_name(set_name, module, osv if len(by_osv) > 1 else None)
-                    if args.resume and (PROJECT_ROOT / out).exists():
+                    if args.resume and (PROJECT_ROOT / out).exists() and not has_triage_errors(PROJECT_ROOT / out):
                         print(f"=== [{set_name}] {module}: {out} exists, skipping (--resume)", flush=True)
                         continue
                     cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
