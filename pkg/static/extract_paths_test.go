@@ -256,3 +256,24 @@ func TestCallReachableThroughInitOfAnImportedRepoPackage(t *testing.T) {
 		}
 	}
 }
+
+func TestTargetModules(t *testing.T) {
+	if got := strings.Join(targetModules("a", " b,a,,c "), "|"); got != "a|b|c" {
+		t.Errorf("targetModules = %q", got)
+	}
+	if got := targetModules("", ""); len(got) != 0 {
+		t.Errorf("targetModules of nothing = %q", got)
+	}
+}
+
+func TestPanicCostsOnlyItsModule(t *testing.T) {
+	candidates, failed := analyzeModules([]string{"a", "bad", "c"}, func(m string) []SSACandidate {
+		if m == "bad" {
+			panic("boom")
+		}
+		return []SSACandidate{{TargetSymbol: m}}
+	})
+	if len(candidates) != 2 || candidates[1].TargetSymbol != "c" || failed["bad"] != "boom" || len(failed) != 1 {
+		t.Errorf("candidates = %+v, failed = %v", candidates, failed)
+	}
+}

@@ -88,19 +88,23 @@ func main() {
 				fmt.Println()
 			}
 
-			fmt.Println("Step 3: Running Integrated Orchestrator (Version + SSA Reachability) per module...")
+			fmt.Println("Step 3: Running Integrated Orchestrator (Version + SSA Reachability), loading the program once...")
+			results, err := analyzer.RunIntegratedOrchestrator(repo, extractor, modules, index)
+			if err != nil {
+				fmt.Printf("Static analysis failed; no report written: %v\n", err)
+				os.Exit(1)
+			}
 			var findings []analyzer.UnifiedFinding
 			var failedModules []string
-			for i, m := range modules {
-				fmt.Printf("  [%d/%d] %s\n", i+1, len(modules), m)
-				moduleFindings, err := analyzer.RunIntegratedOrchestrator(repo, extractor, m, index)
-				if err != nil {
-					fmt.Printf("    FAILED: %v\n", err)
-					failedModules = append(failedModules, m)
+			for i, r := range results {
+				fmt.Printf("  [%d/%d] %s\n", i+1, len(results), r.Module)
+				if r.Err != nil {
+					fmt.Printf("    FAILED: %v\n", r.Err)
+					failedModules = append(failedModules, r.Module)
 					continue
 				}
-				fmt.Printf("    %d finding(s)\n", len(moduleFindings))
-				findings = append(findings, moduleFindings...)
+				fmt.Printf("    %d finding(s) (%d before deduplication)\n", len(r.Findings), r.RawFindings)
+				findings = append(findings, r.Findings...)
 			}
 			if len(failedModules) == len(modules) {
 				fmt.Println("Every module failed; no report written.")

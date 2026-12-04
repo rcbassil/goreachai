@@ -3,6 +3,7 @@ package analyzer
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -73,8 +74,9 @@ func (c SSACandidate) CallContext() string {
 
 // SSAResult represents the raw payload from extract_paths.go
 type SSAResult struct {
-	TargetDir  string         `json:"target_dir"`
-	Candidates []SSACandidate `json:"candidates"`
+	TargetDir     string            `json:"target_dir"`
+	Candidates    []SSACandidate    `json:"candidates"`
+	FailedModules map[string]string `json:"failed_modules,omitempty"`
 }
 
 // UnifiedFinding is the final cross-referenced output sent to the LLM
@@ -131,11 +133,23 @@ func ParseGoMod(goModPath string) (map[string]string, error) {
 	return deps, nil
 }
 
-// RunSSATool programmatically executes your Go SSA extractor script and parses its JSON output
-func RunSSATool(extractorScriptPath, repoPath, moduleName string) ([]SSACandidate, error) {
-	cmd := exec.Command("go", "run", extractorScriptPath, "--dir", repoPath, "--module", moduleName)
+// maxExtractorStderr is how much of the extractor's error output is kept in an error.
+const maxExtractorStderr = 2000
+
+// RunSSATool programmatically executes your Go SSA extractor script, once for all the
+// modules, and parses its JSON output
+func RunSSATool(extractorScriptPath, repoPath string, modules []string) (*SSAResult, error) {
+	cmd := exec.Command("go", "run", extractorScriptPath, "--dir", repoPath, "--modules", strings.Join(modules, ","))
 	output, err := cmd.Output()
 	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			stderr := strings.TrimSpace(string(exit.Stderr))
+			if len(stderr) > maxExtractorStderr {
+				stderr = "..." + stderr[len(stderr)-maxExtractorStderr:]
+			}
+			return nil, fmt.Errorf("failed to run SSA extractor: %w\n%s", err, stderr)
+		}
 		return nil, fmt.Errorf("failed to run SSA extractor: %w", err)
 	}
 
@@ -144,7 +158,7 @@ func RunSSATool(extractorScriptPath, repoPath, moduleName string) ([]SSACandidat
 		return nil, fmt.Errorf("failed to parse SSA JSON output: %w", err)
 	}
 
-	return res.Candidates, nil
+	return &res, nil
 }
 
 // deduplicateFindings removes duplicate findings based on VulnID, FilePath, and LineNumber
@@ -160,12 +174,21 @@ func deduplicateFindings(findings []UnifiedFinding) []UnifiedFinding {
 			unique = append(unique, f)
 		}
 	}
-	fmt.Printf("Deduplication summary: Raw findings = %d, Unique findings = %d\n", len(findings), len(unique))
 	return unique
 }
 
-// RunIntegratedOrchestrator performs the full hybrid triage pipeline
-func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string, vulnIndex *vulndb.VulnerabilityIndex) ([]UnifiedFinding, error) {
+// ModuleResult is what the pipeline found for one target module.
+type ModuleResult struct {
+	Module      string
+	Findings    []UnifiedFinding // unique by advisory and code location
+	RawFindings int              // count before deduplication
+	Err         error            // set when this module's analysis failed
+}
+
+// RunIntegratedOrchestrator performs the full hybrid triage pipeline. The extractor runs
+// once for all the modules; the results come back per module, in the order given. The
+// error is for failures that affect every module.
+func RunIntegratedOrchestrator(repoPath, extractorScriptPath string, modules []string, vulnIndex *vulndb.VulnerabilityIndex) ([]ModuleResult, error) {
 	goModPath := filepath.Join(repoPath, "go.mod")
 
 	// 1. Parse Installed Versions from go.mod
@@ -175,11 +198,40 @@ func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string,
 	}
 
 	// 2. Extract SSA Call-Graph Candidates from Codebase
-	candidates, err := RunSSATool(extractorScriptPath, repoPath, moduleName)
+	extracted, err := RunSSATool(extractorScriptPath, repoPath, modules)
 	if err != nil {
 		return nil, err
 	}
 
+	return moduleResults(modules, extracted, installedDeps, vulnIndex), nil
+}
+
+// moduleResults cross-references each module's candidates and deduplicates them. Modules
+// are kept apart so that one location can be reported for each module it touches.
+func moduleResults(modules []string, extracted *SSAResult, installedDeps map[string]string, vulnIndex *vulndb.VulnerabilityIndex) []ModuleResult {
+	byModule := make(map[string][]SSACandidate)
+	for _, c := range extracted.Candidates {
+		byModule[c.TargetSymbol] = append(byModule[c.TargetSymbol], c)
+	}
+
+	results := make([]ModuleResult, 0, len(modules))
+	for _, module := range modules {
+		result := ModuleResult{Module: module}
+		if reason, failed := extracted.FailedModules[module]; failed {
+			result.Err = fmt.Errorf("SSA extractor failed on this module: %s", reason)
+		} else {
+			findings := crossReference(byModule[module], installedDeps, vulnIndex)
+			result.RawFindings = len(findings)
+			// 4. Deduplicate findings by unique code location and vulnerability ID
+			result.Findings = deduplicateFindings(findings)
+		}
+		results = append(results, result)
+	}
+	return results
+}
+
+// crossReference matches candidates with the advisories for their module
+func crossReference(candidates []SSACandidate, installedDeps map[string]string, vulnIndex *vulndb.VulnerabilityIndex) []UnifiedFinding {
 	var findings []UnifiedFinding
 
 	// 3. Cross-reference SSA findings with OSV & go.mod versions
@@ -222,6 +274,5 @@ func RunIntegratedOrchestrator(repoPath, extractorScriptPath, moduleName string,
 		}
 	}
 
-	// 4. Deduplicate findings by unique code location and vulnerability ID before returning
-	return deduplicateFindings(findings), nil
+	return findings
 }

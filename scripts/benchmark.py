@@ -278,6 +278,9 @@ def load_hybrid(paths: List[Path]) -> Tuple[Dict[str, bool], Set[str]]:
     """For each case with at least one matching SARIF result, whether any matching result has
     properties.is_true_positive set. Only cases with a tracked symbol are considered.
 
+    A case with a failed LLM call (see triage_error_cases) is left out unless another of its
+    results says reachable: the missing answer could have been the one that flags it.
+
     Also returns the cases decided by constant propagation alone: every matching result
     carries properties.static_proof, so no LLM saw them."""
     verdicts: Dict[str, bool] = {}
@@ -299,6 +302,10 @@ def load_hybrid(paths: List[Path]) -> Tuple[Dict[str, bool], Set[str]]:
                         verdicts[label] = verdicts.get(label, False) or bool(props.get("is_true_positive"))
                         if not props.get("static_proof"):
                             judged_by_llm.add(label)
+    for label in triage_error_cases(paths):
+        if not verdicts.get(label):
+            verdicts.pop(label, None)
+            seen.discard(label)
     return verdicts, seen - judged_by_llm
 
 
@@ -403,6 +410,7 @@ def evaluate_run(directory: Path) -> dict:
         "dir": directory, "sarifs": sarifs, "verdicts": verdicts, "no_finding": no_finding,
         "covered": set(verdicts), "flagged": {l for l, v in verdicts.items() if v},
         "static": static_only, "meta": run_metadata(sarifs),
+        "unscored": triage_error_cases(sarifs) - set(verdicts),
     }
 
 
@@ -426,6 +434,8 @@ def cmd_evaluate(args) -> int:
     print(f"Hybrid run: {describe_run(run['meta'])}  [{directory}]")
     if no_finding:
         print(f"Cases with no pipeline finding at all (scored as 'not flagged'): {sorted(no_finding)}")
+    if run["unscored"]:
+        print(f"Cases NOT scored because an LLM call failed: {sorted(run['unscored'])}")
     print("Hybrid verdicts read from: " + ", ".join(p.name for p in sarifs))
     print("=" * 78)
 
@@ -625,6 +635,8 @@ def cmd_compare(args) -> int:
     print("\nRuns:")
     for r in runs:
         print(f"  {r['id']:4} {describe_run(r['meta'])}   [{r['dir']}]")
+        if r["unscored"]:
+            print(f"       not scored because an LLM call failed: {sorted(r['unscored'])}")
 
     fmt = lambda v: "n/a" if v is None else f"{v:.2f}"
 
@@ -815,8 +827,9 @@ def cmd_verify(args) -> int:
 
 # --------------------------------------------------------------------------- check-proofs
 
-def _extract(repo: str, module: str) -> dict:
-    done = subprocess.run(["go", "run", "pkg/static/extract_paths.go", "--dir", repo, "--module", module],
+def _extract(repo: str, modules: List[str]) -> dict:
+    """One extractor run for all of a repo's modules, as cmd/goreachai does it."""
+    done = subprocess.run(["go", "run", "pkg/static/extract_paths.go", "--dir", repo, "--modules", ",".join(modules)],
                           cwd=PROJECT_ROOT, capture_output=True, text=True)
     try:
         return json.loads(done.stdout)
@@ -825,8 +838,8 @@ def _extract(repo: str, module: str) -> dict:
 
 
 def cmd_check_proofs(args) -> int:
-    """The soundness check for the static stage (no LLM, free): runs the extractor on every
-    (repo, module) the cases use and checks every candidate that constant propagation proved
+    """The soundness check for the static stage (no LLM, free): runs the extractor once per
+    repo, over every module its cases use, and checks every candidate that constant propagation proved
     unreachable against the ground truth. A reachable case that is proven unreachable is a bug
     that cannot be caught downstream, because the LLM never sees the finding, so this exits 1 on
     any. It also lists the cases that get no candidate at all (the pipeline is silent on them)."""
@@ -839,16 +852,20 @@ def cmd_check_proofs(args) -> int:
             for n in c["function_names"]:
                 names.setdefault((c["target"]["repo"], c["module"]), {})[n.split("$")[0]] = label
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, JOBS // 2)) as pool:
-        results = list(pool.map(lambda rm: _extract(*rm), pairs))
+        by_repo: Dict[str, List[str]] = {}
+        for repo, module in pairs:
+            by_repo.setdefault(repo, []).append(module)
+        results = list(pool.map(lambda rm: _extract(*rm), by_repo.items()))
     proven: Set[str] = set()
     seen: Set[str] = set()
     unsound: List[Tuple[str, str]] = []
-    for (repo, module), res in zip(pairs, results):
-        if "error" in res:
-            print(f"extractor failed on {repo} {module}: {res['error']}")
+    for repo, res in zip(by_repo, results):
+        error = res.get("error") or res.get("failed_modules")
+        if error:
+            print(f"extractor failed on {repo}: {error}")
             return 1
-        for cand in res["candidates"]:
-            label = names.get((repo, module), {}).get(cand["function_name"].split("$")[0])
+        for cand in res["candidates"] or []:
+            label = names.get((repo, cand["target_symbol"]), {}).get(cand["function_name"].split("$")[0])
             if not label:
                 continue
             seen.add(label)

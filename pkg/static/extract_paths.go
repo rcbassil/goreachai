@@ -10,6 +10,7 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 
@@ -42,15 +43,20 @@ type SSACandidate struct {
 type SSAResult struct {
 	TargetDir  string         `json:"target_dir"`
 	Candidates []SSACandidate `json:"candidates"`
+
+	// FailedModules maps a module whose analysis panicked to the reason. It has no candidates.
+	FailedModules map[string]string `json:"failed_modules,omitempty"`
 }
 
 func main() {
 	dirFlag := flag.String("dir", ".", "Path to target repository directory")
 	moduleFlag := flag.String("module", "", "Target third-party module/symbol to trace (e.g., github.com/gin-gonic/gin)")
+	modulesFlag := flag.String("modules", "", "Comma-separated target modules, all traced over one load of the program")
 	flag.Parse()
 
-	if *moduleFlag == "" {
-		fmt.Fprintln(os.Stderr, "Error: --module flag is required")
+	modules := targetModules(*moduleFlag, *modulesFlag)
+	if len(modules) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: --module or --modules is required")
 		os.Exit(1)
 	}
 
@@ -84,18 +90,20 @@ func main() {
 	// 3. Build Call Graph using Class Hierarchy Analysis (CHA)
 	cg := cha.CallGraph(prog)
 
-	// 4. Walk the program from its entry points with constant arguments, to get call
-	// paths and constant-propagation proofs of unreachability
-	an := newAnalysis(prog, absDir, *moduleFlag)
-	an.run()
-
-	// 5. Trace reachability from main entries to target module symbols
-	candidates := extractReachability(prog, repoPkgs, cg, absDir, *moduleFlag, an)
+	// 4-5. Per target module: walk the program for call paths and unreachability proofs,
+	// then trace reachability from main entries to the module's symbols. Everything above is
+	// independent of the target, so it is done once however many modules there are.
+	candidates, failed := analyzeModules(modules, func(module string) []SSACandidate {
+		an := newAnalysis(prog, absDir, module)
+		an.run()
+		return extractReachability(prog, repoPkgs, cg, absDir, module, an)
+	})
 
 	// 6. Output JSON payload
 	result := SSAResult{
-		TargetDir:  absDir,
-		Candidates: candidates,
+		TargetDir:     absDir,
+		Candidates:    candidates,
+		FailedModules: failed,
 	}
 
 	outJSON, err := json.MarshalIndent(result, "", "  ")
@@ -105,6 +113,39 @@ func main() {
 	}
 
 	fmt.Println(string(outJSON))
+}
+
+// targetModules merges --module and --modules, dropping blanks and repeats.
+func targetModules(single, list string) []string {
+	var modules []string
+	seen := map[string]bool{}
+	for _, m := range append([]string{single}, strings.Split(list, ",")...) {
+		if m = strings.TrimSpace(m); m != "" && !seen[m] {
+			seen[m] = true
+			modules = append(modules, m)
+		}
+	}
+	return modules
+}
+
+// analyzeModules runs analyze for each module in turn. A panic costs only the module that
+// caused it: it is reported in failed and the others are still analysed.
+func analyzeModules(modules []string, analyze func(string) []SSACandidate) (candidates []SSACandidate, failed map[string]string) {
+	for _, module := range modules {
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					if failed == nil {
+						failed = map[string]string{}
+					}
+					failed[module] = fmt.Sprint(r)
+					fmt.Fprintf(os.Stderr, "Analysis of %s panicked: %v\n%s", module, r, debug.Stack())
+				}
+			}()
+			candidates = append(candidates, analyze(module)...)
+		}()
+	}
+	return candidates, failed
 }
 
 func extractReachability(prog *ssa.Program, repoPkgs []*ssa.Package, cg *callgraph.Graph, rootDir string, targetModule string, an *analysis) []SSACandidate {
