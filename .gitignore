@@ -3,3 +3,15 @@ __pycache__/
 .DS_Store
 .env
 outputs/.cache/
+/paper/main.aux
+/paper/main.bbl
+/paper/main.blg
+/paper/main.lof
+/paper/main.lot
+/paper/main.out
+/paper/main.synctex.gz
+/paper/main.toc
+/paper/main.ilg
+/paper/main.log
+/paper/main.fls
+/paper/main.fdb_latexmk
