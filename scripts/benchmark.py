@@ -971,7 +971,7 @@ def cmd_run(args) -> int:
                         print(f"=== [{set_name}] {module}: {out} exists, skipping (--resume)", flush=True)
                         continue
                     cmd = ["go", "run", "./cmd/goreachai", "--repo", f"./{repos.pop()}",
-                           "--vulns", "./data/vulndb/ID", "--module", module,
+                           "--vulns", "./data/vulndb/ID", "--modules", module,
                            "--extractor", "pkg/static/extract_paths.go",
                            "--filter-functions", ",".join(dict.fromkeys(names)),
                            "--filter-osv", osv,

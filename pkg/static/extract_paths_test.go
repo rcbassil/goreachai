@@ -258,10 +258,10 @@ func TestCallReachableThroughInitOfAnImportedRepoPackage(t *testing.T) {
 }
 
 func TestTargetModules(t *testing.T) {
-	if got := strings.Join(targetModules("a", " b,a,,c "), "|"); got != "a|b|c" {
+	if got := strings.Join(targetModules("a, b,a,,c "), "|"); got != "a|b|c" {
 		t.Errorf("targetModules = %q", got)
 	}
-	if got := targetModules("", ""); len(got) != 0 {
+	if got := targetModules(" , "); len(got) != 0 {
 		t.Errorf("targetModules of nothing = %q", got)
 	}
 }

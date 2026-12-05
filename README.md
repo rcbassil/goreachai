@@ -57,7 +57,7 @@ data/vulndb/ID (OSV)          target repo (go.mod)
 ```
 
 - **Module selection** is the cheap first filter: `go.mod` is read and each dependency's installed version is checked against the advisory index. Only modules whose version is inside an affected range go on to the extractor and the LLM; every other dependency is never extracted or sent to a model. Indirect (`// indirect`) requirements are included, since they can still be on the call graph.
-- **Candidates** are found by `pkg/static/extract_paths.go`, run once as a subprocess for all the affected modules (`--modules a,b,c`, or `--module` for one). It builds SSA for the target, builds a CHA call graph, and marks every function reachable from `main()` or its package's `init`, following the inits of the repository's other packages but not those of dependencies. A function is a candidate if any instruction in it mentions the target module.
+- **Candidates** are found by `pkg/static/extract_paths.go`, run once as a subprocess for all the affected modules (`--modules a,b,c`). It builds SSA for the target, builds a CHA call graph, and marks every function reachable from `main()` or its package's `init`, following the inits of the repository's other packages but not those of dependencies. A function is a candidate if any instruction in it mentions the target module.
 - **Constant propagation and call paths.** The same extractor then walks the program from `main()` and the package `init`s over an RTA call graph (CHA links every function value to every function with the same signature, which is too coarse to prove anything), carrying the constant arguments each call passes (each `main` package is analysed as its own program, since the code of one never runs in another) and folding `if` conditions that depend only on constants and bound parameters. Two results come out of it per candidate:
   - **Proof of unreachability.** If no state of the walk reaches the block that holds the vulnerable call (a `switch` case the passed constant never selects, `if mode == "skip" { return }` called with `"skip"`, a `const` flag that is false), the finding is cleared with `proven_unreachable` and a reason, and no LLM call is spent. It is kept in the SARIF as a `note` with a `static_proof` property. Anything it cannot fold to a constant leaves both branches open, and if the walk hits its size cap no proof is made. Reflection and assembly are not modelled.
   - **Constant facts.** Calls to a function that returns the same constant on every executable path (`func isDisabled() bool { return 10 > 100 }`) are folded too, up to three calls deep, and never through a function that defers or recovers. For a candidate that stays open, the guards on the way to the call that resolved to a constant are sent to the LLM as exact facts, worded by where the guard leads (`always continues to <the guarded line>`), not as a truth value for the source expression, because SSA swaps the branches of `if !x`.
@@ -95,11 +95,11 @@ go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/
   --max-llm-calls 100 --output outputs/security_report.sarif
 ```
 
-To scan one dependency, or to narrow to specific functions or advisories (which is how the benchmark keeps to one call per case):
+To scan only some dependencies (`--modules a,b`), or to narrow to specific functions or advisories (which is how the benchmark keeps to one call per case):
 
 ```bash
 go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/ID \
-  --module golang.org/x/net \
+  --modules golang.org/x/net \
   --filter-functions "CaseFP9_HTMLRenderGuard,CaseFN5_HTMLRenderViaReflection" \
   --filter-osv GO-2023-1988 \
   --output outputs/security_report.sarif
@@ -115,7 +115,7 @@ go run ./cmd/goreachai --repo ./benchmarks/trial_run_repo --vulns ./data/vulndb/
 | -------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--repo`             | _(required)_                  | Path to the target repository root (must contain a `go.mod`).                                                                                                                                   |
 | `--vulns`            | _(required)_                  | Directory of OSV JSON records. This repo vendors [data/vulndb/ID](data/vulndb/ID), a copy of the [vuln.go.dev](https://vuln.go.dev) database (4,613 records).                                   |
-| `--module`           | all affected modules          | Scan only this dependency, as written in `go.mod` (a module root, not a sub-package path). Without it, every `go.mod` dependency whose installed version is affected by an advisory is scanned. |
+| `--modules`          | all affected modules          | Comma-separated dependencies to scan, as written in `go.mod` (module roots, not sub-package paths). Without it, every `go.mod` dependency whose installed version is affected by an advisory is scanned. |
 | `--extractor`        | `pkg/static/extract_paths.go` | Path to the candidate extractor.                                                                                                                                                                |
 | `--filter-functions` | none                          | Comma-separated candidate function names to keep before triage.                                                                                                                                 |
 | `--filter-osv`       | none                          | Comma-separated advisory IDs to keep before triage. If both filters are set, a candidate must match both.                                                                                       |

@@ -19,3 +19,12 @@ func TestModuleResultsKeepModulesApart(t *testing.T) {
 		t.Errorf("only c should have failed: %+v", got)
 	}
 }
+
+func TestParseModuleList(t *testing.T) {
+	if got := ParseModuleList(" b,a,,b "); len(got) != 2 || got[0] != "b" || got[1] != "a" {
+		t.Errorf("ParseModuleList = %q", got)
+	}
+	if got := ParseModuleList(" , "); len(got) != 0 {
+		t.Errorf("ParseModuleList of blanks = %q", got)
+	}
+}

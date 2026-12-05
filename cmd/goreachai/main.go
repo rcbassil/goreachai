@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/rcbassil/goreachai/pkg/analyzer"
@@ -16,7 +17,7 @@ import (
 func main() {
 	var repo string
 	var vulns string
-	var module string
+	var modulesFlag string
 	var extractor string
 	var provider string
 	var model string
@@ -53,14 +54,18 @@ func main() {
 			}
 			fmt.Printf("Loaded %d vulnerabilities into index.\n\n", index.GetTotalLoaded())
 
-			// Step 2: decide which modules are worth the expensive stages. With --module the
+			// Step 2: decide which modules are worth the expensive stages. With --modules the
 			// user has chosen; otherwise only dependencies whose installed version is inside
 			// an advisory's affected range are scanned. This check is free (no extractor,
 			// no LLM), so everything else is never extracted or sent to a model.
 			var modules []string
-			if module != "" {
-				modules = []string{module}
-				fmt.Printf("Step 2: Scanning only the module given with --module: %s\n\n", module)
+			if cmd.Flags().Changed("modules") {
+				modules = analyzer.ParseModuleList(modulesFlag)
+				if len(modules) == 0 {
+					fmt.Fprintln(os.Stderr, "Error: --modules was given but names no module.")
+					os.Exit(1)
+				}
+				fmt.Printf("Step 2: Scanning only the module(s) given with --modules: %s\n\n", strings.Join(modules, ", "))
 			} else {
 				fmt.Println("Step 2: Finding dependencies whose installed version is affected by an advisory...")
 				affected, err := analyzer.FindAffectedModules(repo, index)
@@ -136,7 +141,7 @@ func main() {
 			}
 			if maxLLMCalls > 0 && toTriage > maxLLMCalls {
 				fmt.Printf("Refusing to run: %d LLM calls needed, --max-llm-calls is %d. "+
-					"Narrow the scan with --module, --filter-functions or --filter-osv, or raise the limit.\n", toTriage, maxLLMCalls)
+					"Narrow the scan with --modules, --filter-functions or --filter-osv, or raise the limit.\n", toTriage, maxLLMCalls)
 				os.Exit(1)
 			}
 			fmt.Println()
@@ -177,7 +182,7 @@ func main() {
 	// Bind flags
 	rootCmd.Flags().StringVar(&repo, "repo", "", "Path to target repository root (required)")
 	rootCmd.Flags().StringVar(&vulns, "vulns", "", "Path to directory containing OSV JSON records (required)")
-	rootCmd.Flags().StringVar(&module, "module", "", "Scan only this Go module (default: every go.mod dependency with an advisory affecting its installed version)")
+	rootCmd.Flags().StringVar(&modulesFlag, "modules", "", "Comma-separated Go modules to scan (default: every go.mod dependency with an advisory affecting its installed version)")
 	rootCmd.Flags().StringVar(&extractor, "extractor", "pkg/static/extract_paths.go", "Path to extractor script")
 	rootCmd.Flags().StringVar(&provider, "provider", "openai", "LLM provider: openai, gemini, ollama")
 	rootCmd.Flags().StringVar(&model, "model", "", "Specific model name override")

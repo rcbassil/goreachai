@@ -50,13 +50,12 @@ type SSAResult struct {
 
 func main() {
 	dirFlag := flag.String("dir", ".", "Path to target repository directory")
-	moduleFlag := flag.String("module", "", "Target third-party module/symbol to trace (e.g., github.com/gin-gonic/gin)")
-	modulesFlag := flag.String("modules", "", "Comma-separated target modules, all traced over one load of the program")
+	modulesFlag := flag.String("modules", "", "Comma-separated target modules to trace, e.g. github.com/gin-gonic/gin,golang.org/x/net")
 	flag.Parse()
 
-	modules := targetModules(*moduleFlag, *modulesFlag)
+	modules := targetModules(*modulesFlag)
 	if len(modules) == 0 {
-		fmt.Fprintln(os.Stderr, "Error: --module or --modules is required")
+		fmt.Fprintln(os.Stderr, "Error: --modules flag is required")
 		os.Exit(1)
 	}
 
@@ -115,11 +114,11 @@ func main() {
 	fmt.Println(string(outJSON))
 }
 
-// targetModules merges --module and --modules, dropping blanks and repeats.
-func targetModules(single, list string) []string {
+// targetModules splits the --modules value, dropping blanks and repeats.
+func targetModules(list string) []string {
 	var modules []string
 	seen := map[string]bool{}
-	for _, m := range append([]string{single}, strings.Split(list, ",")...) {
+	for _, m := range strings.Split(list, ",") {
 		if m = strings.TrimSpace(m); m != "" && !seen[m] {
 			seen[m] = true
 			modules = append(modules, m)

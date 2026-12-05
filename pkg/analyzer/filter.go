@@ -37,3 +37,17 @@ func FilterFindings(findings []UnifiedFinding, functionsCSV, osvCSV string) []Un
 	}
 	return filtered
 }
+
+// ParseModuleList splits a comma-separated list of module paths, keeping the order given and
+// dropping blanks and repeats.
+func ParseModuleList(csv string) []string {
+	var modules []string
+	seen := make(map[string]bool)
+	for _, m := range strings.Split(csv, ",") {
+		if m = strings.TrimSpace(m); m != "" && !seen[m] {
+			seen[m] = true
+			modules = append(modules, m)
+		}
+	}
+	return modules
+}
